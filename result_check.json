@@ -1,0 +1,27 @@
+{
+  "statusCode": 200,
+  "totalResults": 52,
+  "resultsCount": 20,
+  "firstMovie": "ALL YOU NEED IS KILL",
+  "rawFirstResult": {
+    "adult": false,
+    "backdrop_path": "/yFDR62ZwlorTho3p9ZgAco5seI8.jpg",
+    "genre_ids": [
+      16,
+      28,
+      9648,
+      878
+    ],
+    "id": 1432547,
+    "original_language": "ja",
+    "original_title": "ALL YOU NEED IS KILL",
+    "overview": "地球外生命体の襲来によって、死んではその日の朝に戻るというタイムループに閉じ込められたリタ。蓄積された記憶と経験を武器に戦いを続ける彼女だが、誰にも理解されず、終わりの見えない戦いに心は蝕まれていく。そんな時、彼女の前に現れる男・ケイジ。「俺も…今日をずっと繰り返している」。運命の出会いを果たした二人は、終わりなき戦場を変える希望となるのか……。",
+    "popularity": 6.0497,
+    "poster_path": "/y8mUXNllYasEJ37IsZaLrrR2yaW.jpg",
+    "release_date": "2026-01-09",
+    "title": "ALL YOU NEED IS KILL",
+    "video": false,
+    "vote_average": 6,
+    "vote_count": 1
+  }
+}

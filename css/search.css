@@ -1,0 +1,39 @@
+/* style.css をベースに作成 */
+
+body {
+    margin: 0;
+    padding-top: 56px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: #000;
+    color: #fff;
+    line-height: 1.6;
+}
+
+/* search.css: 固有のスタイルのみ記述 */
+
+/* ヘッダー等は style.css を使用 */
+
+/* ===== 映画一覧グリッド (search固有の調整があれば記述) ===== */
+.movie-grid {
+    padding: 30px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 25px;
+    min-height: 50vh;
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px;
+    font-size: 1.2rem;
+    color: #94a3b8;
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    font-size: 18px;
+    color: #ccc;
+}

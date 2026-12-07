@@ -1,0 +1,30 @@
+[
+  {
+    "name": "1. Current (JP+Type3|2+Ja)",
+    "url": "https://api.themoviedb.org/3/discover/movie?api_key=REMOVED_API_KEY&language=ja-JP&page=1&sort_by=popularity.desc&include_adult=false&region=JP&with_release_type=3%7C2&release_date.gte=2025-12-12&release_date.lte=2026-02-09&with_original_language=ja",
+    "success": true,
+    "total_results": 51,
+    "first_movie": "劇場版「鬼滅の刃」無限城編 第一章 猗窩座再来 (2025-07-18)"
+  },
+  {
+    "name": "2. NoReleaseType (JP+Ja)",
+    "url": "https://api.themoviedb.org/3/discover/movie?api_key=REMOVED_API_KEY&language=ja-JP&page=1&sort_by=popularity.desc&include_adult=false&region=JP&release_date.gte=2025-12-12&release_date.lte=2026-02-09&with_original_language=ja",
+    "success": true,
+    "total_results": 150,
+    "first_movie": "劇場版「鬼滅の刃」無限城編 第一章 猗窩座再来 (2025-07-18)"
+  },
+  {
+    "name": "3. World (JP+Type3|2+NotJa)",
+    "url": "https://api.themoviedb.org/3/discover/movie?api_key=REMOVED_API_KEY&language=ja-JP&page=1&sort_by=popularity.desc&include_adult=false&region=JP&with_release_type=3%7C2&release_date.gte=2025-12-12&release_date.lte=2026-02-09&without_original_language=ja",
+    "success": true,
+    "total_results": 83,
+    "first_movie": "アバター：ファイヤー・アンド・アッシュ (2025-12-19)"
+  },
+  {
+    "name": "4. Standard Endpoint",
+    "url": "https://api.themoviedb.org/3/movie/now_playing?api_key=REMOVED_API_KEY&language=ja-JP&page=1&region=JP",
+    "success": true,
+    "total_results": 59,
+    "first_movie": "アバター：ファイヤー・アンド・アッシュ (2025-12-19)"
+  }
+]

@@ -1,0 +1,109 @@
+/* User Menu Dropdown */
+.user-menu-container {
+    position: relative;
+    display: inline-block;
+}
+
+.user-menu-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 10px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    transition: 0.3s;
+}
+
+.user-menu-btn:hover {
+    color: var(--neon-blue);
+    text-shadow: 0 0 5px var(--neon-blue);
+}
+
+.header-avatar {
+    width: 32px;
+    /* 少し大きめに */
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--neon-blue);
+    box-shadow: 0 0 5px var(--neon-blue);
+}
+
+.user-dropdown {
+    position: absolute;
+    top: 100%;
+    /* ボタンの真下 */
+    right: 0;
+    width: 220px;
+    background: rgba(10, 16, 30, 0.95);
+    border: 1px solid var(--neon-blue);
+    border-radius: 4px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    padding: 10px 0;
+    display: none;
+    /* デフォルト非表示 */
+    z-index: 1500;
+    backdrop-filter: blur(5px);
+    margin-top: 10px;
+    /* 少し離す */
+}
+
+/* 吹き出しの三角 */
+.user-dropdown::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    right: 20px;
+    width: 10px;
+    height: 10px;
+    background: rgba(10, 16, 30, 0.95);
+    border-left: 1px solid var(--neon-blue);
+    border-top: 1px solid var(--neon-blue);
+    transform: rotate(45deg);
+}
+
+.user-menu-container.active .user-dropdown {
+    display: block;
+    /* アクティブ時に表示 */
+    animation: fadeIn 0.2s ease;
+}
+
+.user-dropdown a {
+    display: block;
+    padding: 12px 20px;
+    color: #e2e8f0;
+    text-decoration: none;
+    transition: 0.2s;
+    font-size: 0.95rem;
+    border-left: 2px solid transparent;
+}
+
+.user-dropdown a:hover {
+    background: rgba(0, 243, 255, 0.1);
+    color: var(--neon-blue);
+    padding-left: 25px;
+    /* Slide effect */
+    border-left-color: var(--neon-blue);
+}
+
+.user-dropdown hr {
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin: 5px 0;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
