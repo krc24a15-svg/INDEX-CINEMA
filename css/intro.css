@@ -1,0 +1,280 @@
+/* オープニング画面のスタイル：サイバーパンク風 */
+:root {
+    --neon-blue: #00f3ff;
+    --neon-pink: #ff00ff;
+    --bg-dark: #050a14;
+}
+
+#intro-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: 9999;
+    background-color: var(--bg-dark);
+    display: flex;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+#intro-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(transparent 0,
+            transparent 2px,
+            rgba(0, 243, 255, 0.03) 4px);
+    z-index: 10;
+    pointer-events: none;
+}
+
+#intro-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* 背景画像エリア（右側）：ムービーウォール */
+.intro-bg-area {
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    /* 右側に寄せる */
+    width: 70%;
+    /* 右半分＋α */
+    height: 140%;
+    /* 斜めにするので高さを余分に */
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    transform: rotate(15deg) translateY(-10%);
+    /* 斜めに傾ける */
+    opacity: 0.8;
+    overflow: hidden;
+    /* はみ出し防止（念のため） */
+    /* グリッドレイアウト */
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    /* 3列 */
+    grid-auto-rows: 250px;
+    /* 高さ */
+    align-content: center;
+    /* 上下の切れ目を自然にするためのフェードマスク */
+    /* -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%); */
+}
+
+/* 個別のポスター画像 */
+.intro-bg-image {
+    position: relative;
+    /* absoluteから変更 */
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 1px solid rgba(0, 243, 255, 0.3);
+    /* 薄いネオン枠 */
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+    opacity: 0;
+    /* JSでふわっと出す */
+    filter: brightness(0.6) contrast(1.2) grayscale(0.2);
+    /* 少し彩度を落として暗く */
+    transform: scale(0.95);
+    transition: all 0.5s ease;
+}
+
+.intro-bg-image.loaded {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.intro-bg-image:hover {
+    filter: brightness(1.1) contrast(1.1) grayscale(0);
+    transform: scale(1.05);
+    z-index: 2;
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 20px var(--neon-pink), 0 0 40px rgba(255, 0, 255, 0.4);
+}
+
+.intro-bg-image.active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* 左側のオーバーレイと斜めグラデーション */
+.intro-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    /* サイバー感のある濃い藍色〜紫系のグラデーション */
+    /* 角度をつけてカット、境界にネオンのラインを入れるイメージでドロップシャドウ活用も可 */
+    /* ナイトシティ感：濃い青と紫の怪しい光 + テックグリッド */
+    background:
+        linear-gradient(115deg, var(--bg-dark) 30%, rgba(10, 0, 30, 0.95) 50%, rgba(0, 20, 40, 0.8) 60%, transparent 80%),
+        repeating-linear-gradient(90deg, transparent 0, transparent 20px, rgba(0, 243, 255, 0.03) 20px, rgba(0, 243, 255, 0.03) 21px),
+        repeating-linear-gradient(0deg, transparent 0, transparent 20px, rgba(0, 243, 255, 0.03) 20px, rgba(0, 243, 255, 0.03) 21px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* 境界のネオンライン演出（擬似要素） */
+.intro-overlay::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: 55%;
+    /* グラデーションの境界付近 */
+    width: 2px;
+    height: 200%;
+    background: linear-gradient(to bottom, transparent, var(--neon-blue), var(--neon-pink), transparent);
+    transform: rotate(25deg);
+    /* グラデーションの角度に合わせる */
+    opacity: 0.6;
+    box-shadow: 0 0 10px var(--neon-blue);
+}
+
+/* コンテンツエリア */
+.intro-content {
+    position: relative;
+    z-index: 20;
+    width: 60%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 8%;
+    color: #fff;
+}
+
+/* ロゴ配置：斜め上下 */
+.intro-logo {
+    display: flex;
+    flex-direction: column;
+    font-size: 7.5rem;
+    font-weight: 900;
+    line-height: 0.9;
+    margin-bottom: 2rem;
+    text-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    transform: skewX(-5deg);
+    /* 少し斜体にしてスピード感を */
+}
+
+.logo-index {
+    color: #fff;
+    align-self: flex-start;
+    position: relative;
+    /* グリッチ風装飾 */
+    /* グリッチ風装飾 + ネオン */
+    text-shadow: 2px 2px 0px var(--neon-pink), -2px -2px 0px var(--neon-blue);
+    animation: glitch-text 3s infinite;
+}
+
+.logo-cinema {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--neon-blue);
+    align-self: flex-start;
+    margin-left: 1.5em;
+    /* 右下にずらす */
+    position: relative;
+}
+
+.intro-subtitle {
+    font-size: 1.1rem;
+    color: #a0aec0;
+    margin-bottom: 3rem;
+    font-family: 'Courier New', Courier, monospace;
+    /* テック感 */
+    letter-spacing: 1px;
+    border-left: 3px solid var(--neon-pink);
+    padding-left: 15px;
+    max-width: 400px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent);
+}
+
+/* ENTERボタン */
+.enter-btn {
+    position: relative;
+    padding: 15px 50px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--neon-blue);
+    text-shadow: 0 0 5px var(--neon-blue);
+    background: transparent;
+    border: 2px solid var(--neon-blue);
+    cursor: pointer;
+    overflow: hidden;
+    transition: 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    align-self: flex-start;
+    margin-left: 20px;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+}
+
+.enter-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: var(--neon-blue);
+    transition: 0.4s;
+    z-index: -1;
+}
+
+.enter-btn:hover {
+    color: #000;
+    box-shadow: 0 0 25px var(--neon-blue);
+}
+
+.enter-btn:hover::before {
+    left: 0;
+}
+
+/* スマホ対応 */
+@media (max-width: 768px) {
+    .intro-overlay {
+        background: linear-gradient(180deg, var(--bg-dark) 40%, rgba(5, 10, 20, 0.8) 70%, transparent 100%);
+    }
+
+    .intro-overlay::after {
+        display: none;
+        /* スマホではラインなし */
+    }
+
+    .intro-content {
+        width: 100%;
+        padding: 20px;
+        align-items: center;
+        text-align: center;
+    }
+
+    .intro-logo {
+        font-size: 3rem;
+        align-items: center;
+        transform: none;
+    }
+
+    .logo-cinema {
+        margin-left: 0;
+        margin-top: 5px;
+    }
+
+    .enter-btn {
+        margin-left: 0;
+    }
+
+    .intro-bg-image {
+        object-position: center top;
+    }
+
+    .intro-bg-area {
+        width: 100%;
+        transform: none;
+    }
+}

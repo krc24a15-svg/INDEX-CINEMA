@@ -1,0 +1,208 @@
+/* login.css: ログイン・新規登録用スタイル */
+
+:root {
+    --neon-blue: #00f3ff;
+    --neon-pink: #ff00ff;
+    --bg-dark: #050a14;
+    --bg-card: rgba(10, 16, 30, 0.6);
+    --text-main: #e2e8f0;
+    --font-tech: 'Segoe UI', Tahoma, sans-serif;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-tech);
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    /* 動くグリッド背景 */
+    background-image:
+        linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: gridMove 20s linear infinite;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes gridMove {
+    0% {
+        background-position: 0 0;
+    }
+
+    100% {
+        background-position: 50px 50px;
+    }
+}
+
+.container {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    background: var(--bg-card);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 243, 255, 0.2);
+    border-radius: 12px;
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+/* 装飾ライン */
+.container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon-blue), var(--neon-pink), transparent);
+}
+
+/* タブ */
+.tabs {
+    display: flex;
+    margin-bottom: 30px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tabs a {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    text-decoration: none;
+    color: #94a3b8;
+    font-weight: bold;
+    transition: 0.3s;
+    position: relative;
+}
+
+.tabs a:hover {
+    color: #fff;
+}
+
+.tabs a.active {
+    color: var(--neon-blue);
+}
+
+.tabs a.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--neon-blue);
+    box-shadow: 0 0 10px var(--neon-blue);
+}
+
+/* フォーム */
+.form-group {
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: var(--neon-blue);
+}
+
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+    transition: 0.3s;
+    box-sizing: border-box;
+    /* paddingを含める */
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+    background: rgba(0, 10, 20, 0.5);
+}
+
+/* 一般ボタン */
+button {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    color: var(--neon-blue);
+    border: 2px solid var(--neon-blue);
+    border-radius: 6px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+}
+
+button:hover {
+    background: var(--neon-blue);
+    color: #000;
+    box-shadow: 0 0 20px var(--neon-blue);
+}
+
+.error {
+    color: var(--neon-pink);
+    font-size: 0.9em;
+    margin-top: 5px;
+    text-shadow: 0 0 5px rgba(255, 0, 255, 0.5);
+}
+
+/* ロゴなど */
+.logo-area {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.logo-link {
+    font-size: 24px;
+    font-weight: bold;
+    color: #fff;
+    text-decoration: none;
+    font-family: 'Courier New', monospace;
+    text-shadow: 0 0 10px var(--neon-blue);
+}
+
+/* パスワード表示切替 */
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none !important;
+    border: none !important;
+    color: var(--neon-blue) !important;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0;
+    width: auto !important;
+    box-shadow: none !important;
+    z-index: 10;
+}
+
+.password-toggle:hover {
+    color: #fff !important;
+    text-shadow: 0 0 8px var(--neon-blue);
+    transform: translateY(-50%) !important;
+    /* 元のCSSのtransform上書き防止 */
+}

@@ -1,0 +1,490 @@
+/* =========================================
+   3. HEADER & MENU
+   ========================================= */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 64px;
+  /* Glassmorphism - Bright Light Blue */
+  background: rgba(0, 243, 255, 0.15);
+  backdrop-filter: blur(10px);
+  /* Cyber Border */
+  border-bottom: 1px solid rgba(0, 243, 255, 0.5);
+  box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 1000;
+}
+
+/* Neon Line at bottom of header */
+.header::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  /* Thicker line */
+  background: linear-gradient(90deg, transparent, var(--neon-blue), var(--neon-indigo), var(--neon-cyan), transparent);
+  box-shadow: 0 0 15px var(--neon-indigo);
+  opacity: 1;
+  /* Full opacity */
+}
+
+@keyframes shimmerGlow {
+  0% {
+    box-shadow: 0 0 5px var(--neon-blue);
+    text-shadow: 0 0 5px var(--neon-blue);
+  }
+
+  50% {
+    box-shadow: 0 0 15px var(--neon-blue), 0 0 5px #fff;
+    text-shadow: 0 0 15px var(--neon-blue), 0 0 5px #fff;
+  }
+
+  100% {
+    box-shadow: 0 0 5px var(--neon-blue);
+    text-shadow: 0 0 5px var(--neon-blue);
+  }
+}
+
+@keyframes textGlowPulse {
+  0% {
+    text-shadow: 0 0 2px #000, 0 0 5px var(--neon-blue);
+  }
+
+  50% {
+    text-shadow: 0 0 2px #000, 0 0 15px var(--neon-blue), 0 0 5px #fff;
+  }
+
+  100% {
+    text-shadow: 0 0 2px #000, 0 0 5px var(--neon-blue);
+  }
+}
+
+.logo {
+   font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 2px;
+  cursor: pointer;
+  margin: 0;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 0 5px #fff, 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+}
+
+.header-center {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.search-input {
+  /* width is handled by inline style or js common.js replacement */
+  width: 100%;
+  /* let container handle width */
+  padding: 10px 15px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  /* Semi-dark for contrast */
+  border: 1px solid var(--neon-blue);
+  color: var(--neon-blue);
+  /* Neon text */
+  font-weight: bold;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 16px;
+  transition: 0.3s;
+  box-shadow: 0 0 5px rgba(0, 243, 255, 0.3);
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+.search-input:focus {
+  border-color: #fff;
+  background: rgba(0, 0, 0, 0.8);
+  box-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
+}
+
+.search-btn,
+.header button,
+.category-btn {
+  padding: 8px 18px;
+  background: rgba(0, 243, 255, 0.1);
+  color: var(--neon-blue);
+  /* Fluorescent Cyan */
+  border: 2px solid var(--neon-blue);
+  /* Thicker border */
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  transition: 0.3s;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
+  animation: shimmerGlow 4s infinite alternate;
+}
+
+.search-btn:hover,
+.header button:hover,
+.category-btn:hover {
+  background: var(--neon-blue);
+  color: #000;
+  box-shadow: 0 0 30px var(--neon-blue);
+  text-shadow: none;
+  border-color: #fff;
+  animation: none;
+}
+
+.menu-button {
+  background: none;
+  border: none;
+  color: var(--neon-blue);
+  font-size: 32px;
+  cursor: pointer;
+  filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px var(--neon-blue));
+  transition: 0.3s;
+  animation: textGlowPulse 5s infinite alternate;
+}
+
+.menu-button:hover {
+  filter: drop-shadow(0 0 15px var(--neon-blue));
+  color: #fff;
+  animation: none;
+}
+
+/* Hamburger Menu */
+.hamburger-menu {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  width: 280px;
+  height: calc(100% - 64px);
+  background: rgba(5, 8, 15, 0.95);
+  backdrop-filter: blur(15px);
+  border-right: 1px solid var(--neon-cyan);
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 999;
+  padding: 20px 0;
+  display: block;
+  box-shadow: 10px 0 50px rgba(0, 243, 255, 0.1);
+}
+
+.hamburger-menu.active {
+  transform: translateX(0);
+}
+
+.hamburger-menu ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.hamburger-menu li a {
+  display: block;
+  padding: 15px 30px;
+  color: #d1d5db;
+  font-size: 1.1rem;
+  border-bottom: 1px solid rgba(83, 109, 254, 0.3);
+  /* Stronger divider */
+  transition: 0.3s;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-display);
+  letter-spacing: 1px;
+}
+
+.hamburger-menu li a::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--neon-cyan);
+  transform: scaleY(0);
+  transition: 0.3s;
+  box-shadow: 0 0 15px var(--neon-cyan);
+}
+
+.hamburger-menu li a:hover {
+  background: rgba(0, 243, 255, 0.15);
+  color: #fff;
+  padding-left: 40px;
+  text-shadow: 0 0 15px var(--neon-cyan);
+  border-bottom-color: var(--neon-cyan);
+}
+
+.hamburger-menu li a:hover::before {
+  transform: scaleY(1);
+}
+
+.menu-overlay {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 64px);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.3s;
+  z-index: 998;
+}
+
+.menu-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 映画カード */
+
+.movie-grid {
+  padding: 30px;
+  display: grid;
+  /* スマホ・タブレット向け（自動調整） */
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 30px;
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+body.cyberpunk-bg {
+  background-color: #010205;
+  background-image:
+    /* Grid - Cyan & Purple lines */
+    linear-gradient(rgba(0, 243, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(188, 19, 254, 0.2) 1px, transparent 1px),
+    /* Ambient Glows: Pink, Cyan, Green, Purple */
+    radial-gradient(circle at 15% 25%, rgba(255, 0, 255, 0.25), transparent 45%),
+    /* Pink */
+    radial-gradient(circle at 85% 75%, rgba(0, 243, 255, 0.25), transparent 45%),
+    /* Cyan */
+    radial-gradient(circle at 15% 85%, rgba(57, 255, 20, 0.2), transparent 45%),
+    /* Neon Green */
+    radial-gradient(circle at 85% 15%, rgba(138, 43, 226, 0.3), transparent 45%);
+  /* Purple */
+  background-size:
+    80px 80px, 80px 80px,
+    /* Grid */
+    100vw 100vh, 100vw 100vh, 100vw 100vh, 100vw 100vh;
+  /* Glows */
+  background-attachment: fixed;
+  animation: punkGridMove 40s linear infinite;
+}
+
+@keyframes punkGridMove {
+  0% {
+    background-position:
+      0 0, 0 0,
+      0 0, 0 0, 0 0, 0 0;
+  }
+
+  100% {
+    background-position:
+      80px 80px, 80px 80px,
+      0 0, 0 0, 0 0, 0 0;
+  }
+}
+
+/* PC画面では強制的に5列にする */
+@media (min-width: 1000px) {
+  .movie-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* Cyberpunk Movie Card Styling (Provided Design) */
+.movie-card {
+ padding: 10px 5px 15px;
+ transition: 0.2s;
+  text-align: center;
+  /* Match the cut of the parent */
+   background: linear-gradient(135deg, #f087e4, #d73f4f);
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  /* Inner cut to match outer border */
+  clip-path: polygon(0 0,
+      100% 0,
+      100% calc(100% - 18px),
+      calc(100% - 18px) 100%,
+      0 100%);
+      
+}
+
+.movie-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 0 25px rgba(0, 243, 255, 0.4); 
+  z-index: 10;
+  /* transform: translateY(-10px); /* 上に10px移動 
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);  */
+}
+
+/* Inner card content (black background) */
+.movie-card-inner,
+.movie-poster-wrapper,
+.movie-info {
+  background: #050a14;
+  width: 100%;
+}
+
+.movie-poster-wrapper {
+  position: relative;
+  width: 100%;
+  /* Image aspect ratio */
+  aspect-ratio: 2/3;
+  overflow: hidden;
+  /* Top part is square, bottom right of the card is cut, but image is just top part */
+}
+
+.movie-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* Slight darken to make text pop */
+  filter: brightness(0.9);
+}
+
+/* Title Overlay on Image (Huge text) */
+.movie-poster-title {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #fff;
+  font-family: var(--font-display);
+  /* or standard sans-serif depending on 'titanic' font */
+  font-weight: 900;
+  font-size: 1.4rem;
+  line-height: 1.1;
+  text-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.8),
+    0 0 10px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+  padding: 0 5px;
+  /* Ensure it wraps if too long */
+  white-space: normal;
+}
+
+/* Info Section (Below Image) */
+.movie-info {
+  padding: 10px 5px 15px;
+  text-align: center;
+  /* Match the cut of the parent */
+  background: #020408;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  /* Inner cut to match outer border */
+  clip-path: polygon(0 0,
+      100% 0,
+      100% calc(100% - 18px),
+      calc(100% - 18px) 100%,
+      0 100%);
+}
+
+.movie-card h3 {
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 0 0 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.movie-score {
+  color: #fbbf24;
+  /* Gold/Amber */
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-shadow: 0 0 5px rgba(251, 191, 36, 0.4);
+}
+
+
+
+/* ヘッダー */
+
+.footer {
+  margin-top: auto;
+  background: #020408;
+  border-top: 1px solid rgba(0, 243, 255, 0.2);
+  padding: 100px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--neon-blue), var(--neon-pink), transparent);
+  animation: scan 4s infinite linear;
+  box-shadow: 0 0 10px var(--neon-blue);
+}
+
+@keyframes scan {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.footer-links a {
+  color: #64748b;
+  text-decoration: none;
+  margin: 0 15px;
+  font-family: var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: 0.3s;
+}
+
+.footer-links a:hover {
+  color: var(--neon-blue);
+  text-shadow: 0 0 8px var(--neon-blue);
+}
+
+.copyright {
+  margin-top: 30px;
+  color: #334155;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+}
