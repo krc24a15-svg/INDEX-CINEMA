@@ -1,7 +1,7 @@
 <?php
 $dsn = 'mysql:host=localhost;dbname=sinkyu;charset=utf8';
 $user = 'root';
-$pass = 'AdminDef';
+$pass = '';
 
 try {
     $pdo = new PDO($dsn, $user, $pass);
