@@ -5,8 +5,9 @@ header("Content-Type: application/json; charset=utf-8");
 ini_set('display_errors', 0);
 error_reporting(0);
 
-// NewsAPIキー (以前提示されたキーを使用)
-$apiKey = "REMOVED_API_KEY";
+// NewsAPIキー（config.local.php で設定）
+require_once __DIR__ . '/../includes/config.php';
+$apiKey = config('news_api_key');
 
 // 検索キーワード
 // NewsAPIの仕様に合わせてエンコード
