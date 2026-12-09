@@ -57,3 +57,9 @@ textarea {
     box-shadow: 0 0 20px var(--neon-green);
     transform: translateY(-2px);
 }
+
+/* ページタイトルの色（旧: インラインスクリプトで変更していたもの） */
+#pageTitle {
+    color: var(--neon-green);
+    text-shadow: 0 0 15px var(--neon-green);
+}

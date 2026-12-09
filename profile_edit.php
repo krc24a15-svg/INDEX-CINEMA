@@ -1,5 +1,5 @@
 <?php
-include 'db.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 
 if (!isset($_SESSION['user'])) {
     header('Location: login_register.php');
@@ -80,21 +80,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>アカウント編集 - INDEXCINEMA</title>
-    <link rel="stylesheet" href="css/style.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="css/intro.css">
-    <link rel="stylesheet" href="css/profile_edit.css?v=<?= filemtime(__DIR__ . '/css/profile_edit.css') ?>">
-    <!-- 共通: アイコン / ユーザーメニュー / ヘッダー -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/user_dropdown.css?v=<?= filemtime(__DIR__ . '/css/user_dropdown.css') ?>">
-    <link rel="stylesheet" href="css/header.css?v=<?= filemtime(__DIR__ . '/css/header.css') ?>">
-</head>
-<body class="page-profile-edit cyberpunk-bg">
+<?php
+$pageTitle = 'アカウント編集';
+$pageCss   = ['intro', 'profile_edit'];
+$bodyClass = 'page-profile-edit cyberpunk-bg';
+require __DIR__ . '/partials/head.php';
+require __DIR__ . '/partials/header.php';
+?>
     <!-- 背景用エリア -->
     <div id="intro-bg-area" style="position: fixed; z-index: -2;"></div>
     <div class="intro-overlay" style="position: fixed; z-index: -1;"></div>
@@ -163,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     </script>
 
-    <script src="js/common.js"></script>
-    <script src="js/intro.js"></script>
+<?php require __DIR__ . '/partials/footer.php'; ?>
+    <script src="<?= h(asset('js/intro.js')) ?>"></script>
 </body>
 </html>

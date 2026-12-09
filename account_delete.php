@@ -1,5 +1,5 @@
 <?php
-include 'db.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 
 if (!isset($_SESSION['user'])) {
     header('Location: login_register.php');
@@ -24,16 +24,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_delete'])) {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>アカウント削除 - INDEXCINEMA</title>
-    <link rel="stylesheet" href="css/style.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="css/account_delete.css?v=<?= filemtime(__DIR__ . '/css/account_delete.css') ?>">
-</head>
-<body class="page-account-delete">
+<?php
+$pageTitle = 'アカウント削除';
+$pageCss   = ['account_delete'];
+$bodyClass = 'page-account-delete';
+$useHeader = false;
+require __DIR__ . '/partials/head.php';
+?>
 
     <div class="delete-container">
         <div class="warning-icon">⚠</div>

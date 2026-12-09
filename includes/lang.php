@@ -1,0 +1,59 @@
+<?php
+/**
+ * ヘッダー・フッターなど共通部分の翻訳テキスト
+ * 使い方: t('menu.home')
+ */
+
+const TEXTS = [
+    'ja' => [
+        'search.placeholder' => '映画タイトルを検索…',
+        'search.category'    => 'カテゴリから検索',
+        'login'              => 'ログイン',
+        'menu.home'          => 'ホーム',
+        'menu.nowPlaying'    => '上映中映画',
+        'menu.ranking'       => '映画ランキング',
+        'menu.upcoming'      => '公開予定映画',
+        'menu.year'          => '公開年別映画',
+        'menu.foreign'       => '海外映画',
+        'menu.theaters'      => '映画館一覧',
+        'menu.favorites'     => 'お気に入り',
+        'menu.watchLater'    => '後で見る',
+        'user.profile'       => 'アカウント情報',
+        'user.edit'          => 'アカウント編集',
+        'user.delete'        => 'アカウント削除',
+        'user.logout'        => 'ログアウト',
+        'footer.terms'       => '利用規約',
+        'footer.privacy'     => 'プライバシーポリシー',
+        'footer.legal'       => '特定商取引法に基づく表記',
+        'footer.contact'     => 'お問い合わせ',
+    ],
+    'en' => [
+        'search.placeholder' => 'Search movies...',
+        'search.category'    => 'Categories',
+        'login'              => 'Login',
+        'menu.home'          => 'Home',
+        'menu.nowPlaying'    => 'Now Playing',
+        'menu.ranking'       => 'Ranking',
+        'menu.upcoming'      => 'Upcoming',
+        'menu.year'          => 'By Year',
+        'menu.foreign'       => 'International',
+        'menu.theaters'      => 'Theaters',
+        'menu.favorites'     => 'Favorites',
+        'menu.watchLater'    => 'Watch Later',
+        'user.profile'       => 'Profile',
+        'user.edit'          => 'Edit Profile',
+        'user.delete'        => 'Delete Account',
+        'user.logout'        => 'Logout',
+        'footer.terms'       => 'Terms of Service',
+        'footer.privacy'     => 'Privacy Policy',
+        'footer.legal'       => 'Legal Notice',
+        'footer.contact'     => 'Contact Us',
+    ],
+];
+
+/** 現在の言語のテキストを返す（エスケープはしないので h() と組み合わせる） */
+function t(string $key): string
+{
+    global $lang;
+    return TEXTS[$lang][$key] ?? TEXTS['ja'][$key] ?? $key;
+}

@@ -35,3 +35,9 @@ h2:first-of-type {
 p {
     margin-bottom: 20px;
 }
+
+/* ページタイトルの色（旧: インラインスクリプトで変更していたもの） */
+#pageTitle {
+    color: var(--neon-pink);
+    text-shadow: 0 0 15px var(--neon-pink);
+}

@@ -1,0 +1,38 @@
+<?php
+/**
+ * <!DOCTYPE> 〜 <body> 開始タグまでを出力する
+ *
+ * ページ側で事前に設定できる変数:
+ *   $pageTitle   string|null  タブに表示するタイトル（null なら「INDEX CINEMA」のみ）
+ *   $pageCss     string[]     このページで読み込むCSS（css/ からの名前、拡張子なし）
+ *   $bodyClass   string       <body> の class
+ *   $useBaseCss  bool         css/style.css を読み込むか（既定: true）
+ *   $useHeader   bool         共通ヘッダー用CSSを読み込むか（既定: true）
+ */
+require_once __DIR__ . '/../includes/bootstrap.php';
+
+$pageTitle  = $pageTitle  ?? null;
+$pageCss    = $pageCss    ?? [];
+$bodyClass  = $bodyClass  ?? '';
+$useBaseCss = $useBaseCss ?? true;
+$useHeader  = $useHeader  ?? true;
+?>
+<!DOCTYPE html>
+<html lang="<?= h($lang) ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= $pageTitle ? h($pageTitle) . ' | ' : '' ?>INDEX CINEMA</title>
+<?php if ($useBaseCss): ?>
+    <link rel="stylesheet" href="<?= h(asset('css/style.css')) ?>">
+<?php endif; ?>
+<?php foreach ($pageCss as $css): ?>
+    <link rel="stylesheet" href="<?= h(asset("css/{$css}.css")) ?>">
+<?php endforeach; ?>
+<?php if ($useHeader): ?>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="<?= h(asset('css/user_dropdown.css')) ?>">
+    <link rel="stylesheet" href="<?= h(asset('css/header.css')) ?>">
+<?php endif; ?>
+</head>
+<body<?= $bodyClass ? ' class="' . h($bodyClass) . '"' : '' ?>>

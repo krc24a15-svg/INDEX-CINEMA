@@ -1,18 +1,10 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ランキング - INDEXCINEMA</title>
-    <link rel="stylesheet" href="css/style.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="css/search.css">
-    <link rel="stylesheet" href="css/ranking.css?v=<?= time() ?>">
-    <!-- 共通: アイコン / ユーザーメニュー / ヘッダー -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/user_dropdown.css?v=<?= filemtime(__DIR__ . '/css/user_dropdown.css') ?>">
-    <link rel="stylesheet" href="css/header.css?v=<?= filemtime(__DIR__ . '/css/header.css') ?>">
-</head>
-<body class="page-ranking cyberpunk-bg">
+<?php
+$pageTitle = 'ランキング';
+$pageCss   = ['search', 'ranking'];
+$bodyClass = 'page-ranking cyberpunk-bg';
+require __DIR__ . '/partials/head.php';
+require __DIR__ . '/partials/header.php';
+?>
 
     <h1 id="pageTitle" class="neon-title" style="text-align:center; padding-left:0; display:block;">🏆 <span id="text-pageTitle">映画ランキング</span></h1>
 
@@ -45,7 +37,7 @@
 
     <div id="pagination" class="pagination"></div>
 
-    <script src="js/common.js"></script>
-    <script src="js/ranking.js?v=<?= time() ?>"></script>
+<?php require __DIR__ . '/partials/footer.php'; ?>
+    <script src="<?= h(asset('js/ranking.js')) ?>"></script>
 </body>
 </html>
