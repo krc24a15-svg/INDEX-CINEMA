@@ -11,17 +11,6 @@ let currentPage = 1;
 // initRegionButtons();
 updatePageText();
 
-// ボタン・タブをすべて非表示にするCSS
-const style = document.createElement('style');
-style.innerHTML = `
-    .now-tabs,
-    .sub-tabs-container,
-    .now-tab, 
-    .sub-tab-btn {
-        display: none !important;
-    }
-`;
-document.head.appendChild(style);
 
 fetchMovies();
 
