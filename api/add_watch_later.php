@@ -18,16 +18,6 @@ if (!$movie_id) {
 }
 
 try {
-    // 0. Ensure watch_later table exists
-    $pdo->exec("CREATE TABLE IF NOT EXISTS watch_later (
-        user_id INT NOT NULL,
-        movie_id INT NOT NULL,
-        added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        PRIMARY KEY (user_id, movie_id),
-        FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
-        FOREIGN KEY (movie_id) REFERENCES movie(movie_id) ON DELETE CASCADE
-    )");
-
     // 1. Check if movie exists
     $checkMovie = $pdo->prepare("SELECT movie_id FROM movie WHERE movie_id = ?");
     $checkMovie->execute([$movie_id]);

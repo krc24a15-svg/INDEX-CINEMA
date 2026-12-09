@@ -1,0 +1,10 @@
+# アップロードされたユーザー画像（個人データなのでgit管理しない）
+uploads/*
+!uploads/.gitkeep
+
+# ローカル設定・秘密情報
+config.local.php
+.env
+
+# ログ
+*.log
