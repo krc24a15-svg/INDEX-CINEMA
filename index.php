@@ -100,7 +100,6 @@
     <script src="js/intro.js"></script>
     <script src="js/common.js"></script>
     <script src="js/recommendations_data.js"></script>
-    <script src="js/score.js"></script>
     <script type="module" src="js/app.js?v=<?= time() ?>"></script>
 </body>
 </html>

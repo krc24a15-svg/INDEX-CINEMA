@@ -1,82 +1,120 @@
--- データベースの初期化用SQL
--- phpMyAdminの「インポート」タブからこのファイルを読み込ませるか、SQLタブに貼り付けて実行してください。
+-- ============================================================
+-- INDEX CINEMA データベース初期化SQL
+-- ------------------------------------------------------------
+-- phpMyAdminの「インポート」タブでこのファイルを読み込むか、
+-- SQLタブに貼り付けて実行してください。
+-- 新規環境用です（既存のテーブルは IF NOT EXISTS により変更されません）。
+-- ============================================================
+
+CREATE DATABASE IF NOT EXISTS `sinkyu` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `sinkyu`;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
--- 1. ユーザーテーブル (users)
+-- ------------------------------------------------------------
+-- 1. ユーザー (users)
+-- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `users` (
-  `user_id` int(11) NOT NULL AUTO_INCREMENT,
-  `username` varchar(32) NOT NULL,
-  `password` char(60) NOT NULL,
-  `nickname` varchar(50) DEFAULT NULL,
-  `avatar_path` varchar(255) DEFAULT NULL,
-  `bio` text DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `user_id`     int(11)      NOT NULL AUTO_INCREMENT,
+  `username`    varchar(32)  NOT NULL,
+  `password`    char(60)     NOT NULL,              -- password_hash() の結果
+  `nickname`    varchar(50)  DEFAULT NULL,          -- 表示名（未設定ならプロフィール編集へ誘導）
+  `avatar_path` varchar(255) DEFAULT NULL,          -- uploads/ 内のアイコン画像パス
+  `bio`         text         DEFAULT NULL,          -- 自己紹介
+  `created_at`  datetime     NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`user_id`),
-  UNIQUE KEY `username` (`username`)
+  UNIQUE KEY `uq_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 2. 制作国マスタ (production_country) -- movieより先に作る必要あり
+-- ------------------------------------------------------------
+-- 2. 制作国マスタ (production_country)
+-- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `production_country` (
-  `country_id` int(11) NOT NULL,
-  `name` varchar(100) NOT NULL,
+  `country_id` int(11)      NOT NULL,
+  `name`       varchar(100) NOT NULL,
   PRIMARY KEY (`country_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 日本(JP)のデータがない場合のために挿入
+-- お気に入り登録時のデフォルト国 (392 = 日本)
 INSERT IGNORE INTO `production_country` (`country_id`, `name`) VALUES (392, 'Japan');
 
-
--- 3. 映画テーブル (movie)
+-- ------------------------------------------------------------
+-- 3. 映画 (movie)
+--    TMDBの映画IDをそのまま主キーに使う。
+--    お気に入り・後で見るに登録されたときに最低限の情報を保存する。
+-- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `movie` (
-  `movie_id` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `poster_path` varchar(255) DEFAULT NULL,
-  `release_date` date DEFAULT NULL,
-  `country_id` int(11) DEFAULT NULL,
-  `screeningtime` int(11) DEFAULT 0,
-  `overview` text DEFAULT NULL,
+  `movie_id`      int(11)      NOT NULL,            -- TMDB movie id
+  `title`         varchar(255) NOT NULL,
+  `poster_path`   varchar(255) DEFAULT NULL,
+  `release_date`  date         DEFAULT NULL,
+  `country_id`    int(11)      DEFAULT NULL,
+  `screeningtime` int(11)      DEFAULT 0,
+  `overview`      text         DEFAULT NULL,
   PRIMARY KEY (`movie_id`),
-  KEY `country_id` (`country_id`),
-  CONSTRAINT `movie_ibfk_1` FOREIGN KEY (`country_id`) REFERENCES `production_country` (`country_id`)
+  KEY `idx_country` (`country_id`),
+  CONSTRAINT `fk_movie_country` FOREIGN KEY (`country_id`)
+    REFERENCES `production_country` (`country_id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-
--- 4. レビューテーブル (reviews)
+-- ------------------------------------------------------------
+-- 4. レビュー (reviews)
+--    1ユーザーにつき1作品1レビュー（2回目以降は編集）
+-- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `reviews` (
-  `review_id` int(11) NOT NULL AUTO_INCREMENT,
-  `user_id` int(11) NOT NULL,
-  `movie_id` int(11) NOT NULL,
-  `rating` int(11) NOT NULL,
-  `content` text DEFAULT NULL,
+  `review_id`  int(11)   NOT NULL AUTO_INCREMENT,
+  `user_id`    int(11)   NOT NULL,
+  `movie_id`   int(11)   NOT NULL,                  -- TMDB movie id（movieテーブルに無くてもよい）
+  `rating`     tinyint   NOT NULL,                  -- 1〜10
+  `content`    text      DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT NULL ON UPDATE current_timestamp(),
   PRIMARY KEY (`review_id`),
-  UNIQUE KEY `uq_user_movie` (`user_id`,`movie_id`),
-  KEY `user_id` (`user_id`),
-  /* usersテーブルを参照するように変更 */
-  CONSTRAINT `reviews_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
+  UNIQUE KEY `uq_user_movie` (`user_id`, `movie_id`),
+  KEY `idx_movie` (`movie_id`),
+  CONSTRAINT `fk_reviews_user` FOREIGN KEY (`user_id`)
+    REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ------------------------------------------------------------
+-- 5. レビューへのGood/Bad投票 (review_votes)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `review_votes` (
+  `vote_id`    int(11)              NOT NULL AUTO_INCREMENT,
+  `review_id`  int(11)              NOT NULL,
+  `user_id`    int(11)              NOT NULL,
+  `vote_type`  enum('good','bad')   NOT NULL,
+  `created_at` timestamp            NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`vote_id`),
+  UNIQUE KEY `uq_review_user` (`review_id`, `user_id`),
+  CONSTRAINT `fk_votes_review` FOREIGN KEY (`review_id`)
+    REFERENCES `reviews` (`review_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_votes_user` FOREIGN KEY (`user_id`)
+    REFERENCES `users` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 5. お気に入りテーブル (favorites)
+-- ------------------------------------------------------------
+-- 6. お気に入り (favorites)
+-- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `favorites` (
-  `user_id` int(11) NOT NULL,
-  `movie_id` int(11) NOT NULL,
+  `user_id`  int(11)   NOT NULL,
+  `movie_id` int(11)   NOT NULL,
   `added_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`user_id`,`movie_id`),
-  KEY `user_id` (`user_id`),
-  CONSTRAINT `favorites_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
+  PRIMARY KEY (`user_id`, `movie_id`),
+  CONSTRAINT `fk_favorites_user` FOREIGN KEY (`user_id`)
+    REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-
--- 6. 後で見るテーブル (watch_later)
+-- ------------------------------------------------------------
+-- 7. 後で見る (watch_later)
+-- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `watch_later` (
-  `user_id` int(11) NOT NULL,
-  `movie_id` int(11) NOT NULL,
+  `user_id`  int(11)   NOT NULL,
+  `movie_id` int(11)   NOT NULL,
   `added_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`user_id`,`movie_id`),
-  KEY `user_id` (`user_id`),
-  CONSTRAINT `watch_later_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
+  PRIMARY KEY (`user_id`, `movie_id`),
+  CONSTRAINT `fk_watch_later_user` FOREIGN KEY (`user_id`)
+    REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 1;

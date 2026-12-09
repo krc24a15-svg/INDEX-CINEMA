@@ -20,7 +20,7 @@ try {
         FROM favorites f
         LEFT JOIN movie m ON f.movie_id = m.movie_id
         WHERE f.user_id = ?
-        ORDER BY f.favorite_id DESC
+        ORDER BY f.added_at DESC
     ");
     $stmt->execute([$user_id]);
     $movies = $stmt->fetchAll(PDO::FETCH_ASSOC);
