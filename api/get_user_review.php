@@ -1,30 +1,20 @@
 <?php
-require_once '../db.php';
+/** ログイン中ユーザーがその映画に書いたレビュー（GET ?movie_id=） */
+require_once __DIR__ . '/../includes/api.php';
 
-header('Content-Type: application/json');
-
-$movie_id = $_GET['movie_id'] ?? null;
-
-if (!isset($_SESSION['user'])) {
-    echo json_encode(['logged_in' => false, 'review' => null]);
-    exit;
+$userId = current_user_id();
+if ($userId === null) {
+    json_response(['logged_in' => false, 'review' => null]);
 }
-
-$user_id = $_SESSION['user']['user_id'];
-
-if (!$movie_id) {
-    echo json_encode(['logged_in' => true, 'review' => null]);
-    exit;
+$movieId = positive_int($_GET['movie_id'] ?? null);
+if ($movieId === null) {
+    json_response(['logged_in' => true, 'review' => null]);
 }
 
 try {
-    $stmt = $pdo->prepare("SELECT * FROM reviews WHERE user_id = ? AND movie_id = ?");
-    $stmt->execute([$user_id, $movie_id]);
-    $review = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    echo json_encode(['logged_in' => true, 'review' => $review]);
-
+    $stmt = $pdo->prepare('SELECT review_id, user_id, movie_id, rating, content, created_at, updated_at FROM reviews WHERE user_id = ? AND movie_id = ?');
+    $stmt->execute([$userId, $movieId]);
+    json_response(['logged_in' => true, 'review' => $stmt->fetch(PDO::FETCH_ASSOC) ?: null]);
 } catch (PDOException $e) {
-    echo json_encode(['logged_in' => true, 'review' => null, 'error' => $e->getMessage()]);
+    json_error('取得に失敗しました', 500, $e);
 }
-?>

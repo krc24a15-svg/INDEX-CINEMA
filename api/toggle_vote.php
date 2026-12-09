@@ -1,71 +1,45 @@
 <?php
-require_once '../db.php';
-header('Content-Type: application/json');
+/**
+ * レビューに Good / Bad を投票する（POST, ログイン必須） body: {review_id, vote_type: good|bad}
+ * 同じ投票をもう一度押すと取り消し、逆を押すと切り替え
+ */
+require_once __DIR__ . '/../includes/api.php';
 
-if (!isset($_SESSION['user'])) {
-    echo json_encode(['success' => false, 'message' => 'ログインが必要です']);
-    exit;
-}
-
-$input = json_decode(file_get_contents('php://input'), true);
-$review_id = $input['review_id'] ?? null;
-$vote_type = $input['vote_type'] ?? 'good'; // 'good' or 'bad'
-$user_id = $_SESSION['user']['user_id'];
-
-if (!$review_id) {
-    echo json_encode(['success' => false, 'message' => 'Review ID required']);
-    exit;
-}
-
-if (!in_array($vote_type, ['good', 'bad'])) {
-    echo json_encode(['success' => false, 'message' => 'Invalid vote type']);
-    exit;
+require_post();
+$userId = require_login();
+$input = json_input();
+$reviewId = positive_int($input['review_id'] ?? null) ?? json_error('レビューIDが必要です');
+$voteType = $input['vote_type'] ?? 'good';
+if (!in_array($voteType, ['good', 'bad'], true)) {
+    json_error('投票の種類が正しくありません');
 }
 
 try {
-    // Check existing vote
-    $stmt = $pdo->prepare("SELECT vote_id, vote_type FROM review_votes WHERE review_id = ? AND user_id = ?");
-    $stmt->execute([$review_id, $user_id]);
+    $stmt = $pdo->prepare('SELECT vote_id, vote_type FROM review_votes WHERE review_id = ? AND user_id = ?');
+    $stmt->execute([$reviewId, $userId]);
     $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $current_status = null; // null, 'good', 'bad'
-
-    if ($existing) {
-        if ($existing['vote_type'] === $vote_type) {
-            // Same vote -> Delete (Toggle Off)
-            $del = $pdo->prepare("DELETE FROM review_votes WHERE vote_id = ?");
-            $del->execute([$existing['vote_id']]);
-            $current_status = null;
-        } else {
-            // Different vote -> Update (Switch)
-            $upd = $pdo->prepare("UPDATE review_votes SET vote_type = ? WHERE vote_id = ?");
-            $upd->execute([$vote_type, $existing['vote_id']]);
-            $current_status = $vote_type;
-        }
+    if ($existing && $existing['vote_type'] === $voteType) {
+        $pdo->prepare('DELETE FROM review_votes WHERE vote_id = ?')->execute([$existing['vote_id']]);
+        $myVote = null;
+    } elseif ($existing) {
+        $pdo->prepare('UPDATE review_votes SET vote_type = ? WHERE vote_id = ?')->execute([$voteType, $existing['vote_id']]);
+        $myVote = $voteType;
     } else {
-        // New vote -> Insert
-        $ins = $pdo->prepare("INSERT INTO review_votes (review_id, user_id, vote_type) VALUES (?, ?, ?)");
-        $ins->execute([$review_id, $user_id, $vote_type]);
-        $current_status = $vote_type;
+        $pdo->prepare('INSERT INTO review_votes (review_id, user_id, vote_type) VALUES (?, ?, ?)')->execute([$reviewId, $userId, $voteType]);
+        $myVote = $voteType;
     }
 
-    // Get new counts
-    $countGood = $pdo->prepare("SELECT COUNT(*) as cx FROM review_votes WHERE review_id = ? AND vote_type = 'good'");
-    $countGood->execute([$review_id]);
-    $goodCount = $countGood->fetch(PDO::FETCH_ASSOC)['cx'];
+    $count = $pdo->prepare("SELECT SUM(vote_type = 'good'), SUM(vote_type = 'bad') FROM review_votes WHERE review_id = ?");
+    $count->execute([$reviewId]);
+    [$good, $bad] = $count->fetch(PDO::FETCH_NUM);
 
-    $countBad = $pdo->prepare("SELECT COUNT(*) as cx FROM review_votes WHERE review_id = ? AND vote_type = 'bad'");
-    $countBad->execute([$review_id]);
-    $badCount = $countBad->fetch(PDO::FETCH_ASSOC)['cx'];
-
-    echo json_encode([
-        'success' => true,
-        'my_vote' => $current_status,
-        'good_count' => $goodCount,
-        'bad_count' => $badCount
+    json_response([
+        'success'    => true,
+        'my_vote'    => $myVote,
+        'good_count' => (int) $good,
+        'bad_count'  => (int) $bad,
     ]);
-
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    json_error('投票に失敗しました', 500, $e);
 }
-?>

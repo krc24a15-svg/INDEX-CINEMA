@@ -208,12 +208,12 @@ function renderMovies(movies, favorites = [], watchLater = []) {
             ${favHtml}
             ${badgeHtml}
             <div class="movie-poster-wrapper">
-                <img src="${posterSrc}" alt="${movie.title}">
+                <img src="${posterSrc}" alt="${escapeHtml(movie.title)}">
                 ${overlayTitleHTML}
             </div>
             <div class="movie-info">
-                <h3>${movie.title}</h3>
-                <p style="font-size:0.8rem; color:#aaa; margin-bottom:5px;">${langName}</p>
+                <h3>${escapeHtml(movie.title)}</h3>
+                <p style="font-size:0.8rem; color:#aaa; margin-bottom:5px;">${escapeHtml(langName)}</p>
                 <p class="movie-score">★ ${movie.vote_average.toFixed(1)}</p>
             </div>
         `;

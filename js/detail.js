@@ -240,7 +240,7 @@ function displayMovieDetail(detail, credits, trailer, imagesData) {
   // ジャンル
   const genreTags = detail.genres ? detail.genres.map(g => {
     const name = changename(g.name);
-    return `<a href="genre-movies.php?genreId=${g.id}&genreName=${encodeURIComponent(name)}" class="genre-tag-simple">${name}</a>`;
+    return `<a href="genre-movies.php?genreId=${g.id}&genreName=${encodeURIComponent(name)}" class="genre-tag-simple">${escapeHtml(name)}</a>`;
   }).join("") : "";
 
   // スペックデータ
@@ -258,8 +258,8 @@ function displayMovieDetail(detail, credits, trailer, imagesData) {
     return `
         <div class="cast-circle-box">
             <img src="${img}" class="cast-circle-img">
-            <div class="cast-name-text">${c.name}</div>
-            <div class="cast-role-text">${c.character}</div>
+            <div class="cast-name-text">${escapeHtml(c.name)}</div>
+            <div class="cast-role-text">${escapeHtml(c.character)}</div>
         </div>
       `;
   }).join("");
@@ -275,8 +275,8 @@ function displayMovieDetail(detail, credits, trailer, imagesData) {
     .slice(0, 24) // 数を少し増やす
     .map(c => `
       <div class="staff-grid-item">
-          <div class="staff-role">${c.job}</div>
-          <div class="staff-name">${c.name}</div>
+          <div class="staff-role">${escapeHtml(c.job)}</div>
+          <div class="staff-name">${escapeHtml(c.name)}</div>
       </div>
     `)
     .join("");
@@ -284,9 +284,9 @@ function displayMovieDetail(detail, credits, trailer, imagesData) {
   // 制作会社
   const companiesHTML = detail.production_companies ? detail.production_companies.map(comp => {
     if (comp.logo_path) {
-      return `<div class="company-item"><img src="https://image.tmdb.org/t/p/w200${comp.logo_path}" alt="${comp.name}"></div>`;
+      return `<div class="company-item"><img src="https://image.tmdb.org/t/p/w200${comp.logo_path}" alt="${escapeHtml(comp.name)}"></div>`;
     } else {
-      return `<div class="company-name-only">${comp.name}</div>`;
+      return `<div class="company-name-only">${escapeHtml(comp.name)}</div>`;
     }
   }).join("") : t.noInfo;
 
@@ -322,7 +322,7 @@ function displayMovieDetail(detail, credits, trailer, imagesData) {
             
             <!-- タイトル & メタ -->
             <div class="detail-main-header">
-                <h1 class="detail-title-text">${detail.title}</h1>
+                <h1 class="detail-title-text">${escapeHtml(detail.title)}</h1>
                 <div class="detail-meta-row">
                     ${genreTags}
                     <span class="rating-star-text">★${detail.vote_average.toFixed(1)}</span>
@@ -576,8 +576,8 @@ async function loadReviews(movieId) {
             ${ownerActions}
             <div class="review-content-col">
               <div class="review-header">
-                <img src="${avatarSrc}" onerror="this.src='images/no-user.png'" alt="User" class="review-avatar-small">
-                <span class="review-author">${userName}</span>
+                <img src="${escapeHtml(avatarSrc)}" onerror="this.src='images/no-user.png'" alt="User" class="review-avatar-small">
+                <span class="review-author">${escapeHtml(userName)}</span>
                 <span class="review-date" style="margin-left: auto; margin-right: 30px;">${date}</span>
               </div>
               <div class="review-rating-row">
@@ -653,7 +653,7 @@ async function toggleReviewVote(btn, reviewId, type) {
   try {
     const res = await fetch("api/toggle_vote.php", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: jsonHeaders(),
       body: JSON.stringify({ review_id: reviewId, vote_type: type })
     });
     const data = await res.json();
@@ -692,19 +692,6 @@ async function toggleReviewVote(btn, reviewId, type) {
   }
 }
 
-// HTMLエスケープ (XSS対策)
-function escapeHtml(str) {
-  if (!str) return "";
-  return str.replace(/[&<>"']/g, function (m) {
-    return {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#039;'
-    }[m];
-  });
-}
 
 // ポップアップ閉じる
 document.addEventListener("DOMContentLoaded", () => {
@@ -771,7 +758,7 @@ async function executeDeleteReview() {
   try {
     const res = await fetch("api/delete_review.php", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: jsonHeaders(),
       body: JSON.stringify({ review_id: id })
     });
     const data = await res.json();
@@ -826,11 +813,11 @@ function updateFavoriteButton(isFavorite) {
 async function toggleFavorite(movie, currentStatus) {
   const endpoint = currentStatus ? "api/remove_favorite.php" : "api/add_favorite.php";
   const bodyData = currentStatus ? { movie_id: movie.id } : {
-    movie_id: movie.id, title: movie.title, poster_path: movie.poster_path, release_date: movie.release_date
+    movie_id: movie.id
   };
   try {
     const res = await fetch(endpoint, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bodyData)
+      method: "POST", headers: jsonHeaders(), body: JSON.stringify(bodyData)
     });
     const data = await res.json();
     if (data.success) {
@@ -903,10 +890,7 @@ async function toggleWatchLater(movie, currentStatus) {
 
   // add時は映画情報を送信（DB登録用）
   const bodyData = {
-    movie_id: movie.id,
-    title: movie.title,
-    poster_path: movie.poster_path,
-    release_date: movie.release_date
+    movie_id: movie.id
   };
 
   try {
@@ -915,7 +899,7 @@ async function toggleWatchLater(movie, currentStatus) {
 
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: jsonHeaders(),
       body: JSON.stringify(bodyData)
     });
     const data = await res.json();
@@ -1189,7 +1173,7 @@ async function submitReview(movie) {
   try {
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: jsonHeaders(),
       body: JSON.stringify(bodyData)
     });
     const data = await res.json();

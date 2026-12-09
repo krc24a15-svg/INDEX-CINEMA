@@ -23,7 +23,7 @@ async function loadGenres() {
       const li = document.createElement("li");
       // ボタンに data-id と data-name を持たせる
       // type="button" を明示してフォーム送信などを防ぐ
-      li.innerHTML = `<p><button type="button" class="genre-but" data-id="${genre.id}" data-name="${genre.displayName}" onclick="toggleGenre(this)">${genre.displayName}</button></p>`;
+      li.innerHTML = `<p><button type="button" class="genre-but" data-id="${genre.id}" data-name="${escapeHtml(genre.displayName)}" onclick="toggleGenre(this)">${escapeHtml(genre.displayName)}</button></p>`;
       genreList.appendChild(li);
     });
 

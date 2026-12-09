@@ -270,11 +270,11 @@ async function renderMovies(movies, favorites = [], watchLater = []) {
             ${rankHtml}
             ${badgeHtml}
             <div class="movie-poster-wrapper">
-                <img src="${posterSrc}" alt="${movie.title}">
+                <img src="${posterSrc}" alt="${escapeHtml(movie.title)}">
                 ${overlayTitleHTML}
             </div>
             <div class="movie-info">
-                <h3>${movie.title}</h3>
+                <h3>${escapeHtml(movie.title)}</h3>
                 <p style="color:#00ff80; font-weight:700; font-size:0.9rem; margin:0;">📅 ${dateStr}</p>
                 ${providerArea}
             </div>
@@ -360,7 +360,7 @@ async function fetchAndShowProviders(movieId, containerId, movieTitle) {
                 // 優先度の高い順（表示順）に4つまで
                 const html = providers.slice(0, 4).map(p => {
                     const linkUrl = getProviderLink(p.provider_name, movieTitle);
-                    return `<a href="${linkUrl}" target="_blank" rel="noopener noreferrer" title="${p.provider_name}で観る" onclick="event.stopPropagation()">
+                    return `<a href="${linkUrl}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(p.provider_name)}で観る" onclick="event.stopPropagation()">
                         <img src="https://image.tmdb.org/t/p/original${p.logo_path}" class="provider-icon-mini">
                     </a>`;
                 }).join('');

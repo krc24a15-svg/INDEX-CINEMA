@@ -72,10 +72,10 @@ function initHeaderFunctions() {
             }
 
             const html = history.map(item => `
-                <div class="suggest-item history-item" data-query="${item}">
+                <div class="suggest-item history-item" data-query="${escapeHtml(item)}">
                     <i class="fa-solid fa-clock-rotate-left" style="margin-right:10px; color:#888;"></i>
-                    <span class="suggest-title">${item}</span>
-                    <button class="delete-history-btn" data-delete="${item}" style="margin-left:auto; background:none; border:none; color:#666; cursor:pointer;">×</button>
+                    <span class="suggest-title">${escapeHtml(item)}</span>
+                    <button class="delete-history-btn" data-delete="${escapeHtml(item)}" style="margin-left:auto; background:none; border:none; color:#666; cursor:pointer;">×</button>
                 </div>
             `).join("");
 
@@ -168,7 +168,7 @@ function initHeaderFunctions() {
                         <div class="suggest-item movie-suggest" data-id="${movie.id}">
                              ${movie.poster_path ? `<img src="https://image.tmdb.org/t/p/w92${movie.poster_path}" class="suggest-img">` : ''}
                             <div class="suggest-info">
-                                <div class="suggest-title">${movie.title}</div>
+                                <div class="suggest-title">${escapeHtml(movie.title)}</div>
                                 <div class="suggest-year">${date}</div>
                             </div>
                         </div>`;
@@ -370,4 +370,38 @@ function getMovieBadgeHtml(movie) {
     }
 
     return '';
+}
+
+// ==============================
+// データを変更するAPIの呼び出し（CSRFトークン付き）
+// ==============================
+// partials/head.php が <meta name="csrf-token"> にトークンを出力している。
+// POST するときは必ずこのヘッダーを付ける（付けないとサーバー側で拒否される）。
+function getCsrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.content || "";
+}
+
+function jsonHeaders() {
+    return { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() };
+}
+
+async function postJson(url, data = {}) {
+    const res = await fetch(url, { method: "POST", headers: jsonHeaders(), body: JSON.stringify(data) });
+    return res.json();
+}
+
+// ==============================
+// HTMLエスケープ（XSS対策）
+// ==============================
+// innerHTML に外部のデータ（映画タイトル・ユーザー名・検索語など）を入れるときは必ず通す。
+// < > & " ' を文字として表示される形に変換し、HTMLやスクリプトとして解釈されないようにする。
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[ch]);
+}
+
+// http/https のURLだけ通す（javascript: などを防ぐ）
+function safeUrl(url, fallback = "") {
+    return /^https?:\/\//i.test(String(url ?? "")) ? url : fallback;
 }

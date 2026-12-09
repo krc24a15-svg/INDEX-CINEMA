@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <div class="suggest-item" data-id="${movie.id}">
                             <div class="suggest-img" style="background-image: url('${poster}')"></div>
                             <div class="suggest-info">
-                                <div class="suggest-title">${movie.title}</div>
+                                <div class="suggest-title">${escapeHtml(movie.title)}</div>
                                 <div class="suggest-year">${date}</div>
                             </div>
                         </div>`;
@@ -404,7 +404,7 @@ function displayHomeMovies(movies, containerId, favorites = [], watchLater = [],
                 ${overlayTitleHTML}
             </div>
             <div class="movie-info">
-                <h3>${movie.title}</h3>
+                <h3>${escapeHtml(movie.title)}</h3>
                
             </div>
         `;
@@ -431,7 +431,7 @@ async function loadMovieNews() {
     }
 
     const html = data.articles.map(article => {
-      const img = article.urlToImage || 'https://placehold.co/300x200/222/eee?text=CINEMA+NEWS';
+      const img = safeUrl(article.urlToImage, 'https://placehold.co/300x200/222/eee?text=CINEMA+NEWS');
       const date = new Date(article.publishedAt).toLocaleDateString('ja-JP');
 
       // 文字数制限とタグ除去でレイアウト崩れを防止
@@ -442,11 +442,11 @@ async function loadMovieNews() {
       }
 
       return `
-        <article class="news-card" onclick="window.open('${article.url}', '_blank')" style="cursor: pointer;">
-            <img src="${img}" alt="news image" onerror="this.src='images/no-image.png'"> 
+        <article class="news-card" data-url="${escapeHtml(safeUrl(article.url))}" style="cursor: pointer;">
+            <img src="${escapeHtml(img)}" alt="news image" onerror="this.src='images/no-image.png'"> 
             <div class="news-text">
-                <h3>${article.title}</h3>
-                <p>${desc}</p>
+                <h3>${escapeHtml(article.title)}</h3>
+                <p>${escapeHtml(desc)}</p>
                 <div class="news-date">${date}</div>
             </div>
         </article>
@@ -454,6 +454,11 @@ async function loadMovieNews() {
     }).join("");
 
     newsList.innerHTML = html;
+    newsList.querySelectorAll(".news-card[data-url]").forEach(card => {
+      card.addEventListener("click", () => {
+        if (card.dataset.url) window.open(card.dataset.url, "_blank", "noopener");
+      });
+    });
 
   } catch (e) {
     console.error("News Load Error:", e);

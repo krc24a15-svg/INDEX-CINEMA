@@ -22,6 +22,8 @@ $useHeader  = $useHeader  ?? true;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- JSからデータを変更するAPIを呼ぶときに送るCSRFトークン -->
+    <meta name="csrf-token" content="<?= h(csrf_token()) ?>">
     <title><?= $pageTitle ? h($pageTitle) . ' | ' : '' ?>INDEX CINEMA</title>
 <?php if ($useBaseCss): ?>
     <link rel="stylesheet" href="<?= h(asset('css/style.css')) ?>">

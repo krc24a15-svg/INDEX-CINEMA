@@ -695,7 +695,7 @@ function renderTheaters() {
         a.className = "theater-card";
 
         a.innerHTML = `
-      <span class="theater-name">${theater.name}</span>
+      <span class="theater-name">${escapeHtml(theater.name)}</span>
       <span class="theater-icon">🔗</span>
     `;
 

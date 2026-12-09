@@ -140,7 +140,7 @@ async function name(sear) {
       <img src="https://image.tmdb.org/t/p/w300${movie.poster_path}">
     </div>
     <div class="movie-info">
-      <h3>${movie.title}</h3>
+      <h3>${escapeHtml(movie.title)}</h3>
       ${scoreHtml}
     </div>`;
 

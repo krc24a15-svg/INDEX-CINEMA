@@ -27,8 +27,7 @@ require __DIR__ . '/partials/header.php';
             btn.textContent = '処理中...';
             
             try {
-                const res = await fetch('api/logout.php');
-                const data = await res.json();
+                const data = await postJson('api/logout.php');
                 if (data.success) {
                     window.location.href = 'index.php';
                 } else {

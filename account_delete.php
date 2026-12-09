@@ -1,26 +1,30 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/avatar.php';
 
-if (!isset($_SESSION['user'])) {
+if (!$currentUser) {
     header('Location: login_register.php');
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_delete'])) {
-    try {
-        // 画像ファイルの削除（必要であれば）
-        // $stmt = $pdo->prepare("SELECT avatar_path FROM users WHERE id = ?");
-        // ... (省略: 画像があれば unlink するのが理想)
+    if (!csrf_is_valid($_POST['csrf_token'] ?? null)) {
+        $error = '画面の有効期限が切れました。もう一度お試しください。';
+    } else {
+        try {
+            // お気に入り・後で見る・レビュー・投票は外部キーの ON DELETE CASCADE で一緒に消える
+            $stmt = $pdo->prepare('DELETE FROM users WHERE user_id = ?');
+            $stmt->execute([$currentUser['user_id']]);
+            delete_avatar_file($currentUser['avatar_path']);
 
-        $stmt = $pdo->prepare("DELETE FROM users WHERE user_id = ?");
-        $uid = $_SESSION['user']['user_id'] ?? $_SESSION['user']['id'];
-        $stmt->execute([$uid]);
-        
-        session_destroy();
-        header('Location: index.php');
-        exit;
-    } catch (PDOException $e) {
-        $error = "削除に失敗しました: " . $e->getMessage();
+            $_SESSION = [];
+            session_destroy();
+            header('Location: index.php');
+            exit;
+        } catch (PDOException $e) {
+            error_log('account delete failed: ' . $e->getMessage());
+            $error = 'アカウントの削除に失敗しました。';
+        }
     }
 }
 ?>
@@ -42,10 +46,11 @@ require __DIR__ . '/partials/head.php';
         </p>
 
         <?php if (isset($error)): ?>
-            <p style="color: red;"><?= htmlspecialchars($error) ?></p>
+            <p style="color: red;"><?= h($error) ?></p>
         <?php endif; ?>
 
         <form method="POST">
+            <?= csrf_field() ?>
             <input type="hidden" name="confirm_delete" value="1">
             <button type="submit" class="btn-confirm">YES, DELETE IT</button>
         </form>
