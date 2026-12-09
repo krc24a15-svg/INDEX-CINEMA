@@ -476,26 +476,12 @@ a {
   transition: 0.3s;
 }
 
-/* Title Overlay on Image (Huge text) */
-.movie-poster-title {
-  position: absolute;
-  bottom: 10px;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  color: #fff;
-  font-family: var(--font-display);
-  /* or standard sans-serif depending on 'titanic' font */
-  font-weight: 900;
-  font-size: 1.4rem;
-  line-height: 1.1;
-  text-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.8),
-    0 0 10px rgba(0, 0, 0, 0.5);
-  z-index: 2;
-  padding: 0 5px;
-  /* Ensure it wraps if too long */
-  white-space: normal;
+/* タイトルの下の小さな情報（公開日・公開年など）: js/components/movie-card.js の metaLine() */
+.movie-meta {
+  color: #00ff80;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 0;
 }
 
 /* Info Section (Below Image) */
@@ -1101,53 +1087,6 @@ body.page-favorites #pageTitle {
 .movie-card:hover h3 {
   color: var(--neon-yellow);
   text-shadow: 0 0 8px var(--neon-yellow);
-}
-
-/* Ranking Sub Tabs */
-.ranking-sub-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 15px;
-  margin-bottom: 20px;
-}
-
-.ranking-sub-tabs .sub-tab-btn {
-  padding: 6px 16px;
-  border: 1px solid #334155;
-  background: rgba(15, 23, 42, 0.6);
-  color: #94a3b8;
-  border-radius: 20px;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.ranking-sub-tabs .sub-tab-btn.active,
-.ranking-sub-tabs .sub-tab-btn:hover {
-  border-color: var(--neon-pink);
-  color: var(--neon-pink);
-  background: rgba(255, 0, 255, 0.1);
-  box-shadow: 0 0 10px rgba(255, 0, 255, 0.2);
-}
-
-/* Provider Icons Mini */
-.provider-list-mini {
-  display: flex;
-  gap: 5px;
-  margin: 5px 15px 10px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.provider-icon-mini {
-  width: 30px !important;
-  height: 30px !important;
-  aspect-ratio: 1 / 1 !important;
-  object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
-  transition: 0.2s;
-  background: #1a1a1a;
 }
 
 /* Favorite Styling (Black/Dark Border) */

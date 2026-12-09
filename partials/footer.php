@@ -1,7 +1,7 @@
 <?php
 /**
- * 共通フッター + 共通スクリプト(common.js)
- * ページ固有の <script> はこの後に書く
+ * 共通フッター + スクリプト（partials/scripts.php）
+ * このあとに </body></html> を書く
  */
 ?>
 <footer class="footer">
@@ -14,4 +14,4 @@
     <p class="copyright">© 2026 INDEX CINEMA. All Rights Reserved.</p>
 </footer>
 
-<script src="<?= h(asset('js/common.js')) ?>"></script>
+<?php require __DIR__ . '/scripts.php'; ?>

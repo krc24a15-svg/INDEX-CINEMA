@@ -1,6 +1,7 @@
 <?php
 $pageTitle = '利用規約';
 $pageCss   = ['vertical_bg', 'terms'];
+$pageJs    = ['simple-pages'];
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
@@ -38,6 +39,5 @@ require __DIR__ . '/partials/header.php';
     </div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/vertical_bg.js')) ?>"></script>
 </body>
 </html>

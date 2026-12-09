@@ -1,6 +1,7 @@
 <?php
 $pageTitle = '公開年別映画';
 $pageCss   = ['search', 'watch_guide', 'year'];
+$pageJs    = ['year'];
 $bodyClass = 'cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -27,7 +28,6 @@ require __DIR__ . '/partials/header.php';
     <div id="pagination" class="pagination"></div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/year.js')) ?>"></script>
 </body>
 
 </html>

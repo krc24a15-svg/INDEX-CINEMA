@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'ジャンル映画一覧';
 $pageCss   = ['search', 'genre-movies'];
+$pageJs    = ['genre-movies'];
 $bodyClass = 'cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -14,7 +15,6 @@ require __DIR__ . '/partials/header.php';
 
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/genre-movies.js')) ?>"></script>
 </body>
 
 </html>

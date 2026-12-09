@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'ジャンルから探す';
 $pageCss   = ['search', 'genres'];
+$pageJs    = ['genres'];
 $bodyClass = 'cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -19,7 +20,7 @@ require __DIR__ . '/partials/header.php';
 <ul id="genremix" class="genre-button">
     
       <a>
-        <button class="open-button" onclick="mixsearch()" value="">検索</button>
+        <button type="button" id="genreSearchBtn" class="open-button">検索</button>
       </a>
     
   </ul>
@@ -27,7 +28,6 @@ require __DIR__ . '/partials/header.php';
 <!-- 追加＆変更　-->
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/genres.js')) ?>"></script>
 </body>
 
 </html>

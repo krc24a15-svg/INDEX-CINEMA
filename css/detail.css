@@ -204,54 +204,6 @@ body {
 
 }
 
-/* 映画を見るボタン */
-#watchButton {
-  display: block;
-  margin: 40px auto;
-  padding: 15px 50px;
-  background: #000;
-  /* 背景色を追加 */
-  color: var(--neon-blue);
-  border: 2px solid var(--neon-blue);
-  border-radius: 4px;
-  /* サイバー感のため角丸少なめ */
-  font-size: 1.4rem;
-  /* 文字を大きく */
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  cursor: pointer;
-  transition: 0.3s;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
-  /* 発光を強化 */
-  text-shadow: 0 0 8px rgba(0, 243, 255, 0.6);
-  /* 文字も光らせる */
-}
-
-#watchButton::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: var(--neon-blue);
-  transition: 0.4s;
-  z-index: -1;
-}
-
-#watchButton:hover {
-  /* 黒色だと見にくいので白に変更 */
-  color: #fff;
-  box-shadow: 0 0 30px var(--neon-blue);
-}
-
-#watchButton:hover::before {
-  left: 0;
-}
-
 /* ポップアップ */
 #watchPopup {
   display: none;

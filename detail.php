@@ -1,14 +1,12 @@
 <?php
 $pageTitle = '映画詳細';
 $pageCss   = ['detail'];
+$pageJs    = ['detail/main'];
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
   <div id="movie-detail" class="movie-detail-container"></div>
-
-  <!-- ▶ 映画を見るボタン -->
-  <button id="watchButton" class="btn"><span id="text-watchBtn">映画を見る</span></button>
 
   <!-- ▼ ポップアップ（最初は非表示） -->
   <div id="watchPopup" class="popup">
@@ -29,7 +27,6 @@ require __DIR__ . '/partials/header.php';
 
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-  <script type="module" src="<?= h(asset('js/detail.js')) ?>"></script>
 </body>
 
 </html>

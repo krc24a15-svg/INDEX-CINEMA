@@ -1,6 +1,7 @@
 <?php
 $pageTitle = null;
 $pageCss   = ['search', 'intro'];
+$pageJs    = ['index'];
 $bodyClass = 'cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -84,18 +85,6 @@ require __DIR__ . '/partials/header.php';
     </section>
 
 
-    <!-- ▼▼▼ 映画詳細モーダル ▼▼▼ -->
-    <div id="movie-modal" class="modal" style="display:none;">
-        <div class="modal-content">
-            <span id="close-modal" class="close">&times;</span>
-            <div id="movie-modal-body"></div>
-        </div>
-    </div>
-    <!-- ▲▲▲ 映画詳細モーダル ▲▲▲ -->
-
-    <script src="<?= h(asset('js/intro.js')) ?>"></script>
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/recommendations_data.js')) ?>"></script>
-    <script type="module" src="<?= h(asset('js/app.js')) ?>"></script>
 </body>
 </html>

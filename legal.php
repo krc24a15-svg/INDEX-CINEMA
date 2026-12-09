@@ -1,6 +1,7 @@
 <?php
 $pageTitle = '特定商取引法に基づく表記';
 $pageCss   = ['vertical_bg', 'legal'];
+$pageJs    = ['simple-pages'];
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
@@ -45,6 +46,5 @@ require __DIR__ . '/partials/header.php';
     </div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/vertical_bg.js')) ?>"></script>
 </body>
 </html>

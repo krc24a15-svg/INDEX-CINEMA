@@ -5,7 +5,9 @@
  * ページ側で事前に設定できる変数:
  *   $pageTitle   string|null  タブに表示するタイトル（null なら「INDEX CINEMA」のみ）
  *   $pageCss     string[]     このページで読み込むCSS（css/ からの名前、拡張子なし）
+ *   $pageJs      string[]     このページで読み込むJS（js/pages/ からの名前、拡張子なし）
  *   $bodyClass   string       <body> の class
+ *   $bodyData    array        <body> の data-* 属性（['list' => 'favorites'] → data-list="favorites"）
  *   $useBaseCss  bool         css/style.css を読み込むか（既定: true）
  *   $useHeader   bool         共通ヘッダー用CSSを読み込むか（既定: true）
  */
@@ -13,7 +15,9 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 $pageTitle  = $pageTitle  ?? null;
 $pageCss    = $pageCss    ?? [];
+$pageJs     = $pageJs     ?? [];
 $bodyClass  = $bodyClass  ?? '';
+$bodyData   = $bodyData   ?? [];
 $useBaseCss = $useBaseCss ?? true;
 $useHeader  = $useHeader  ?? true;
 ?>
@@ -36,5 +40,7 @@ $useHeader  = $useHeader  ?? true;
     <link rel="stylesheet" href="<?= h(asset('css/user_dropdown.css')) ?>">
     <link rel="stylesheet" href="<?= h(asset('css/header.css')) ?>">
 <?php endif; ?>
+    <!-- JS どうしの import を、更新日時付きの URL で読むための対応表（includes/bootstrap.php） -->
+    <script type="importmap"><?= js_import_map() ?></script>
 </head>
-<body<?= $bodyClass ? ' class="' . h($bodyClass) . '"' : '' ?>>
+<body<?= $bodyClass ? ' class="' . h($bodyClass) . '"' : '' ?><?php foreach ($bodyData as $name => $value): ?> data-<?= h($name) ?>="<?= h($value) ?>"<?php endforeach; ?>>

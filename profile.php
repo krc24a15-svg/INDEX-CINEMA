@@ -21,6 +21,7 @@ if (!$user) {
 <?php
 $pageTitle = 'アカウント情報';
 $pageCss   = ['intro', 'profile'];
+$pageJs    = ['simple-pages'];
 $bodyClass = 'page-profile cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -33,12 +34,12 @@ require __DIR__ . '/partials/header.php';
 
     <div class="profile-container">
         <div class="profile-header">
-            <?php 
-            $avatar = $user['avatar_path'] ? $user['avatar_path'] : 'images/default_avatar.png';
-            // もし画像がなければデフォルトを表示（images/default_avatar.png があると仮定、なければプレースホルダー）
-            // アップロード画像のパスは uploads/ などを想定
+            <?php
+            // アバター未設定・読み込み失敗のときは、名前の頭文字の画像を出す（data-fallback は js/layout/header.js が処理）
+            $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($user['username']) . '&background=0D8ABC&color=fff&size=128';
+            $avatar = $user['avatar_path'] ?: $fallbackAvatar;
             ?>
-            <img src="<?= htmlspecialchars($avatar) ?>" alt="Avatar" class="profile-avatar-large" onerror="this.src='https://ui-avatars.com/api/?name=<?= urlencode($user['username']) ?>&background=0D8ABC&color=fff&size=128'">
+            <img src="<?= h($avatar) ?>" alt="Avatar" class="profile-avatar-large" data-fallback="<?= h($fallbackAvatar) ?>">
             
             <div class="profile-names">
                 <h2><?= htmlspecialchars($user['nickname'] ?? 'NO NAME') ?></h2>
@@ -63,6 +64,5 @@ require __DIR__ . '/partials/header.php';
     </div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/intro.js')) ?>"></script>
 </body>
 </html>

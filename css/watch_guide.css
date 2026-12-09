@@ -131,49 +131,4 @@
     line-height: 1.4;
 }
 
-/* ... (skip unchanged) ... */
-
-/* プロバイダアイコン (カード内) */
-.provider-list-mini {
-    display: flex;
-    gap: 8px;
-    /* アイコン同士の間隔 */
-    justify-content: center;
-    padding: 0 10px 15px;
-    /* 下部余白 */
-    flex-wrap: nowrap;
-    /* 折り返し禁止で横並び強制 */
-    align-items: center;
-}
-
-.provider-icon-mini {
-    width: 38px;
-    /* サイズ固定 */
-    height: 38px;
-    /* サイズ固定 */
-    min-width: 38px;
-    /* つぶれ防止 */
-    aspect-ratio: 1 / 1;
-    /* 正方形強制 */
-    object-fit: scale-down;
-    /* ロゴがはみ出さないように */
-    border-radius: 50%;
-    /* 完全な丸 */
-    background: #fff;
-    /* アイコン背景 */
-    border: 1px solid #666;
-    /* 枠線 */
-    transition: 0.2s;
-    padding: 4px;
-    /* ロゴの周りの余白 */
-    box-sizing: border-box;
-}
-
-.provider-icon-mini:hover {
-    transform: scale(1.1);
-    box-shadow: 0 0 8px #0ff;
-    border-color: #0ff;
-    z-index: 5;
-}
-
 /* スマホ対応 */
