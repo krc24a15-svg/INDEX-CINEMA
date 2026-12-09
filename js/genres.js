@@ -1,5 +1,3 @@
-const API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 
 // 選択されたジャンルを保持する配列 (オブジェクト: {id, name})
 let selectedGenres = [];
@@ -7,7 +5,7 @@ let selectedGenres = [];
 async function loadGenres() {
   try {
     const res = await fetch(
-      `${BASE_URL}/genre/movie/list?api_key=${API_KEY}&language=ja-JP`
+      `api/tmdb.php?path=/genre/movie/list&language=ja-JP`
     );
     const data = await res.json();
 

@@ -125,8 +125,6 @@ function initHeaderFunctions() {
 
         // オートコンプリート
         let debounceTimer;
-        const API_KEY = "REMOVED_API_KEY";
-        const BASE_URL = "https://api.themoviedb.org/3";
 
         searchInput.addEventListener("input", (e) => {
             const query = e.target.value.trim();
@@ -140,7 +138,7 @@ function initHeaderFunctions() {
             debounceTimer = setTimeout(async () => {
                 if (!suggestBox) return;
                 try {
-                    const res = await fetch(`${BASE_URL}/search/movie?api_key=${API_KEY}&language=ja-JP&query=${encodeURIComponent(query)}&include_adult=false`);
+                    const res = await fetch(`api/tmdb.php?path=/search/movie&language=ja-JP&query=${encodeURIComponent(query)}&include_adult=false`);
                     const data = await res.json();
                     if (data.results) {
                         data.results = data.results.filter(movie => !movie.adult);
@@ -150,7 +148,7 @@ function initHeaderFunctions() {
                         // 🔹 ひらがな → カタカナ変換して再検索
                         const kataQuery = hiraToKata(query);
                         if (kataQuery !== query) {
-                            res = await fetch(`${BASE_URL}/search/movie?api_key=${API_KEY}&language=ja-JP&query=${encodeURIComponent(kataQuery)}&include_adult=false`);
+                            res = await fetch(`api/tmdb.php?path=/search/movie&language=ja-JP&query=${encodeURIComponent(kataQuery)}&include_adult=false`);
                             data = await res.json();
                             if (data.results) {
                                 data.results = data.results.filter(movie => !movie.adult);

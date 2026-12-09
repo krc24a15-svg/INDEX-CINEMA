@@ -1,5 +1,3 @@
-const API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 
 // 状態管理
 let currentCategory = 'now_playing'; // now_playing, flatrate, rent
@@ -31,7 +29,7 @@ async function fetchMovies() {
         const apiLang = storedLang === 'en' ? 'en-US' : 'ja-JP';
 
         // sort_byはAPI仕様上そのまま(popularity.desc)で良いが、languageを変える
-        let url = `${BASE_URL}/discover/movie?api_key=${API_KEY}&language=${apiLang}&page=${currentPage}&sort_by=popularity.desc&include_adult=false`;
+        let url = `api/tmdb.php?path=/discover/movie&language=${apiLang}&page=${currentPage}&sort_by=popularity.desc&include_adult=false`;
 
         // データを格納するオブジェクト
         let data = { results: [], total_pages: 1 };
@@ -136,7 +134,7 @@ async function fetchMovies() {
             // 全タイトルを並列検索 (レートリミット考慮しつつ)
             const searchPromises = customTitles.map(async (title) => {
                 try {
-                    const searchUrl = `${BASE_URL}/search/movie?api_key=${API_KEY}&language=ja-JP&query=${encodeURIComponent(title)}&page=1`;
+                    const searchUrl = `api/tmdb.php?path=/search/movie&language=ja-JP&query=${encodeURIComponent(title)}&page=1`;
                     const res = await fetch(searchUrl);
                     const data = await res.json();
                     // 最も関連性の高い(先頭の)結果を採用
@@ -299,7 +297,7 @@ async function renderMovies(movies, favorites = [], watchLater = []) {
 // JustWatchプロバイダ取得
 async function fetchAndShowProviders(movieId, containerId, movieTitle) {
     try {
-        const res = await fetch(`${BASE_URL}/movie/${movieId}/watch/providers?api_key=${API_KEY}`);
+        const res = await fetch(`api/tmdb.php?path=/movie/${movieId}/watch/providers`);
         const data = await res.json();
 
         if (data.results && data.results.JP) {

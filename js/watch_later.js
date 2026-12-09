@@ -1,5 +1,3 @@
-const API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 
 const texts = {
     ja: {
@@ -72,7 +70,7 @@ async function loadFavorites() {
         container.innerHTML = `<p style="color:#fff;">${t.loading}</p>`;
 
         const promises = watch_later.map(id =>
-            fetch(`${BASE_URL}/movie/${id}?api_key=${API_KEY}&language=${apiLang}`)
+            fetch(`api/tmdb.php?path=/movie/${id}&language=${apiLang}`)
                 .then(res => res.json())
                 .catch(e => null)
         );

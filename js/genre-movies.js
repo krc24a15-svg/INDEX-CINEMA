@@ -1,5 +1,3 @@
-const API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 
 const params = new URLSearchParams(window.location.search);
 const page = Number(params.get("page")) || 1;
@@ -38,7 +36,7 @@ async function loadGenreMovies() {
 
   try {
     const res = await fetch(
-      `${BASE_URL}/discover/movie?api_key=${API_KEY}&language=ja-JP&with_genres=${genreIdsParam}&page=${page}`
+      `api/tmdb.php?path=/discover/movie&language=ja-JP&with_genres=${genreIdsParam}&page=${page}`
     );
     const data = await res.json();
     const [favorites, watchLater] = await Promise.all([getUserFavorites(), getUserWatchLater()]);

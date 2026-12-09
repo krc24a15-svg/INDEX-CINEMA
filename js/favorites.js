@@ -1,5 +1,3 @@
-const API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 
 document.addEventListener("DOMContentLoaded", () => {
     updatePageText();
@@ -41,7 +39,7 @@ async function loadFavorites() {
         const apiLang = storedLang === 'en' ? 'en-US' : 'ja-JP';
 
         const promises = favorites.map(id =>
-            fetch(`${BASE_URL}/movie/${id}?api_key=${API_KEY}&language=${apiLang}`)
+            fetch(`api/tmdb.php?path=/movie/${id}&language=${apiLang}`)
                 .then(res => res.json())
                 .catch(e => null)
         );

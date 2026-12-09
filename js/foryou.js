@@ -1,4 +1,3 @@
-import { API_KEY, BASE_URL } from './config.js';
 
 
 function getCookie(name) {
@@ -41,7 +40,7 @@ export async function tamesi() {
         return;
     }
     //${history[0]}
-    // const url = await fetch(`${BASE_URL}/movie/${movieId}?api_key=${API_KEY}&language=ja-JP`);
+    // const url = await fetch(`api/tmdb.php?path=/movie/${movieId}&language=ja-JP`);
     // const data = await url.json();
     // const object = data.genres;
     //if (!Array.isArray(object)) return;
@@ -56,12 +55,12 @@ export async function tamesi() {
     //c.innerHTML = "";
     //const li = document.createElement("li");
     //li.textContent = object;
-    //fetch(`${BASE_URL}/movie/${hi[0]}?api_key=${API_KEY}&language=ja-JP`);
+    //fetch(`api/tmdb.php?path=/movie/${hi[0]}&language=ja-JP`);
     //c.appendChild(li);
 
     for (let id of history) {
 
-        const url = await fetch(`${BASE_URL}/movie/${id}?api_key=${API_KEY}&language=ja-JP`);
+        const url = await fetch(`api/tmdb.php?path=/movie/${id}&language=ja-JP`);
         const data = await url.json();
 
         count(data.genres);
@@ -80,7 +79,7 @@ async function name(sear) {
 
 
     const res = await fetch(
-        `${BASE_URL}/discover/movie?api_key=${API_KEY}&language=ja-JP&with_genres=${genreId},${genreId2}`
+        `api/tmdb.php?path=/discover/movie&language=ja-JP&with_genres=${genreId},${genreId2}`
     );
     //&page=${page}
 
