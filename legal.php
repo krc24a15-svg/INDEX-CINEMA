@@ -6,36 +6,11 @@
     <title>特定商取引法に基づく表記 - INDEXCINEMA</title>
     <link rel="stylesheet" href="css/style.css?v=<?= time() ?>">
     <link rel="stylesheet" href="css/vertical_bg.css?v=<?= time() ?>">
-    <style>
-        .container {
-            max-width: 800px;
-            margin: 120px auto 60px;
-            padding: 40px;
-            background: rgba(10, 16, 30, 0.8);
-            border: 1px solid var(--neon-purple);
-            box-shadow: 0 0 20px rgba(188, 19, 254, 0.1);
-            color: #e2e8f0;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        th, td {
-            border: 1px solid #334155;
-            padding: 15px;
-            text-align: left;
-        }
-        th {
-            background: rgba(188, 19, 254, 0.1);
-            color: var(--neon-purple);
-            width: 30%;
-            font-weight: bold;
-        }
-        td {
-            background: rgba(15, 23, 42, 0.5);
-        }
-    </style>
+    <link rel="stylesheet" href="css/legal.css?v=<?= filemtime(__DIR__ . '/css/legal.css') ?>">
+    <!-- 共通: アイコン / ユーザーメニュー / ヘッダー -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/user_dropdown.css?v=<?= filemtime(__DIR__ . '/css/user_dropdown.css') ?>">
+    <link rel="stylesheet" href="css/header.css?v=<?= filemtime(__DIR__ . '/css/header.css') ?>">
 </head>
 <body>
     <div id="vertical-movie-bg">

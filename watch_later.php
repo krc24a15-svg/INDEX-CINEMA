@@ -15,62 +15,11 @@
     <title>後で見る - INDEXCINEMA</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/search.css">
-    <style>
-        body {
-            padding-top: 80px;
-            background-color: #050a14;
-            color: #fff;
-            min-height: 100vh;
-        }
-
-        h1#pageTitle {
-            text-align: center;
-            margin: 40px 0;
-            font-size: 2.5rem;
-            color: #00f3ff;
-            text-shadow: 0 0 15px rgba(0, 243, 255, 0.6);
-            padding-left: 0 !important;
-            letter-spacing: 2px;
-        }
-
-        #loginRequiredMessage,
-        p#noFavMessage {
-            text-align: center;
-            margin: 50px auto;
-            padding: 50px;
-            background: rgba(10, 16, 30, 0.6);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(0, 243, 255, 0.3);
-            border-radius: 16px;
-            max-width: 600px;
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
-            font-size: 1.2rem;
-            color: #cbd5e1;
-        }
-
-        .btn {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 12px 40px;
-            background: transparent;
-            border: 2px solid #00f3ff;
-            color: #00f3ff;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-            text-decoration: none;
-            border-radius: 4px;
-            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
-        }
-
-        .btn:hover {
-            background: #00f3ff;
-            color: #000;
-            box-shadow: 0 0 30px rgba(0, 243, 255, 0.8);
-            transform: scale(1.05);
-        }
-    </style>
+    <link rel="stylesheet" href="css/watch_later.css?v=<?= filemtime(__DIR__ . '/css/watch_later.css') ?>">
+    <!-- 共通: アイコン / ユーザーメニュー / ヘッダー -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/user_dropdown.css?v=<?= filemtime(__DIR__ . '/css/user_dropdown.css') ?>">
+    <link rel="stylesheet" href="css/header.css?v=<?= filemtime(__DIR__ . '/css/header.css') ?>">
 </head>
 
 <body class="cyberpunk-bg">

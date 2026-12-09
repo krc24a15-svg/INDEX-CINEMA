@@ -5,67 +5,11 @@
     <title>ログアウト確認 - INDEXCINEMA</title>
     <link rel="stylesheet" href="css/style.css?v=<?= time() ?>">
     <link rel="stylesheet" href="css/intro.css">
-    <style>
-        .confirm-box {
-            max-width: 500px;
-            margin: 150px auto;
-            padding: 40px;
-            background: rgba(10, 16, 30, 0.8);
-            border: 1px solid var(--neon-blue);
-            text-align: center;
-            border-radius: 8px;
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
-            backdrop-filter: blur(10px);
-            animation: fadeIn 0.5s ease-out;
-            position: relative;
-            z-index: 10;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .confirm-box h2 {
-            font-family: var(--font-display);
-            color: #fff;
-            margin-bottom: 30px;
-            text-shadow: 0 0 10px var(--neon-blue);
-            font-size: 1.8rem;
-            letter-spacing: 2px;
-        }
-        .confirm-box p {
-            color: #cbd5e1;
-            margin-bottom: 40px;
-            font-size: 1.1rem;
-        }
-        .btn-group {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-        }
-        .btn-yes {
-            background: rgba(255, 0, 85, 0.1);
-            border: 1px solid #ff0055;
-            color: #ff0055;
-            box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
-        }
-        .btn-yes:hover {
-            background: #ff0055;
-            color: #fff;
-            box-shadow: 0 0 20px #ff0055;
-            transform: translateY(-2px);
-        }
-        .btn-cancel {
-            background: rgba(0, 243, 255, 0.1);
-            border: 1px solid var(--neon-blue);
-            color: var(--neon-blue);
-        }
-        .btn-cancel:hover {
-            background: var(--neon-blue);
-            color: #000;
-            box-shadow: 0 0 20px var(--neon-blue);
-            transform: translateY(-2px);
-        }
-    </style>
+    <link rel="stylesheet" href="css/logout_confirm.css?v=<?= filemtime(__DIR__ . '/css/logout_confirm.css') ?>">
+    <!-- 共通: アイコン / ユーザーメニュー / ヘッダー -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/user_dropdown.css?v=<?= filemtime(__DIR__ . '/css/user_dropdown.css') ?>">
+    <link rel="stylesheet" href="css/header.css?v=<?= filemtime(__DIR__ . '/css/header.css') ?>">
 </head>
 <body class="cyberpunk-bg">
     <!-- 背景用エリア -->

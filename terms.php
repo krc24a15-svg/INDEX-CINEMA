@@ -6,42 +6,11 @@
     <title>利用規約 - INDEXCINEMA</title>
     <link rel="stylesheet" href="css/style.css?v=<?= time() ?>">
     <link rel="stylesheet" href="css/vertical_bg.css?v=<?= time() ?>">
-    <style>
-        .container {
-            max-width: 800px;
-            margin: 120px auto 60px;
-            padding: 40px;
-            background: rgba(10, 16, 30, 0.8);
-            border: 1px solid var(--neon-blue);
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
-            color: #e2e8f0;
-            line-height: 1.8;
-            position: relative;
-        }
-        .container::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
-        }
-        h2 {
-            font-family: var(--font-display);
-            color: var(--neon-blue);
-            border-bottom: 1px solid rgba(0, 243, 255, 0.3);
-            padding-bottom: 10px;
-            margin-top: 30px;
-            margin-bottom: 20px;
-        }
-        h2:first-of-type {
-            margin-top: 0;
-        }
-        p {
-            margin-bottom: 20px;
-        }
-    </style>
+    <link rel="stylesheet" href="css/terms.css?v=<?= filemtime(__DIR__ . '/css/terms.css') ?>">
+    <!-- 共通: アイコン / ユーザーメニュー / ヘッダー -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/user_dropdown.css?v=<?= filemtime(__DIR__ . '/css/user_dropdown.css') ?>">
+    <link rel="stylesheet" href="css/header.css?v=<?= filemtime(__DIR__ . '/css/header.css') ?>">
 </head>
 <body>
     <div id="vertical-movie-bg">
