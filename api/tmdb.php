@@ -16,10 +16,10 @@
  *   4. 同じIPアドレスからの回数を制限する
  *   5. 結果をキャッシュして TMDB への問い合わせを減らす
  */
-require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/tmdb.php';
+require_once __DIR__ . '/../includes/security.php';
 
-const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
-const STORAGE_DIR   = __DIR__ . '/../storage';
+const STORAGE_DIR = __DIR__ . '/../storage';
 
 /** 中継を許可するAPI（正規表現）と、結果をキャッシュする秒数 */
 const ALLOWED_PATHS = [
@@ -33,6 +33,7 @@ const ALLOWED_PATHS = [
 ];
 
 header('Content-Type: application/json; charset=utf-8');
+send_security_headers();
 
 /** エラーをJSONで返して終了 */
 function fail(int $status, string $message): void
@@ -81,36 +82,8 @@ if (!is_same_origin_request()) {
 }
 
 /* ---------- 4. 回数制限 ---------- */
-function within_rate_limit(string $ip, int $limitPerMinute): bool
-{
-    $dir = STORAGE_DIR . '/ratelimit';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0775, true);
-    }
-    $minute = (int) floor(time() / 60);
-    $file = $dir . '/' . md5($ip) . '_' . $minute;
-
-    $fp = fopen($file, 'c+');
-    flock($fp, LOCK_EX);
-    $count = (int) stream_get_contents($fp) + 1;
-    ftruncate($fp, 0);
-    rewind($fp);
-    fwrite($fp, (string) $count);
-    flock($fp, LOCK_UN);
-    fclose($fp);
-
-    // 古いカウンタファイルをときどき掃除する
-    if (mt_rand(1, 100) === 1) {
-        foreach (glob($dir . '/*') as $old) {
-            if (filemtime($old) < time() - 120) {
-                @unlink($old);
-            }
-        }
-    }
-    return $count <= $limitPerMinute;
-}
 $limit = (int) (config('tmdb_rate_limit_per_minute') ?? 300);
-if (!within_rate_limit($_SERVER['REMOTE_ADDR'] ?? 'unknown', $limit)) {
+if (!rate_limit_hit('tmdb:' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), $limit, 60)) {
     header('Retry-After: 60');
     fail(429, 'Too many requests');
 }
@@ -143,24 +116,12 @@ if (is_file($cacheFile) && filemtime($cacheFile) > time() - $cacheTtl) {
 }
 
 /* ---------- TMDB へ問い合わせ ---------- */
-$apiKey = config('tmdb_api_key');
-if (!$apiKey) {
-    fail(500, 'TMDB API key is not configured');
-}
-$url = TMDB_BASE_URL . $path . '?' . http_build_query($params + ['api_key' => $apiKey]);
-
-$ch = curl_init($url);
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT        => 10,
-    CURLOPT_FOLLOWLOCATION => false,
-]);
-$body = curl_exec($ch);
-$status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-$error = curl_error($ch);
+$res = tmdb_request($path, $params);
+$status = $res['status'];
+$body = $res['body'];
 
 if ($body === false) {
-    error_log('TMDB request failed: ' . $error);
+    error_log('TMDB request failed: ' . $res['error']);
     fail(502, 'Failed to reach TMDB');
 }
 

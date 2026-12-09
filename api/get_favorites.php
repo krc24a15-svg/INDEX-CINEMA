@@ -1,23 +1,16 @@
 <?php
-require_once '../db.php';
+/** ログイン中ユーザーのお気に入りの映画ID一覧（GET） */
+require_once __DIR__ . '/../includes/api.php';
 
-header('Content-Type: application/json');
-
-if (!isset($_SESSION['user'])) {
-    echo json_encode(['logged_in' => false, 'favorites' => []]);
-    exit;
+$userId = current_user_id();
+if ($userId === null) {
+    json_response(['logged_in' => false, 'favorites' => []]);
 }
-
-$user_id = $_SESSION['user']['user_id'];
 
 try {
-    $stmt = $pdo->prepare("SELECT movie_id FROM favorites WHERE user_id = ?");
-    $stmt->execute([$user_id]);
-    $favorites = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-    echo json_encode(['logged_in' => true, 'favorites' => $favorites]);
-
+    $stmt = $pdo->prepare('SELECT movie_id FROM favorites WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    json_response(['logged_in' => true, 'favorites' => array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN))]);
 } catch (PDOException $e) {
-    echo json_encode(['logged_in' => true, 'favorites' => [], 'error' => $e->getMessage()]);
+    json_error('取得に失敗しました', 500, $e);
 }
-?>

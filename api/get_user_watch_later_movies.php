@@ -1,33 +1,26 @@
 <?php
-require_once '../db.php';
+/** ログイン中ユーザーの後で見るの映画（タイトル・ポスター付き、新しい順）（GET） */
+require_once __DIR__ . '/../includes/api.php';
 
-header('Content-Type: application/json');
-
-if (!isset($_SESSION['user'])) {
-    echo json_encode(['logged_in' => false, 'movies' => []]);
-    exit;
+$userId = current_user_id();
+if ($userId === null) {
+    json_response(['logged_in' => false, 'movies' => []]);
 }
-
-$user_id = $_SESSION['user']['user_id'];
 
 try {
-    // watch_laterテーブルとmovieテーブルをLEFT JOINして、映画情報が消えていてもIDだけは拾う
+    // movie テーブルに無くても ID だけは返す
     $stmt = $pdo->prepare("
-        SELECT f.movie_id as id, 
-               COALESCE(m.title, 'タイトル不明') as title, 
-               COALESCE(m.poster_path, '') as poster_path, 
+        SELECT l.movie_id AS id,
+               COALESCE(m.title, 'タイトル不明') AS title,
+               COALESCE(m.poster_path, '') AS poster_path,
                m.release_date
-        FROM watch_later f
-        LEFT JOIN movie m ON f.movie_id = m.movie_id
-        WHERE f.user_id = ?
-        ORDER BY f.added_at DESC
+        FROM watch_later l
+        LEFT JOIN movie m ON l.movie_id = m.movie_id
+        WHERE l.user_id = ?
+        ORDER BY l.added_at DESC
     ");
-    $stmt->execute([$user_id]);
-    $movies = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    echo json_encode(['logged_in' => true, 'movies' => $movies]);
-
+    $stmt->execute([$userId]);
+    json_response(['logged_in' => true, 'movies' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
 } catch (PDOException $e) {
-    echo json_encode(['logged_in' => true, 'movies' => [], 'error' => $e->getMessage()]);
+    json_error('取得に失敗しました', 500, $e);
 }
-?>

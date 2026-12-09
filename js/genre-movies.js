@@ -64,10 +64,10 @@ async function loadGenreMovies() {
         card.innerHTML = `
           ${badgeHtml}
           <div class="movie-poster-wrapper">
-            <img src="https://image.tmdb.org/t/p/w300${movie.poster_path}" alt="${movie.title}">
+            <img src="https://image.tmdb.org/t/p/w300${movie.poster_path}" alt="${escapeHtml(movie.title)}">
           </div>
           <div class="movie-info">
-            <h3>${movie.title}</h3>
+            <h3>${escapeHtml(movie.title)}</h3>
             <p style="color:#00ff80; font-weight:700; font-size:0.9rem; margin:0;">${releaseYear}</p>
           </div>
         `;

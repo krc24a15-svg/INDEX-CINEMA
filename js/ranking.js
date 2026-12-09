@@ -203,7 +203,7 @@ function renderTop3(movies, favorites = [], watchLater = []) {
 
         let infoHtml = '';
         if (movie.custom_revenue) {
-            infoHtml = `<div class="movie-score">💰 ${movie.custom_revenue}</div>`;
+            infoHtml = `<div class="movie-score">💰 ${escapeHtml(movie.custom_revenue)}</div>`;
         } else if (movie.vote_average) {
             infoHtml = `<div class="movie-score">⭐ ${movie.vote_average}</div>`;
         }
@@ -216,17 +216,17 @@ function renderTop3(movies, favorites = [], watchLater = []) {
             wrapper.classList.add('is-watch-later');
         }
 
-        const badgeHtml = movie.badge_text ? `<div class="now-showing-badge">${movie.badge_text}</div>` : getMovieBadgeHtml(movie);
+        const badgeHtml = movie.badge_text ? `<div class="now-showing-badge">${escapeHtml(movie.badge_text)}</div>` : getMovieBadgeHtml(movie);
 
         wrapper.innerHTML = `
             ${crownHtml}
             ${badgeHtml}
             <div class="rank-badge-large">${rank}</div>
             <div class="movie-poster-wrapper">
-                <img src="${posterSrc}" alt="${movie.title}">
+                <img src="${posterSrc}" alt="${escapeHtml(movie.title)}">
             </div>
             <div class="movie-info">
-                <h3>${movie.title}</h3>
+                <h3>${escapeHtml(movie.title)}</h3>
                 ${infoHtml}
             </div>
         `;
@@ -250,12 +250,12 @@ function renderGrid(movies, startRank, favorites = [], watchLater = []) {
         card.className = 'movie-card';
         // title-in クラス付与ロジックを削除してデザインを統一
 
-        const badgeHtml = movie.badge_text ? `<div class="now-showing-badge">${movie.badge_text}</div>` : getMovieBadgeHtml(movie);
+        const badgeHtml = movie.badge_text ? `<div class="now-showing-badge">${escapeHtml(movie.badge_text)}</div>` : getMovieBadgeHtml(movie);
 
         // Revenue or Rating display
         let infoHtml = `<div class="movie-score">⭐ ${movie.vote_average}</div>`;
         if (movie.custom_revenue) {
-            infoHtml = `<div class="movie-score">💰 ${movie.custom_revenue}</div>`;
+            infoHtml = `<div class="movie-score">💰 ${escapeHtml(movie.custom_revenue)}</div>`;
         }
 
         if (favorites.includes(movie.id)) {
@@ -271,10 +271,10 @@ function renderGrid(movies, startRank, favorites = [], watchLater = []) {
             ${badgeHtml}
             <div class="rank-badge">${rank}</div>
             <div class="movie-poster-wrapper">
-                <img src="https://image.tmdb.org/t/p/w300${movie.poster_path}" alt="${movie.title}">
+                <img src="https://image.tmdb.org/t/p/w300${movie.poster_path}" alt="${escapeHtml(movie.title)}">
             </div>
             <div class="movie-info">
-                <h3>${movie.title}</h3>
+                <h3>${escapeHtml(movie.title)}</h3>
                 ${infoHtml}
             </div>
         `;

@@ -20,5 +20,16 @@ try {
 }
 
 if (session_status() === PHP_SESSION_NONE) {
+    // セッションCookieの安全設定
+    //  httponly: JSから読めないようにする（XSSでセッションを盗まれにくくする）
+    //  samesite: 他サイトからの送信にCookieを付けない（CSRF対策の補強）
+    //  secure  : HTTPSのときはHTTPSでしか送らない
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    ]);
+    // 知らないセッションIDを受け付けない（セッション固定攻撃対策）
+    ini_set('session.use_strict_mode', '1');
     session_start();
 }

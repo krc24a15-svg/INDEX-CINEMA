@@ -1,29 +1,15 @@
 <?php
-require_once '../db.php';
+/** お気に入りから削除する（POST, ログイン必須） body: {movie_id} */
+require_once __DIR__ . '/../includes/api.php';
 
-header('Content-Type: application/json');
-
-if (!isset($_SESSION['user'])) {
-    echo json_encode(['success' => false, 'message' => 'ログインが必要です']);
-    exit;
-}
-
-$input = json_decode(file_get_contents('php://input'), true);
-$movie_id = $input['movie_id'] ?? null;
-$user_id = $_SESSION['user']['user_id'];
-
-if (!$movie_id) {
-    echo json_encode(['success' => false, 'message' => '映画IDが必要です']);
-    exit;
-}
+require_post();
+$userId = require_login();
+$movieId = positive_int(json_input()['movie_id'] ?? null) ?? json_error('映画IDが必要です');
 
 try {
-    $stmt = $pdo->prepare("DELETE FROM favorites WHERE user_id = ? AND movie_id = ?");
-    $stmt->execute([$user_id, $movie_id]);
-    
-    echo json_encode(['success' => true]);
-
+    $stmt = $pdo->prepare('DELETE FROM favorites WHERE user_id = ? AND movie_id = ?');
+    $stmt->execute([$userId, $movieId]);
+    json_response(['success' => true]);
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'DBエラー: ' . $e->getMessage()]);
+    json_error('削除に失敗しました', 500, $e);
 }
-?>

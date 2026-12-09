@@ -123,7 +123,7 @@ function renderMovies(movies, t, favorites = []) {
         <img src="https://image.tmdb.org/t/p/w300${movie.poster_path}">
       </div>
       <div class="movie-info">
-        <h3>${movie.title}</h3>
+        <h3>${escapeHtml(movie.title)}</h3>
         <p style="color:#00ff80; font-weight:700; font-size:0.9rem; margin:0;">${t.releaseDate}: ${movie.release_date}</p>
       </div>
     `;

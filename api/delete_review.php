@@ -1,65 +1,18 @@
 <?php
-require_once '../db.php';
+/** 自分のレビューを削除する（POST, ログイン必須） body: {review_id} */
+require_once __DIR__ . '/../includes/api.php';
+require_once __DIR__ . '/../includes/reviews.php';
 
-header('Content-Type: application/json');
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
-    exit;
-}
-
-if (!isset($_SESSION['user'])) {
-    echo json_encode(['success' => false, 'message' => 'Not logged in']);
-    exit;
-}
-
-$input = json_decode(file_get_contents('php://input'), true);
-
-$user_id = $_SESSION['user']['user_id'];
-$review_id = $input['review_id'] ?? null;
-
-if (!$review_id) {
-    echo json_encode(['success' => false, 'message' => 'Missing review ID']);
-    exit;
-}
+require_post();
+$userId = require_login();
+$reviewId = positive_int(json_input()['review_id'] ?? null) ?? json_error('レビューIDが必要です');
 
 try {
-    // 自分のレビューか確認
-    $checkStmt = $pdo->prepare("SELECT user_id FROM reviews WHERE review_id = ?");
-    $checkStmt->execute([$review_id]);
-    $review = $checkStmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$review) {
-        echo json_encode(['success' => false, 'message' => 'Review not found']);
-        exit;
-    }
-
-    if ($review['user_id'] != $user_id) {
-        echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-        exit;
-    }
-
-    // 削除実行 (外部キー制約がある場合、関連データも消す必要があるかも。review_votesなど)
-    // 通常はON DELETE CASCADEが設定されていることを期待するが、念の為トランザクションを使うか、設定を確認。
-    // ここでは単純にDELETEを試みる。
-    
-    // トランザクション推奨
-    $pdo->beginTransaction();
-
-    // 先にVotesを削除 (CASCADEがない場合の保険)
-    $stmtVotes = $pdo->prepare("DELETE FROM review_votes WHERE review_id = ?");
-    $stmtVotes->execute([$review_id]);
-
-    $stmt = $pdo->prepare("DELETE FROM reviews WHERE review_id = ?");
-    $stmt->execute([$review_id]);
-    
-    $pdo->commit();
-
-    echo json_encode(['success' => true, 'message' => 'Review deleted successfully']);
+    require_own_review($pdo, $reviewId, $userId);
+    // 投票(review_votes)は外部キーの ON DELETE CASCADE で一緒に消える
+    $stmt = $pdo->prepare('DELETE FROM reviews WHERE review_id = ?');
+    $stmt->execute([$reviewId]);
+    json_response(['success' => true, 'message' => 'Review deleted successfully']);
 } catch (PDOException $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    json_error('削除に失敗しました', 500, $e);
 }
-?>

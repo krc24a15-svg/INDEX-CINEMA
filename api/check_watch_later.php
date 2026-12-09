@@ -1,30 +1,20 @@
 <?php
-require_once '../db.php';
+/** その映画が後で見るに入っているか（GET ?movie_id=） */
+require_once __DIR__ . '/../includes/api.php';
 
-header('Content-Type: application/json');
-
-$movie_id = $_GET['movie_id'] ?? null;
-
-if (!isset($_SESSION['user'])) {
-    echo json_encode(['logged_in' => false, 'is_watch_later' => false]);
-    exit;
+$userId = current_user_id();
+if ($userId === null) {
+    json_response(['logged_in' => false, 'is_watch_later' => false]);
 }
-
-$user_id = $_SESSION['user']['user_id'];
-
-if (!$movie_id) {
-    echo json_encode(['logged_in' => true, 'is_watch_later' => false]);
-    exit;
+$movieId = positive_int($_GET['movie_id'] ?? null);
+if ($movieId === null) {
+    json_response(['logged_in' => true, 'is_watch_later' => false]);
 }
 
 try {
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM watch_later WHERE user_id = ? AND movie_id = ?");
-    $stmt->execute([$user_id, $movie_id]);
-    $count = $stmt->fetchColumn();
-
-    echo json_encode(['logged_in' => true, 'is_watch_later' => ($count > 0)]);
-
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM watch_later WHERE user_id = ? AND movie_id = ?');
+    $stmt->execute([$userId, $movieId]);
+    json_response(['logged_in' => true, 'is_watch_later' => $stmt->fetchColumn() > 0]);
 } catch (PDOException $e) {
-    echo json_encode(['logged_in' => true, 'is_watch_later' => false, 'error' => $e->getMessage()]);
+    json_error('取得に失敗しました', 500, $e);
 }
-?>

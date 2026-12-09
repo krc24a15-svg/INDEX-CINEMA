@@ -1,16 +1,15 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/avatar.php';
 
-if (!isset($_SESSION['user'])) {
+if (!$currentUser) {
     header('Location: login_register.php');
     exit;
 }
+$user = $currentUser;
 
-// ユーザー情報取得
-$uid = $_SESSION['user']['user_id'] ?? $_SESSION['user']['id'];
-$stmt = $pdo->prepare("SELECT * FROM users WHERE user_id = ?");
-$stmt->execute([$uid]);
-$user = $stmt->fetch(PDO::FETCH_ASSOC);
+const NICKNAME_MAX_LENGTH = 50;
+const BIO_MAX_LENGTH      = 500;
 
 $errors = [];
 $success_msg = '';
@@ -18,66 +17,49 @@ $success_msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nickname = trim($_POST['nickname'] ?? '');
     $bio = trim($_POST['bio'] ?? '');
-    
-    // バリデーション
-    if (mb_strlen($nickname) > 50) {
-        $errors[] = "ニックネームは50文字以内で入力してください。";
-    }
-    
-    // 画像アップロード処理
-    $avatar_path = $user['avatar_path']; // 既存のパス
-    if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
-        $uploadDir = 'uploads/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0777, true);
-        }
 
-        $fileTmpPath = $_FILES['avatar']['tmp_name'];
-        $fileName = $_FILES['avatar']['name'];
-        $fileSize = $_FILES['avatar']['size'];
-        $fileType = $_FILES['avatar']['type'];
-        
-        $fileNameCmps = explode(".", $fileName);
-        $fileExtension = strtolower(end($fileNameCmps));
-        
-        // 許可する拡張子
-        $allowedfileExtensions = array('jpg', 'gif', 'png', 'jpeg', 'webp');
-        if (in_array($fileExtension, $allowedfileExtensions)) {
-            // ユニークなファイル名を生成
-            $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
-            $dest_path = $uploadDir . $newFileName;
-            
-            if(move_uploaded_file($fileTmpPath, $dest_path)) {
-                $avatar_path = $dest_path;
-            } else {
-                $errors[] = "画像のアップロードに失敗しました。";
-            }
+    if (!csrf_is_valid($_POST['csrf_token'] ?? null)) {
+        $errors[] = '画面の有効期限が切れました。もう一度お試しください。';
+    }
+    if ($nickname === '') {
+        $errors[] = 'ニックネームを入力してください。';
+    } elseif (mb_strlen($nickname) > NICKNAME_MAX_LENGTH) {
+        $errors[] = 'ニックネームは' . NICKNAME_MAX_LENGTH . '文字以内で入力してください。';
+    }
+    if (mb_strlen($bio) > BIO_MAX_LENGTH) {
+        $errors[] = '自己紹介は' . BIO_MAX_LENGTH . '文字以内で入力してください。';
+    }
+
+    // 画像アップロード（選ばれたときだけ）
+    $avatar_path = $user['avatar_path'];
+    $uploadedAvatar = null;
+    if (empty($errors) && ($_FILES['avatar']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        [$uploadedAvatar, $uploadError] = save_avatar_upload($_FILES['avatar']);
+        if ($uploadError) {
+            $errors[] = $uploadError;
         } else {
-            $errors[] = "許可されていないファイル形式です。jpg, png, gif, webpのみアップロード可能です。";
+            $avatar_path = $uploadedAvatar;
         }
     }
 
     if (empty($errors)) {
         try {
-            $updateStmt = $pdo->prepare("UPDATE users SET nickname = ?, bio = ?, avatar_path = ? WHERE user_id = ?");
+            $updateStmt = $pdo->prepare('UPDATE users SET nickname = ?, bio = ?, avatar_path = ? WHERE user_id = ?');
             $updateStmt->execute([$nickname, $bio, $avatar_path, $user['user_id']]);
-            
-            // セッション情報も更新（必要であれば）
-            $_SESSION['user']['nickname'] = $nickname;
-            
-            $success_msg = "プロフィールを更新しました。";
-            // 最新情報を再取得
-            $stmt->execute([$user['user_id']]);
-            $user = $stmt->fetch(PDO::FETCH_ASSOC);
-            
-            // リダイレクト（F5アタック防止）
-            header("Location: profile.php");
+            if ($uploadedAvatar) {
+                delete_avatar_file($user['avatar_path']); // 古い画像を消す
+            }
+            header('Location: profile.php'); // 再読み込みで二重送信しないようリダイレクト
             exit;
-
         } catch (PDOException $e) {
-            $errors[] = "データベースエラー: " . $e->getMessage();
+            error_log('profile update failed: ' . $e->getMessage());
+            delete_avatar_file($uploadedAvatar);
+            $errors[] = 'プロフィールの更新に失敗しました。';
         }
     }
+    // エラー時は入力内容を画面に残す
+    $user['nickname'] = $nickname;
+    $user['bio'] = $bio;
 }
 ?>
 <?php
@@ -96,26 +78,27 @@ require __DIR__ . '/partials/header.php';
     <div class="edit-container">
         <?php if (empty($user['nickname'])): ?>
             <div class="welcome-msg">
-                <h3>Welcome, <?= htmlspecialchars($user['username']) ?>!</h3>
+                <h3>Welcome, <?= h($user['username']) ?>!</h3>
                 <p>まずはプロフィールを設定してください。</p>
             </div>
         <?php endif; ?>
 
         <?php if (!empty($errors)): ?>
             <div class="error-msg">
-                <?php foreach ($errors as $e) echo htmlspecialchars($e) . "<br>"; ?>
+                <?php foreach ($errors as $e) echo h($e) . "<br>"; ?>
             </div>
         <?php endif; ?>
 
         <?php if ($success_msg): ?>
-            <div class="success-msg"><?= htmlspecialchars($success_msg) ?></div>
+            <div class="success-msg"><?= h($success_msg) ?></div>
         <?php endif; ?>
 
         <form method="POST" enctype="multipart/form-data">
+            <?= csrf_field() ?>
             <div class="form-group">
                 <label>AVATAR IMAGE</label>
                 <?php $avatar = $user['avatar_path'] ? $user['avatar_path'] : 'https://ui-avatars.com/api/?name='.urlencode($user['username']).'&background=0D8ABC&color=fff&size=128'; ?>
-                <img src="<?= htmlspecialchars($avatar) ?>" alt="Current Avatar" class="avatar-preview" id="avatarPreview">
+                <img src="<?= h($avatar) ?>" alt="Current Avatar" class="avatar-preview" id="avatarPreview">
                 <div class="file-input-wrapper">
                     <label class="file-input-label">
                         <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
@@ -128,12 +111,12 @@ require __DIR__ . '/partials/header.php';
 
             <div class="form-group">
                 <label>NICKNAME (表示名)</label>
-                <input type="text" name="nickname" value="<?= htmlspecialchars($user['nickname'] ?? '') ?>" placeholder="表示名を入力してください">
+                <input type="text" name="nickname" value="<?= h($user['nickname'] ?? '') ?>" placeholder="表示名を入力してください">
             </div>
 
             <div class="form-group">
                 <label>BIO (自己紹介)</label>
-                <textarea name="bio" placeholder="自己紹介を入力してください"><?= htmlspecialchars($user['bio'] ?? '') ?></textarea>
+                <textarea name="bio" placeholder="自己紹介を入力してください"><?= h($user['bio'] ?? '') ?></textarea>
             </div>
 
             <button type="submit" class="btn-save">SAVE CHANGES</button>
