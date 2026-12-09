@@ -11,45 +11,6 @@
     text-shadow: 0 0 10px #0ff;
 }
 
-/* メインタブ */
-.now-tabs {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin: 40px auto 20px;
-    flex-wrap: wrap;
-    max-width: 1000px;
-}
-
-.now-tab {
-    background: rgba(0, 0, 0, 0.5);
-    border: 2px solid #333;
-    color: #aaa;
-    padding: 12px 24px;
-    font-size: 1.1rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border-radius: 30px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.now-tab:hover {
-    border-color: #0ff;
-    color: #fff;
-    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
-}
-
-.now-tab.active {
-    background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(0, 255, 255, 0));
-    border-color: #0ff;
-    color: #0ff;
-    text-shadow: 0 0 8px #0ff;
-    box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
-}
-
 /* サブタブ (地域) */
 .sub-tabs-container {
     display: flex;
@@ -68,7 +29,6 @@
     cursor: pointer;
     transition: all 0.3s;
 }
-
 
 .sub-tab-btn:hover {
     border-color: #aaa;
@@ -97,41 +57,6 @@
     text-shadow: 0 0 5px rgba(255, 0, 50, 0.8);
     font-weight: bold;
 }
-
-/* プロバイダフィルタ (デジタル配信タブ用) */
-.provider-filter-container {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
-    display: none;
-    /* 初期は非表示 */
-}
-
-.provider-btn {
-    background: transparent;
-    border: 1px solid #444;
-    color: #aaa;
-    padding: 8px 16px;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: 0.3s;
-    font-size: 0.9rem;
-}
-
-.provider-btn:hover {
-    border-color: #fff;
-    color: #fff;
-}
-
-.provider-btn.active {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: #fff;
-    color: #fff;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
-}
-
 
 /* 映画カード調整 */
 #movieList {
@@ -176,14 +101,6 @@
     z-index: 10;
 }
 
-.movie-card .movie-poster {
-    width: 100%;
-    aspect-ratio: 2/3;
-    /* 画像自体をポスター比率に */
-    object-fit: cover;
-    display: block;
-}
-
 /* カード内のタイトル等は表示する */
 .movie-card h3 {
     display: -webkit-box;
@@ -197,74 +114,6 @@
     color: #fff;
     text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
     line-height: 1.4;
-}
-
-.movie-card .movie-meta {
-    display: none;
-}
-
-/* ガイドモーダル */
-#guideModal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.85);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    z-index: 5000;
-    /* 最前面 */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    opacity: 0;
-    visibility: hidden;
-    transition: 0.3s;
-}
-
-#guideModal.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-.guide-modal-content {
-    background: rgba(15, 20, 35, 0.95);
-    width: 90%;
-    max-width: 800px;
-    border: 1px solid #0ff;
-    border-radius: 12px;
-    box-shadow: 0 0 40px rgba(0, 243, 255, 0.2);
-    display: flex;
-    overflow: hidden;
-    position: relative;
-    transform: scale(0.9);
-    transition: 0.3s;
-}
-
-#guideModal.active .guide-modal-content {
-    transform: scale(1);
-}
-
-.guide-poster {
-    width: 300px;
-    object-fit: cover;
-    border-right: 1px solid #333;
-}
-
-.guide-info {
-    padding: 30px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.guide-title {
-    font-size: 2rem;
-    color: #fff;
-    margin-bottom: 5px;
-    text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
 }
 
 /* カード内のタイトル等は表示する */
@@ -320,8 +169,6 @@
     box-sizing: border-box;
 }
 
-
-
 .provider-icon-mini:hover {
     transform: scale(1.1);
     box-shadow: 0 0 8px #0ff;
@@ -329,82 +176,4 @@
     z-index: 5;
 }
 
-.guide-year {
-    font-size: 1rem;
-    color: #888;
-    margin-bottom: 20px;
-}
-
-.guide-desc {
-    color: #ccc;
-    line-height: 1.6;
-    margin-bottom: 30px;
-    font-size: 0.95rem;
-    max-height: 150px;
-    overflow-y: auto;
-}
-
-.guide-actions {
-    display: flex;
-    gap: 15px;
-    margin-top: auto;
-}
-
-.btn-detail {
-    background: transparent;
-    border: 1px solid #0ff;
-    color: #0ff;
-    padding: 12px 24px;
-    font-weight: bold;
-    cursor: pointer;
-    text-decoration: none;
-    border-radius: 4px;
-    transition: 0.3s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-}
-
-.btn-detail:hover {
-    background: rgba(0, 243, 255, 0.1);
-    box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
-    transform: translateY(-2px);
-}
-
-.btn-close {
-    position: absolute;
-    top: 15px;
-    right: 20px;
-    background: transparent;
-    border: none;
-    color: #666;
-    font-size: 2rem;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.btn-close:hover {
-    color: #fff;
-}
-
 /* スマホ対応 */
-@media (max-width: 768px) {
-    .guide-modal-content {
-        flex-direction: column;
-        max-width: 90%;
-        max-height: 90vh;
-        overflow-y: auto;
-    }
-
-    .guide-poster {
-        width: 100%;
-        height: 200px;
-        border-right: none;
-        border-bottom: 1px solid #333;
-    }
-
-    .guide-info {
-        padding: 20px;
-    }
-}
