@@ -55,20 +55,3 @@
   float: right;
 }
 
-/* ===== 映画を見るボタン ===== */
-.watch-btn {
-  display: inline-block;
-  background-color: #1509f9;
-  color: white;
-  padding: 12px 22px;
-  border-radius: 8px;
-  font-weight: bold;
-  font-size: 18px;
-  margin-top: 16px;
-  cursor: pointer;
-  border: none;
-}
-
-.watch-btn:hover {
-  background-color: #0d00fa;
-}

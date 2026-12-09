@@ -1103,16 +1103,6 @@ body.page-favorites #pageTitle {
   text-shadow: 0 0 8px var(--neon-yellow);
 }
 
-/* Month Header for Upcoming */
-.month-header {
-  font-family: var(--font-display);
-  color: var(--neon-green);
-  text-shadow: 0 0 10px var(--neon-green);
-  border-bottom: 1px solid var(--neon-green);
-  padding-bottom: 10px;
-  margin: 40px 20px 20px;
-}
-
 /* Ranking Sub Tabs */
 .ranking-sub-tabs {
   display: flex;
@@ -1174,13 +1164,6 @@ body.page-favorites #pageTitle {
 .movie-card.is-favorite::before {
   background: none !important;
   opacity: 0 !important;
-}
-
-/* Rank Badge Bottom */
-.rank-badge.bottom {
-  top: auto !important;
-  bottom: 10px !important;
-  left: 10px !important;
 }
 
 /* Title Overlay (for foreign movies) */
@@ -1283,67 +1266,6 @@ body.page-favorites #pageTitle {
   font-weight: 500;
 }
 
-.welcome-search-box {
-  display: flex;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  background: rgba(0, 0, 0, 0.7);
-  border: 2px solid var(--neon-blue);
-  border-radius: 50px;
-  /* Pill shape */
-  padding: 5px;
-  box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
-  transition: 0.3s;
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
-}
-
-.welcome-search-box:focus-within {
-  box-shadow: 0 0 40px rgba(0, 243, 255, 0.6), 0 0 10px #fff;
-  border-color: #fff;
-  background: rgba(0, 0, 0, 0.9);
-  transform: scale(1.02);
-}
-
-.welcome-search-box input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: #fff;
-  padding: 15px 25px;
-  font-size: 1.1rem;
-  outline: none;
-  font-family: var(--font-body);
-}
-
-.welcome-search-box input::placeholder {
-  color: #aaa;
-}
-
-.welcome-search-box button {
-  background: linear-gradient(90deg, var(--neon-blue), var(--neon-indigo));
-  border: none;
-  color: #fff;
-  padding: 0 35px;
-  border-radius: 40px;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1rem;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: 0.3s;
-  box-shadow: 0 0 10px rgba(83, 109, 254, 0.5);
-  margin-left: 5px;
-}
-
-.welcome-search-box button:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 30px var(--neon-blue);
-  background: linear-gradient(90deg, #fff, var(--neon-cyan));
-  color: #000;
-}
-
 @media (max-width: 768px) {
   .welcome-hero-section {
     height: 400px;
@@ -1357,13 +1279,4 @@ body.page-favorites #pageTitle {
     font-size: 1rem;
   }
 
-  .welcome-search-box input {
-    font-size: 1rem;
-    padding: 12px 15px;
-  }
-
-  .welcome-search-box button {
-    padding: 0 20px;
-    font-size: 0.9rem;
-  }
 }
