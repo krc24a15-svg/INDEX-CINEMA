@@ -1,18 +1,10 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>上映中・配信・レンタル情報 - INDEXCINEMA</title>
-    <link rel="stylesheet" href="css/style.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="css/search.css">
-    <link rel="stylesheet" href="css/watch_guide.css?v=<?= time() ?>">
-    <!-- 共通: アイコン / ユーザーメニュー / ヘッダー -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/user_dropdown.css?v=<?= filemtime(__DIR__ . '/css/user_dropdown.css') ?>">
-    <link rel="stylesheet" href="css/header.css?v=<?= filemtime(__DIR__ . '/css/header.css') ?>">
-</head>
-<body class="page-now-playing cyberpunk-bg">
+<?php
+$pageTitle = '上映中の映画';
+$pageCss   = ['search', 'watch_guide'];
+$bodyClass = 'page-now-playing cyberpunk-bg';
+require __DIR__ . '/partials/head.php';
+require __DIR__ . '/partials/header.php';
+?>
 
     <h1 id="pageTitle" class="neon-title" style="margin-top: 100px; text-align: center; padding-left: 0; display:block;">🎬 <span id="text-pageTitle">上映中の映画</span></h1>
 
@@ -27,7 +19,7 @@
         Powered by TMDB & JustWatch
     </div>
 
-    <script src="js/common.js"></script>
-    <script src="js/now_playing.js?v=<?= time() ?>"></script>
+<?php require __DIR__ . '/partials/footer.php'; ?>
+    <script src="<?= h(asset('js/now_playing.js')) ?>"></script>
 </body>
 </html>

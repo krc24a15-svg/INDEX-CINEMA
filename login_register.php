@@ -1,4 +1,4 @@
-<?php include 'db.php'; ?>
+<?php require_once __DIR__ . '/includes/bootstrap.php'; ?>
 <?php
 
 $mode = $_GET['mode'] ?? 'login';  // デフォルトはログイン
@@ -93,17 +93,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'regis
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="ja">
-
-<head>
-    <meta charset="UTF-8">
-    <title>ログイン / 新規登録</title>
-    <link rel="stylesheet" href="css/login.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="css/vertical_bg.css?v=<?= time() ?>">
-</head>
-
-<body>
+<?php
+$pageTitle = 'ログイン / 新規登録';
+$pageCss   = ['login', 'vertical_bg'];
+$useBaseCss = false;
+$useHeader = false;
+require __DIR__ . '/partials/head.php';
+?>
     <div id="vertical-movie-bg">
         <div class="vertical-bg-overlay"></div>
         <div id="vertical-bg-grid"></div>
@@ -211,6 +207,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'regis
         }
     </script>
 </body>
-    <script src="js/vertical_bg.js"></script>
+    <script src="<?= h(asset('js/vertical_bg.js')) ?>"></script>
 
 </html>

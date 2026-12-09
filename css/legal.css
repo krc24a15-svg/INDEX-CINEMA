@@ -28,3 +28,9 @@ th {
 td {
     background: rgba(15, 23, 42, 0.5);
 }
+
+/* ページタイトルの色（旧: インラインスクリプトで変更していたもの） */
+#pageTitle {
+    color: var(--neon-purple);
+    text-shadow: 0 0 15px var(--neon-purple);
+}

@@ -1,18 +1,10 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>映画検索</title>
-    <link rel="stylesheet" href="css/style.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="css/search.css">
-    <link rel="stylesheet" href="css/intro.css">
-    <!-- 共通: アイコン / ユーザーメニュー / ヘッダー -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/user_dropdown.css?v=<?= filemtime(__DIR__ . '/css/user_dropdown.css') ?>">
-    <link rel="stylesheet" href="css/header.css?v=<?= filemtime(__DIR__ . '/css/header.css') ?>">
-</head>
-<body class="cyberpunk-bg">
+<?php
+$pageTitle = null;
+$pageCss   = ['search', 'intro'];
+$bodyClass = 'cyberpunk-bg';
+require __DIR__ . '/partials/head.php';
+require __DIR__ . '/partials/header.php';
+?>
     <!-- オープニング画面 -->
     <div id="intro-screen">
         <div class="intro-bg-area" id="intro-bg-area">
@@ -101,9 +93,9 @@
     </div>
     <!-- ▲▲▲ 映画詳細モーダル ▲▲▲ -->
 
-    <script src="js/intro.js"></script>
-    <script src="js/common.js"></script>
-    <script src="js/recommendations_data.js"></script>
-    <script type="module" src="js/app.js?v=<?= time() ?>"></script>
+    <script src="<?= h(asset('js/intro.js')) ?>"></script>
+<?php require __DIR__ . '/partials/footer.php'; ?>
+    <script src="<?= h(asset('js/recommendations_data.js')) ?>"></script>
+    <script type="module" src="<?= h(asset('js/app.js')) ?>"></script>
 </body>
 </html>

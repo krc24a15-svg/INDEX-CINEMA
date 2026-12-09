@@ -1,189 +1,40 @@
-document.addEventListener("DOMContentLoaded", () => {
-    // 既存のヘッダーやメニューがあれば削除（移行期間用）
-    const oldHeader = document.querySelector("header");
-    if (oldHeader) oldHeader.remove();
-    // フッター削除（重複防止）
-    const oldFooter = document.querySelector("footer");
-    if (oldFooter) oldFooter.remove();
+// =============================================================
+// 共通ヘッダーの動作（HTML本体は partials/header.php が出力する）
+// =============================================================
 
-    // 言語設定の読み込み
-    const currentLang = localStorage.getItem('appLang') || 'ja';
-    const isEn = currentLang === 'en';
+// 言語設定: PHPはクッキー、各ページのJSは localStorage を見るので両方そろえる
+function setAppLang(lang) {
+    localStorage.setItem("appLang", lang);
+    document.cookie = "appLang=" + lang + "; path=/; max-age=" + 60 * 60 * 24 * 365 + "; SameSite=Lax";
+}
+(function syncLangCookie() {
+    const stored = localStorage.getItem("appLang");
+    const cookie = (document.cookie.match(/(?:^|; )appLang=([^;]*)/) || [])[1];
+    // 以前の版で localStorage だけに保存された設定をクッキーへ移す（1回だけ再読み込み）
+    if (stored && stored !== (cookie || "ja")) {
+        setAppLang(stored);
+        location.reload();
+    }
+})();
 
-    // 翻訳データ
-    const texts = {
-        ja: {
-            // Header
-            searchPlaceholder: "映画タイトルを検索…",
-            searchBtn: "検索",
-            categoryBtn: "カテゴリから検索",
-            login: "ログイン",
-            menu: {
-                home: "ホーム",
-                nowPlaying: "上映中映画",
-                ranking: "映画ランキング",
-                upcoming: "公開予定映画",
-                year: "公開年別映画",
-                foreign: "海外映画",
-                theaters: "映画館一覧",
-                favorites: "お気に入り",
-                watchLater: "後で見る"
-            },
-            userMenu: {
-                profile: "アカウント情報",
-                edit: "アカウント編集",
-                delete: "アカウント削除",
-                logout: "ログアウト"
-            },
-            // Footer
-            terms: "利用規約",
-            privacy: "プライバシーポリシー",
-            legal: "特定商取引法に基づく表記",
-            contact: "お問い合わせ",
-            rights: "© 2026 INDEX CINEMA. All Rights Reserved."
-        },
-        en: {
-            // Header
-            searchPlaceholder: "Search movies...",
-            searchBtn: "Search",
-            categoryBtn: "Categories",
-            login: "Login",
-            menu: {
-                home: "Home",
-                nowPlaying: "Now Playing",
-                ranking: "Ranking",
-                upcoming: "Upcoming",
-                year: "By Year",
-                foreign: "International",
-                theaters: "Theaters",
-                favorites: "Favorites",
-                watchLater: "Watch Later"
-            },
-            userMenu: {
-                profile: "Profile",
-                edit: "Edit Profile",
-                delete: "Delete Account",
-                logout: "Logout"
-            },
-            // Footer
-            terms: "Terms of Service",
-            privacy: "Privacy Policy",
-            legal: "Legal Notice",
-            contact: "Contact Us",
-            rights: "© 2026 INDEX CINEMA. All Rights Reserved."
-        }
-    };
-    const t = texts[currentLang];
+document.addEventListener("DOMContentLoaded", initHeaderFunctions);
 
-    // 共通ヘッダー・メニュー・オーバーレイのHTML
-    const headerHTML = `
-    <header class="header">
-        <div class="header-left">
-            <button id="menuButton" class="menu-button">☰</button>
-        </div>
-        <h1 class="logo" onclick="location.href='index.php'">INDEXCINEMA</h1>
-        
-        <div class="header-center">
-            <!-- 検索コンテナ -->
-            <div class="search-container">
-                <input type="text" id="searchInput" placeholder="${t.searchPlaceholder}" class="search-input" autocomplete="off" />
-                <button id="searchBtn" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <div id="suggestBox" class="suggest-box"></div>
-            </div>
-
-            <button class="category-btn" onclick="location.href='genres.php'">${t.categoryBtn}</button>
-            
-            <!-- 言語切り替えスイッチ -->
-            <div class="lang-switch">
-                <button class="lang-btn ${!isEn ? 'active' : ''}" id="lang-ja">${!isEn ? "日本語" : "日本語"}</button>
-                <button class="lang-btn ${isEn ? 'active' : ''}" id="lang-en">${!isEn ? "English" : "English"}</button>
-            </div>
-        </div>
-        <div class="header-right">
-            <button class="login-btn"><a href="login_register.php" style="color: inherit; text-decoration: none;">
-                <span class="user-icon">👤</span> ${t.login}</a></button>
-        </div>
-    </header>
-
-    <div id="hamburgerMenu" class="hamburger-menu">
-        <ul>
-            <li><a href="index.php">${t.menu.home}</a></li>
-            <li><a href="now_playing.php">${t.menu.nowPlaying}</a></li>
-            <li><a href="ranking.php">${t.menu.ranking}</a></li>
-            <li><a href="upcoming.php">${t.menu.upcoming}</a></li>
-            <li><a href="year.php">${t.menu.year}</a></li>
-            <li><a href="foreign.php">${t.menu.foreign}</a></li>
-            <li><a href="theaters.php">${t.menu.theaters}</a></li>
-            <li><a href="favorites.php">${t.menu.favorites}</a></li>
-            <li><a href="watch_later.php">${t.menu.watchLater}</a></li>
-        </ul>
-        <div class="sns-links-container">
-            <a href="#" class="sns-link"><i class="fa-brands fa-x-twitter"></i></a>
-            <a href="#" class="sns-link"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#" class="sns-link"><i class="fa-brands fa-facebook"></i></a>
-            <a href="#" class="sns-link"><i class="fa-brands fa-line"></i></a>
-        </div>
-    </div>
-    <div id="menuOverlay" class="menu-overlay"></div>
-    `;
-
-    // 共通フッターのHTML
-    const footerHTML = `
-    <footer class="footer">
-        <div class="footer-links">
-            <a href="terms.php">${t.terms}</a>
-            <a href="privacy.php">${t.privacy}</a>
-            <a href="legal.php">${t.legal}</a>
-            <a href="contact.php">${t.contact}</a>
-        </div>
-        <p class="copyright">${t.rights}</p>
-    </footer>
-    `;
-
-    // bodyの先頭にヘッダーを挿入
-    document.body.insertAdjacentHTML("afterbegin", headerHTML);
-    // bodyの末尾にフッターを挿入
-    document.body.insertAdjacentHTML("beforeend", footerHTML);
-
-    // 機能の初期化
-    initHeaderFunctions(texts);
-});
-
-function initHeaderFunctions(texts) {
+function initHeaderFunctions() {
     const menuButton = document.getElementById("menuButton");
     const hamburgerMenu = document.getElementById("hamburgerMenu");
     const menuOverlay = document.getElementById("menuOverlay");
     const searchInput = document.getElementById("searchInput");
     const searchBtn = document.getElementById("searchBtn");
     const suggestBox = document.getElementById("suggestBox");
-    const langJaBtn = document.getElementById("lang-ja");
-    const langEnBtn = document.getElementById("lang-en");
+    const currentLang = localStorage.getItem("appLang") || "ja";
 
-    // 言語設定の読み込みと適用
-    const currentLang = localStorage.getItem('appLang') || 'ja';
-    if (langJaBtn && langEnBtn) {
-        if (currentLang === 'en') {
-            langJaBtn.classList.remove('active');
-            langEnBtn.classList.add('active');
-        } else {
-            langJaBtn.classList.add('active');
-            langEnBtn.classList.remove('active');
-        }
-
-        langJaBtn.addEventListener('click', () => {
-            if (currentLang !== 'ja') {
-                localStorage.setItem('appLang', 'ja');
-                location.reload();
-            }
-        });
-
-        langEnBtn.addEventListener('click', () => {
-            if (currentLang !== 'en') {
-                localStorage.setItem('appLang', 'en');
-                location.reload();
-            }
-        });
-    }
+    // 言語切り替え
+    document.getElementById("lang-ja")?.addEventListener("click", () => {
+        if (currentLang !== "ja") { setAppLang("ja"); location.reload(); }
+    });
+    document.getElementById("lang-en")?.addEventListener("click", () => {
+        if (currentLang !== "en") { setAppLang("en"); location.reload(); }
+    });
 
     // メニュー開閉
     if (menuButton && hamburgerMenu && menuOverlay) {
@@ -360,68 +211,6 @@ function initHeaderFunctions(texts) {
         });
     }
 
-    // ログイン状態チェック
-    checkLoginStatus(texts);
-}
-
-async function checkLoginStatus(texts) {
-    try {
-        const res = await fetch('api/auth_status.php');
-        const data = await res.json();
-        console.log("Auth Status:", data); // Debug
-
-        // ヘッダーがJSで挿入されるため、要素取得タイミングを考慮
-        const loginBtnContainer = document.querySelector('.header-right');
-
-        if (!loginBtnContainer) {
-            console.warn("Header container not found yet, retrying...");
-            setTimeout(() => checkLoginStatus(texts), 500);
-            return;
-        }
-
-        if (data.loggedIn && data.user) {
-            const user = data.user;
-            const displayName = user.nickname || user.username;
-            const avatar = user.avatar_path || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user.username) + '&background=0D8ABC&color=fff';
-
-            const storedLang = localStorage.getItem('appLang') || 'ja';
-            const userMenuText = (texts && texts[storedLang]) ? texts[storedLang].userMenu : {
-                profile: "アカウント情報",
-                edit: "アカウント編集",
-                delete: "アカウント削除",
-                logout: "ログアウト"
-            };
-
-            loginBtnContainer.innerHTML = `
-            <div class="user-menu-container" id="userMenuContainer">
-                <button class="user-menu-btn" onclick="toggleUserDropdown(event)">
-                    <img src="${avatar}" class="header-avatar">
-                    <span class="header-username">${displayName}</span>
-                </button>
-                <div class="user-dropdown" id="userDropdown">
-                    <a href="profile.php">👤 ${userMenuText.profile}</a>
-                    <a href="profile_edit.php">🔧 ${userMenuText.edit}</a>
-                    <a href="account_delete.php">🗑 ${userMenuText.delete}</a>
-                    <hr>
-                    <a href="logout_confirm.php">🚪 ${userMenuText.logout}</a>
-                </div>
-            </div>`;
-
-            // プロフィール未設定（ニックネームなし）の場合、まだ設定画面でなければ誘導
-            if (!user.nickname && !location.pathname.includes('profile_edit.php') && !location.pathname.includes('logout') && !location.pathname.includes('account_delete')) {
-                console.log("Redirecting to profile edit...");
-                location.href = 'profile_edit.php';
-            }
-        } else {
-            // ログアウト状態 or ユーザー情報取得失敗
-            const storedLang = localStorage.getItem('appLang') || 'ja';
-            const loginText = (storedLang === 'en') ? "Login" : "ログイン";
-            loginBtnContainer.innerHTML = `<button class="login-btn"><a href="login_register.php" style="color: inherit; text-decoration: none;">
-                <span class="user-icon">👤</span> ${loginText}</a></button>`;
-        }
-    } catch (e) {
-        console.error("Auth check failed:", e);
-    }
 }
 
 function toggleUserDropdown(event) {
