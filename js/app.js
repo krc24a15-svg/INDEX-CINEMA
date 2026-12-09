@@ -1,6 +1,3 @@
-const API_KEY = "REMOVED_API_KEY";
-const NEWS_API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 import { tamesi } from "./foryou.js";
 
 
@@ -46,14 +43,14 @@ document.addEventListener("DOMContentLoaded", () => {
           const storedLang = localStorage.getItem('appLang');
           const apiLang = storedLang === 'en' ? 'en-US' : 'ja-JP';
 
-          let res = await fetch(`${BASE_URL}/search/movie?api_key=${API_KEY}&language=${apiLang}&query=${encodeURIComponent(query)}`);
+          let res = await fetch(`api/tmdb.php?path=/search/movie&language=${apiLang}&query=${encodeURIComponent(query)}`);
           let data = await res.json();
 
           // 🔹 ひらがな → カタカナ変換して再検索（ヒットしなかった場合）
           if (!data.results || data.results.length === 0) {
             const kataQuery = hiraToKata(query);
             if (kataQuery !== query) {
-              res = await fetch(`${BASE_URL}/search/movie?api_key=${API_KEY}&language=${apiLang}&query=${encodeURIComponent(kataQuery)}`);
+              res = await fetch(`api/tmdb.php?path=/search/movie&language=${apiLang}&query=${encodeURIComponent(kataQuery)}`);
               data = await res.json();
             }
           }
@@ -186,7 +183,7 @@ async function loadHomeNowPlaying() {
     // Parallel search with hardcoded ja-JP to match now_playing.js behavior
     const searchPromises = customTitles.map(async (title) => {
       try {
-        const searchUrl = `${BASE_URL}/search/movie?api_key=${API_KEY}&language=ja-JP&query=${encodeURIComponent(title)}&page=1`;
+        const searchUrl = `api/tmdb.php?path=/search/movie&language=ja-JP&query=${encodeURIComponent(title)}&page=1`;
         const res = await fetch(searchUrl);
         const data = await res.json();
         if (data.results && data.results.length > 0) {
@@ -223,7 +220,7 @@ async function loadPopularMovies() {
     const apiLang = storedLang === 'en' ? 'en-US' : 'ja-JP';
 
     // 判定が厳しい（ローカルDB依存）ため、TMDBの人気映画を直接取得するように変更
-    const res = await fetch(`${BASE_URL}/movie/popular?api_key=${API_KEY}&language=${apiLang}&page=1`);
+    const res = await fetch(`api/tmdb.php?path=/movie/popular&language=${apiLang}&page=1`);
     const data = await res.json();
 
     if (data.results && data.results.length > 0) {
@@ -249,7 +246,7 @@ async function loadUpcomingMovies() {
   const storedLang = localStorage.getItem('appLang');
   const apiLang = storedLang === 'en' ? 'en-US' : 'ja-JP';
 
-  const res = await fetch(`${BASE_URL}/movie/upcoming?api_key=${API_KEY}&language=${apiLang}&region=JP`);
+  const res = await fetch(`api/tmdb.php?path=/movie/upcoming&language=${apiLang}&region=JP`);
   const data = await res.json();
   const [favorites, watchLater] = await Promise.all([getUserFavorites(), getUserWatchLater()]);
   displayHomeMovies(data.results, "upcoming", favorites, watchLater);
@@ -260,7 +257,7 @@ async function loadTopRatedMovies() {
   const storedLang = localStorage.getItem('appLang');
   const apiLang = storedLang === 'en' ? 'en-US' : 'ja-JP';
 
-  const res = await fetch(`${BASE_URL}/movie/top_rated?api_key=${API_KEY}&language=${apiLang}`);
+  const res = await fetch(`api/tmdb.php?path=/movie/top_rated&language=${apiLang}`);
   const data = await res.json();
   const [favorites, watchLater] = await Promise.all([getUserFavorites(), getUserWatchLater()]);
   displayHomeMovies(data.results, "topRated", favorites, watchLater);
@@ -608,7 +605,7 @@ async function randomRecommendationFallback() {
 
   const promises = targets.map(async (title) => {
     try {
-      const url = `${BASE_URL}/search/movie?api_key=${API_KEY}&language=${apiLang}&query=${encodeURIComponent(title)}`;
+      const url = `api/tmdb.php?path=/search/movie&language=${apiLang}&query=${encodeURIComponent(title)}`;
       const res = await fetch(url);
       const data = await res.json();
       if (data.results && data.results.length > 0) {

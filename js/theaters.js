@@ -612,8 +612,6 @@ function initModal() {
 }
 
 /* フォトマーキーロジック追加 */
-const API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 
 async function initTheaterMarquee() {
     const container = document.getElementById("theaterPhotoMarquee");
@@ -621,7 +619,7 @@ async function initTheaterMarquee() {
 
     try {
         // 現在上映中（Now Playing）の映画を取得
-        const res = await fetch(`${BASE_URL}/movie/now_playing?api_key=${API_KEY}&language=ja-JP&page=1`);
+        const res = await fetch(`api/tmdb.php?path=/movie/now_playing&language=ja-JP&page=1`);
         const data = await res.json();
         const movies = data.results || [];
 

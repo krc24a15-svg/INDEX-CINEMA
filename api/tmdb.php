@@ -117,12 +117,15 @@ if (!within_rate_limit($_SERVER['REMOTE_ADDR'] ?? 'unknown', $limit)) {
 
 /* ---------- TMDB へ渡すパラメータ ---------- */
 // path と api_key 以外のパラメータをそのまま渡す（名前は英数字・記号の一部だけ許可）
+// ※ $_GET は使わない: PHPは名前の「.」を「_」に変えてしまい、
+//    TMDBの release_date.gte などが正しく渡らなくなるため、URLを自分で分解する
 $params = [];
-foreach ($_GET as $name => $value) {
-    if ($name === 'path' || $name === 'api_key' || !is_string($value)) {
+foreach (explode('&', $_SERVER['QUERY_STRING'] ?? '') as $pair) {
+    if ($pair === '') {
         continue;
     }
-    if (!preg_match('/^[a-z0-9_.]+$/i', $name)) {
+    [$name, $value] = array_map('urldecode', explode('=', $pair, 2) + [1 => '']);
+    if ($name === 'path' || $name === 'api_key' || !preg_match('/^[a-z0-9_.]+$/i', $name)) {
         continue;
     }
     $params[$name] = $value;
@@ -155,7 +158,6 @@ curl_setopt_array($ch, [
 $body = curl_exec($ch);
 $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
 $error = curl_error($ch);
-curl_close($ch);
 
 if ($body === false) {
     error_log('TMDB request failed: ' . $error);

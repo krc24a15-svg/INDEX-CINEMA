@@ -1,5 +1,3 @@
-const BG_API_KEY = "REMOVED_API_KEY";
-const BG_BASE_URL = "https://api.themoviedb.org/3";
 
 document.addEventListener("DOMContentLoaded", () => {
     initVerticalBg();
@@ -13,8 +11,8 @@ async function initVerticalBg() {
         // 人気映画を取得 (Introと同じジャンル指定で世界観統一: アニメ, ファンタジー, アドベンチャー)
         // ページ数を増やしてたくさんの画像を取得する
         const fetchPromises = [
-            fetch(`${BG_BASE_URL}/discover/movie?api_key=${BG_API_KEY}&language=ja-JP&sort_by=popularity.desc&include_adult=false&page=1&with_genres=16|14|12`),
-            fetch(`${BG_BASE_URL}/discover/movie?api_key=${BG_API_KEY}&language=ja-JP&sort_by=popularity.desc&include_adult=false&page=2&with_genres=16|14|12`)
+            fetch(`api/tmdb.php?path=/discover/movie&language=ja-JP&sort_by=popularity.desc&include_adult=false&page=1&with_genres=16|14|12`),
+            fetch(`api/tmdb.php?path=/discover/movie&language=ja-JP&sort_by=popularity.desc&include_adult=false&page=2&with_genres=16|14|12`)
         ];
 
         const responses = await Promise.all(fetchPromises);

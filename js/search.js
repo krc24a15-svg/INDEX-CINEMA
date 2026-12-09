@@ -1,5 +1,3 @@
-const API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 
 // 状態管理
 let currentQuery = '';
@@ -91,7 +89,7 @@ async function performSearch(page) {
         if (page === 1) {
             for (const q of queriesToTry) {
                 // search/multi を使用して人物・映画両方を狙う
-                const url = `${BASE_URL}/search/multi?api_key=${API_KEY}&language=${currentLang}&query=${encodeURIComponent(q)}&page=${page}&include_adult=false`;
+                const url = `api/tmdb.php?path=/search/multi&language=${currentLang}&query=${encodeURIComponent(q)}&page=${page}&include_adult=false`;
                 const res = await fetch(url);
                 const temp = await res.json();
 
@@ -104,7 +102,7 @@ async function performSearch(page) {
 
             // 日本語でヒットなければ英語で試行
             if ((!data || !data.results || data.results.length === 0) && currentLang === 'ja-JP') {
-                const url = `${BASE_URL}/search/multi?api_key=${API_KEY}&language=en-US&query=${encodeURIComponent(currentQuery)}&page=${page}&include_adult=false`;
+                const url = `api/tmdb.php?path=/search/multi&language=en-US&query=${encodeURIComponent(currentQuery)}&page=${page}&include_adult=false`;
                 const res = await fetch(url);
                 const temp = await res.json();
                 if (temp.results && temp.results.length > 0) {
@@ -116,7 +114,7 @@ async function performSearch(page) {
             // 2ページ目以降は元のクエリで (厳密なあいまい検索継続は複雑になるため)
             // もし1ページ目で「記号除去」でヒットしていた場合、ここでも記号除去すべきだが、
             // 簡易的に search/multi をそのまま呼ぶ
-            const url = `${BASE_URL}/search/multi?api_key=${API_KEY}&language=${currentLang}&query=${encodeURIComponent(currentQuery)}&page=${page}&include_adult=false`;
+            const url = `api/tmdb.php?path=/search/multi&language=${currentLang}&query=${encodeURIComponent(currentQuery)}&page=${page}&include_adult=false`;
             const res = await fetch(url);
             data = await res.json();
         }
@@ -178,7 +176,7 @@ async function performSearch(page) {
 async function getMoviesByPerson(personId) {
     try {
         // cast (出演) と crew (スタッフ) を両方取得
-        const url = `${BASE_URL}/person/${personId}/movie_credits?api_key=${API_KEY}&language=${currentLang}`;
+        const url = `api/tmdb.php?path=/person/${personId}/movie_credits&language=${currentLang}`;
         const res = await fetch(url);
         if (!res.ok) return [];
         const data = await res.json();

@@ -1,5 +1,3 @@
-const API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 
 // 状態
 let currentIso = 'US'; // 初期: アメリカ
@@ -126,7 +124,7 @@ async function fetchMovies() {
         const storedLang = localStorage.getItem('appLang') || 'ja';
         const apiLang = storedLang === 'en' ? 'en-US' : 'ja-JP';
 
-        let url = `${BASE_URL}/discover/movie?api_key=${API_KEY}&language=${apiLang}&page=${currentPage}&sort_by=popularity.desc&include_adult=false`;
+        let url = `api/tmdb.php?path=/discover/movie&language=${apiLang}&page=${currentPage}&sort_by=popularity.desc&include_adult=false`;
         url += `&with_origin_country=${currentIso}`;
 
         const res = await fetch(url);

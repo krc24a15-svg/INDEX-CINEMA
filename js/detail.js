@@ -1,5 +1,4 @@
 import { tamesi } from './foryou.js';
-import { API_KEY, BASE_URL } from './config.js';
 const params = new URLSearchParams(window.location.search);
 const movieId = params.get("id");
 
@@ -107,19 +106,19 @@ async function loadMovieDetail() {
     const storedLang = localStorage.getItem('appLang') || 'ja';
     const apiLang = storedLang === 'en' ? 'en-US' : 'ja-JP';
 
-    const detailRes = await fetch(`${BASE_URL}/movie/${movieId}?api_key=${API_KEY}&language=${apiLang}`);
+    const detailRes = await fetch(`api/tmdb.php?path=/movie/${movieId}&language=${apiLang}`);
     if (!detailRes.ok) throw new Error("基本情報の取得に失敗");
     const detail = await detailRes.json();
 
     let credits = { cast: [], crew: [] };
     try {
-      const creditRes = await fetch(`${BASE_URL}/movie/${movieId}/credits?api_key=${API_KEY}&language=${apiLang}`);
+      const creditRes = await fetch(`api/tmdb.php?path=/movie/${movieId}/credits&language=${apiLang}`);
       if (creditRes.ok) credits = await creditRes.json();
     } catch (e) { console.warn("Credits error", e); }
 
     let trailer = null;
     try {
-      const videoRes = await fetch(`${BASE_URL}/movie/${movieId}/videos?api_key=${API_KEY}&language=${apiLang}`);
+      const videoRes = await fetch(`api/tmdb.php?path=/movie/${movieId}/videos&language=${apiLang}`);
       if (videoRes.ok) {
         const videos = await videoRes.json();
         // Fallback to English trailer if current language has no trailer?
@@ -128,7 +127,7 @@ async function loadMovieDetail() {
 
         // If no trailer in current language, maybe try en-US? (Optional improvement)
         if (!trailer && apiLang !== 'en-US') {
-          const videoResEn = await fetch(`${BASE_URL}/movie/${movieId}/videos?api_key=${API_KEY}&language=en-US`);
+          const videoResEn = await fetch(`api/tmdb.php?path=/movie/${movieId}/videos&language=en-US`);
           if (videoResEn.ok) {
             const videosEn = await videoResEn.json();
             trailer = videosEn.results.find(v => v.type === "Trailer" && v.site === "YouTube");
@@ -142,8 +141,8 @@ async function loadMovieDetail() {
       // Images usually don't need language, but sometimes include_image_language parameter helps.
       // TMDB images endpoint doesn't strictly require language but it returns images based on it if specified.
       // Let's keep it default or specify null/en/ja.
-      // Using API_KEY only is fine for images usually.
-      const imagesRes = await fetch(`${BASE_URL}/movie/${movieId}/images?api_key=${API_KEY}`);
+      // 画像一覧は言語指定なしで取得
+      const imagesRes = await fetch(`api/tmdb.php?path=/movie/${movieId}/images`);
       if (imagesRes.ok) imagesData = await imagesRes.json();
     } catch (e) { console.warn("Images error", e); }
 
@@ -1155,36 +1154,6 @@ function openEditModal(reviewId) {
   modal.classList.add("active");
 }
 
-// --- TMDb Integration Logic ---
-let tmdbSessionId = null;
-
-async function getGuestSessionId() {
-  if (tmdbSessionId) return tmdbSessionId;
-  try {
-    const res = await fetch(`${BASE_URL}/authentication/guest_session/new?api_key=${API_KEY}`);
-    const data = await res.json();
-    if (data.success) {
-      tmdbSessionId = data.guest_session_id;
-      return tmdbSessionId;
-    }
-  } catch (e) { console.warn("TMDb Session Error", e); }
-  return null;
-}
-
-async function postTmdbRating(movieId, rating) {
-  const sessionId = await getGuestSessionId();
-  if (!sessionId) return;
-
-  try {
-    await fetch(`${BASE_URL}/movie/${movieId}/rating?api_key=${API_KEY}&guest_session_id=${sessionId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json;charset=utf-8" },
-      body: JSON.stringify({ value: Number(rating) })
-    });
-    console.log("Rated on TMDb:", rating);
-  } catch (e) { console.warn("TMDb Rating Error", e); }
-}
-
 async function submitReview(movie) {
   const rating = document.getElementById("reviewRating").value;
   const content = document.getElementById("reviewContent").value;
@@ -1226,9 +1195,6 @@ async function submitReview(movie) {
     const data = await res.json();
 
     if (data.success) {
-      // TMDbにも評価を送信 (連動)
-      await postTmdbRating(movie.id, rating);
-
       alert(editId ? t.updateSuccess : t.postSuccess);
       closeReviewModal();
 

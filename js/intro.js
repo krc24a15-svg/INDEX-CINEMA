@@ -1,6 +1,4 @@
 //intro.js
-const INTRO_API_KEY = "REMOVED_API_KEY";
-const INTRO_BASE_URL = "https://api.themoviedb.org/3";
 
 document.addEventListener("DOMContentLoaded", () => {
     // セッションストレージをチェック
@@ -58,7 +56,7 @@ async function initIntroSlideshow() {
 
     try {
         // アニメ(16)、ファンタジー(14)、アドベンチャー(12)を含む人気映画を取得して世界観を統一
-        const res = await fetch(`${INTRO_BASE_URL}/discover/movie?api_key=${INTRO_API_KEY}&language=ja-JP&sort_by=popularity.desc&include_adult=false&page=1&with_genres=16|14|12`);
+        const res = await fetch(`api/tmdb.php?path=/discover/movie&language=ja-JP&sort_by=popularity.desc&include_adult=false&page=1&with_genres=16|14|12`);
         const data = await res.json();
 
         if (!data.results || data.results.length === 0) return;

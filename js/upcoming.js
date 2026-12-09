@@ -1,5 +1,3 @@
-const API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 
 document.addEventListener("DOMContentLoaded", () => {
     initMenu();
@@ -73,7 +71,7 @@ async function loadUpcoming(displayPage, region) {
             const storedLang = localStorage.getItem('appLang') || 'ja';
             const apiLang = storedLang === 'en' ? 'en-US' : 'ja-JP';
 
-            let url = `${BASE_URL}/discover/movie?api_key=${API_KEY}&language=${apiLang}&region=JP&sort_by=popularity.desc&include_adult=false&page=${apiPage}`;
+            let url = `api/tmdb.php?path=/discover/movie&language=${apiLang}&region=JP&sort_by=popularity.desc&include_adult=false&page=${apiPage}`;
             url += `&release_date.gte=${dateGte}&with_release_type=3|2`;
             url += `&primary_release_date.gte=${datePrimaryGte}`;
 

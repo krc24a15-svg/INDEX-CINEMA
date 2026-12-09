@@ -1,5 +1,3 @@
-const API_KEY = "REMOVED_API_KEY";
-const BASE_URL = "https://api.themoviedb.org/3";
 
 let currentType = 'jp_pop';
 let currentRegion = 'jp'; // for genre rankings
@@ -76,7 +74,7 @@ async function fetchRanking() {
             const promises = targetList.map(async (item) => {
                 try {
                     // Search TMDb by title to get image/ID
-                    const res = await fetch(`${BASE_URL}/search/movie?api_key=${API_KEY}&language=ja-JP&query=${encodeURIComponent(item.title)}`);
+                    const res = await fetch(`api/tmdb.php?path=/search/movie&language=ja-JP&query=${encodeURIComponent(item.title)}`);
                     const data = await res.json();
                     let movieData = null;
                     if (data.results && data.results.length > 0) {
@@ -122,7 +120,7 @@ async function fetchRanking() {
 
         } else {
             // Standard Logic
-            let url = `${BASE_URL}/discover/movie?api_key=${API_KEY}&language=${apiLang}&include_adult=false&page=${currentPage}`;
+            let url = `api/tmdb.php?path=/discover/movie&language=${apiLang}&include_adult=false&page=${currentPage}`;
 
             if (currentType === 'jp_pop') {
                 url += `&with_original_language=ja&sort_by=popularity.desc&vote_count.gte=200`;
