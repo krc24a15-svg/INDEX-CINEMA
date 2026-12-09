@@ -8,3 +8,8 @@ config.local.php
 
 # ログ
 *.log
+
+# キャッシュ・回数制限など実行時に作られるファイル
+storage/*
+!storage/.gitkeep
+!storage/.htaccess
