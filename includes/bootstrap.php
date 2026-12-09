@@ -29,6 +29,30 @@ function asset(string $path): string
     return $path . '?v=' . $version;
 }
 
+/**
+ * JS の import map（<script type="importmap"> の中身）
+ *
+ * JS ファイル同士は import './core/utils.js' のように読み合うが、
+ * そのままだとファイルを直してもブラウザが古いキャッシュを使うことがある。
+ * 「この URL は ?v=更新日時 付きで読む」という対応表を出しておくと、
+ * どのファイルを直しても必ず新しいものが読み込まれる。
+ */
+function js_import_map(): string
+{
+    $root = realpath(__DIR__ . '/..');
+    $imports = [];
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/js', FilesystemIterator::SKIP_DOTS));
+    foreach ($files as $file) {
+        if ($file->getExtension() !== 'js') {
+            continue;
+        }
+        $path = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
+        $imports['./' . $path] = './' . $path . '?v=' . $file->getMTime();
+    }
+    ksort($imports);
+    return json_encode(['imports' => $imports], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_PRETTY_PRINT);
+}
+
 /* ---------- 表示言語 ---------- */
 // JS側の言語切替がクッキー appLang に保存する（ja / en）
 $lang = (($_COOKIE['appLang'] ?? 'ja') === 'en') ? 'en' : 'ja';

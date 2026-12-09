@@ -65,6 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php
 $pageTitle = 'アカウント編集';
 $pageCss   = ['intro', 'profile_edit'];
+$pageJs    = ['simple-pages'];
 $bodyClass = 'page-profile-edit cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -103,7 +104,7 @@ require __DIR__ . '/partials/header.php';
                     <label class="file-input-label">
                         <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
                         画像を選択 (またはドラッグ＆ドロップ)
-                        <input type="file" name="avatar" class="file-input-hidden" accept="image/*" onchange="previewImage(this)">
+                        <input type="file" name="avatar" class="file-input-hidden" accept="image/*">
                     </label>
                     <div id="fileNameDisplay" class="file-name-display">ファイルが選択されていません</div>
                 </div>
@@ -123,22 +124,7 @@ require __DIR__ . '/partials/header.php';
         </form>
     </div>
 
-    <script>
-        function previewImage(input) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    document.getElementById('avatarPreview').src = e.target.result;
-                }
-                reader.readAsDataURL(input.files[0]);
-                
-                // ファイル名表示
-                document.getElementById('fileNameDisplay').innerText = input.files[0].name;
-            }
-        }
-    </script>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/intro.js')) ?>"></script>
 </body>
 </html>

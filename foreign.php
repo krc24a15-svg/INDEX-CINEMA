@@ -1,6 +1,7 @@
 <?php
 $pageTitle = '海外映画';
 $pageCss   = ['search', 'foreign'];
+$pageJs    = ['foreign'];
 $bodyClass = 'page-foreign cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -38,6 +39,5 @@ require __DIR__ . '/partials/header.php';
     <div id="modalOverlay" class="modal-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1999; display:none;"></div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/foreign.js')) ?>"></script>
 </body>
 </html>

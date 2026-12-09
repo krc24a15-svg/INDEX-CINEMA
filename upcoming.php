@@ -1,6 +1,7 @@
 <?php
 $pageTitle = '公開予定映画';
 $pageCss   = ['search', 'watch_guide'];
+$pageJs    = ['upcoming'];
 $bodyClass = 'cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -16,7 +17,6 @@ require __DIR__ . '/partials/header.php';
     <div id="pagination" class="pagination"></div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/upcoming.js')) ?>"></script>
 </body>
 
 </html>

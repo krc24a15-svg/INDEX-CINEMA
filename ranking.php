@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'ランキング';
 $pageCss   = ['search', 'ranking'];
+$pageJs    = ['ranking'];
 $bodyClass = 'page-ranking cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -15,12 +16,6 @@ require __DIR__ . '/partials/header.php';
         <button class="ranking-tab" data-type="world_box">💰 <span id="tab-world-box">歴代世界興収</span></button>
         <button class="ranking-tab" data-type="view_count">👁️ <span id="tab-view-count">視聴数順</span></button>
 
-    </div>
-
-    <!-- ジャンル選択時などに表示する地域切り替え -->
-    <div id="genreRegionSwitch" class="ranking-sub-tabs" style="display:none; margin-top:20px; text-align:center; gap:15px; justify-content:center;">
-        <button class="sub-tab-btn active" data-region="jp" style="padding:8px 20px; margin:0 5px;">🇯🇵 <span id="sub-tab-jp">日本</span></button>
-        <button class="sub-tab-btn" data-region="world" style="padding:8px 20px; margin:0 5px;">🌎 <span id="sub-tab-world">海外</span></button>
     </div>
 
     <div id="loading" style="display:none; text-align:center; color:#fff; margin-top:50px;"><span id="text-loading">読み込み中...</span></div>
@@ -38,6 +33,5 @@ require __DIR__ . '/partials/header.php';
     <div id="pagination" class="pagination"></div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/ranking.js')) ?>"></script>
 </body>
 </html>

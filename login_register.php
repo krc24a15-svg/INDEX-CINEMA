@@ -109,6 +109,7 @@ if ($action === 'register') {
 <?php
 $pageTitle = 'ログイン / 新規登録';
 $pageCss   = ['login', 'vertical_bg'];
+$pageJs    = ['simple-pages'];
 $useBaseCss = false;
 $useHeader = false;
 require __DIR__ . '/partials/head.php';
@@ -151,7 +152,7 @@ require __DIR__ . '/partials/head.php';
                     <label>パスワード</label>
                     <div class="password-wrapper">
                         <input type="password" name="password">
-                        <button type="button" class="password-toggle" onclick="togglePassword(this)">👁</button>
+                        <button type="button" class="password-toggle">👁</button>
                     </div>
                     <?php if ($errors['password']): ?>
                         <div class="error"><?= h($errors['password']) ?></div>
@@ -184,7 +185,7 @@ require __DIR__ . '/partials/head.php';
                     <label>パスワード</label>
                     <div class="password-wrapper">
                         <input type="password" name="password" placeholder="8文字以上で入力">
-                        <button type="button" class="password-toggle" onclick="togglePassword(this)">👁</button>
+                        <button type="button" class="password-toggle">👁</button>
                     </div>
                     <?php if ($errors['password']): ?>
                         <div class="error"><?= h($errors['password']) ?></div>
@@ -195,7 +196,7 @@ require __DIR__ . '/partials/head.php';
                     <label>パスワード（確認）</label>
                     <div class="password-wrapper">
                         <input type="password" name="password2" placeholder="8文字以上で入力">
-                        <button type="button" class="password-toggle" onclick="togglePassword(this)">👁</button>
+                        <button type="button" class="password-toggle">👁</button>
                     </div>
                     <?php if ($errors['password2']): ?>
                         <div class="error"><?= h($errors['password2']) ?></div>
@@ -208,20 +209,7 @@ require __DIR__ . '/partials/head.php';
 
     </div>
 
-    <script>
-        function togglePassword(btn) {
-            const wrapper = btn.closest('.password-wrapper');
-            const input = wrapper.querySelector('input');
-            if (input.type === 'password') {
-                input.type = 'text';
-                btn.textContent = '🔒'; // 非表示アイコン（閉じるイメージ）
-            } else {
-                input.type = 'password';
-                btn.textContent = '👁'; // 表示アイコン
-            }
-        }
-    </script>
+<?php require __DIR__ . '/partials/scripts.php'; ?>
 </body>
-    <script src="<?= h(asset('js/vertical_bg.js')) ?>"></script>
 
 </html>

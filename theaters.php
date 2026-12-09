@@ -1,6 +1,7 @@
 <?php
 $pageTitle = '映画館検索';
 $pageCss   = ['search', 'theaters'];
+$pageJs    = ['theaters'];
 $bodyClass = 'page-theaters cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -153,6 +154,5 @@ require __DIR__ . '/partials/header.php';
     <div id="modalOverlay" class="modal-overlay"></div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/theaters.js')) ?>"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'ログアウト確認';
 $pageCss   = ['intro', 'logout_confirm'];
+$pageJs    = ['simple-pages'];
 $bodyClass = 'cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -19,28 +20,5 @@ require __DIR__ . '/partials/header.php';
     </div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/intro.js')) ?>"></script>
-    <script>
-        document.getElementById('logoutBtn').addEventListener('click', async () => {
-            const btn = document.getElementById('logoutBtn');
-            btn.disabled = true;
-            btn.textContent = '処理中...';
-            
-            try {
-                const data = await postJson('api/logout.php');
-                if (data.success) {
-                    window.location.href = 'index.php';
-                } else {
-                    alert('ログアウトに失敗しました');
-                    btn.disabled = false;
-                    btn.textContent = 'はい、ログアウトします';
-                }
-            } catch (e) {
-                console.error(e);
-                // エラーでもトップへ
-                window.location.href = 'index.php';
-            }
-        });
-    </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <?php
 $pageTitle = '上映中の映画';
 $pageCss   = ['search', 'watch_guide'];
+$pageJs    = ['now-playing'];
 $bodyClass = 'page-now-playing cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
@@ -20,6 +21,5 @@ require __DIR__ . '/partials/header.php';
     </div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/now_playing.js')) ?>"></script>
 </body>
 </html>

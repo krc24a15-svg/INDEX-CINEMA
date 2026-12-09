@@ -9,7 +9,7 @@ $isEn = $lang === 'en';
     <div class="header-left">
         <button id="menuButton" class="menu-button">☰</button>
     </div>
-    <h1 class="logo" onclick="location.href='index.php'">INDEXCINEMA</h1>
+    <h1 class="logo" data-href="index.php">INDEXCINEMA</h1>
 
     <div class="header-center">
         <!-- 検索 -->
@@ -19,7 +19,7 @@ $isEn = $lang === 'en';
             <div id="suggestBox" class="suggest-box"></div>
         </div>
 
-        <button class="category-btn" onclick="location.href='genres.php'"><?= h(t('search.category')) ?></button>
+        <button class="category-btn" data-href="genres.php"><?= h(t('search.category')) ?></button>
 
         <!-- 言語切り替え -->
         <div class="lang-switch">
@@ -36,7 +36,7 @@ $isEn = $lang === 'en';
         ?: 'https://ui-avatars.com/api/?name=' . urlencode($currentUser['username']) . '&background=0D8ABC&color=fff';
 ?>
         <div class="user-menu-container" id="userMenuContainer">
-            <button class="user-menu-btn" onclick="toggleUserDropdown(event)">
+            <button class="user-menu-btn">
                 <img src="<?= h($avatar) ?>" class="header-avatar" alt="">
                 <span class="header-username"><?= h($displayName) ?></span>
             </button>

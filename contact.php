@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'お問い合わせ';
 $pageCss   = ['vertical_bg', 'contact'];
+$pageJs    = ['simple-pages'];
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
@@ -12,7 +13,8 @@ require __DIR__ . '/partials/header.php';
     <h1 id="pageTitle" style="text-align: center; margin-top: 100px;">お問い合わせ</h1>
 
     <div class="container">
-        <form onsubmit="event.preventDefault(); alert('お問い合わせを受け付けました。\n（※実際には送信されません）'); window.location.href='index.php';">
+        <!-- デモ用：送信はせず受付メッセージだけ出す（js/pages/simple-pages.js） -->
+        <form id="contactForm">
             <div class="form-group">
                 <label for="name">お名前 / NAME</label>
                 <input type="text" id="name" name="name" required placeholder="山田 太郎">
@@ -34,6 +36,5 @@ require __DIR__ . '/partials/header.php';
     </div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
-    <script src="<?= h(asset('js/vertical_bg.js')) ?>"></script>
 </body>
 </html>
