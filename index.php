@@ -51,7 +51,15 @@ require __DIR__ . '/partials/header.php';
 
     <section class="row">
         <h2 id="heading-popular">🔥 人気映画</h2>
+        <p class="row-desc" id="desc-popular">日本の映画館で公開中・公開から90日以内の話題作</p>
         <div id="popular" class="row-movies"></div>
+    </section>
+
+    <!-- このサイトの利用者の行動から作るランキング（api/get_site_popular.php） -->
+    <section class="row">
+        <h2 id="heading-site-popular">📈 INDEX CINEMA で今週人気</h2>
+        <p class="row-desc" id="desc-site-popular">この1週間に、このサイトでお気に入り・後で見るに追加された数が多い順</p>
+        <div id="sitePopular" class="row-movies"></div>
     </section>
 
     <section class="row">
@@ -62,6 +70,7 @@ require __DIR__ . '/partials/header.php';
 
     <section class="row">
         <h2 id="heading-topRated">⭐ 高評価</h2>
+        <p class="row-desc" id="desc-topRated">5,000票以上の評価が集まった作品を、点数の高い順に</p>
         <div id="topRated" class="row-movies"></div>
     </section>
 
