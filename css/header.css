@@ -98,6 +98,7 @@
 
 .search-btn,
 .header button,
+.header .login-btn,
 .category-btn {
   padding: 8px 18px;
   background: rgba(0, 243, 255, 0.1);
@@ -122,6 +123,7 @@
 
 .search-btn:hover,
 .header button:hover,
+.header .login-btn:hover,
 .category-btn:hover {
   background: var(--neon-blue);
   color: #000;
@@ -129,6 +131,17 @@
   text-shadow: none;
   border-color: #fff;
   animation: none;
+}
+
+/* ログインボタン：枠全体が押せるリンク。点滅はさせず、光り方は一定にする */
+.header .login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  animation: none;
+  box-shadow: 0 0 8px rgba(0, 243, 255, 0.4);
+  text-shadow: none;
 }
 
 .menu-button {
