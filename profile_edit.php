@@ -70,9 +70,8 @@ $bodyClass = 'page-profile-edit cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
-    <!-- 背景用エリア -->
-    <div id="intro-bg-area" style="position: fixed; z-index: -2;"></div>
-    <div class="intro-overlay" style="position: fixed; z-index: -1;"></div>
+    <!-- 背景：映画の場面写真が3秒ごとに切り替わる（js/components/poster-background.js） -->
+    <div id="poster-slideshow" class="poster-slideshow"></div>
 
     <h1 id="pageTitle" class="neon-title" style="margin-top: 100px; padding-left: 20px; position:relative; z-index:10;">EDIT PROFILE</h1>
 
