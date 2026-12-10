@@ -18,6 +18,26 @@ const AVATAR_TYPES     = [                // 中身の種類 => 保存する拡�
     'image/webp' => 'webp',
 ];
 
+/** 画像を設定していない人に出すロボットの数（tools/generate-images.js で作った数と合わせる） */
+const AVATAR_ROBOT_COUNT = 350;
+
+/**
+ * 画像を設定していないユーザーのロボット画像
+ * ユーザー番号で決めるので、同じ人はいつ見ても同じロボットになる。
+ * （外部サービスで作ると、ユーザー名が外に送られてしまうので自前の画像を使う）
+ */
+function default_avatar(?int $userId): string
+{
+    $n = ($userId ?? 0) % AVATAR_ROBOT_COUNT;
+    return sprintf('images/avatars/robot-%03d.svg', $n + 1);
+}
+
+/** 表示するアイコン：自分で設定した画像があればそれ、なければロボット */
+function avatar_url(?string $avatarPath, ?int $userId): string
+{
+    return $avatarPath ?: default_avatar($userId);
+}
+
 /**
  * アップロードされた画像を保存する
  * @return array{0:?string, 1:?string} [保存したパス, エラーメッセージ]

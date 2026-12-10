@@ -84,7 +84,7 @@ export function detailHtml({ detail, credits, trailer, images }, t) {
 
     const castHtml = credits.cast.slice(0, 10).map(c => `
         <div class="cast-circle-box">
-            <img src="${imageUrl(c.profile_path, "w185", "images/no-user.png")}" class="cast-circle-img" alt="">
+            <img src="${imageUrl(c.profile_path, "w185", "images/no-person.svg")}" class="cast-circle-img" alt="">
             <div class="cast-name-text">${escapeHtml(c.name)}</div>
             <div class="cast-role-text">${escapeHtml(c.character)}</div>
         </div>`).join("");

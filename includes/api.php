@@ -11,6 +11,7 @@
  */
 require_once __DIR__ . '/../db.php';
 require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/avatar.php';
 
 header('Content-Type: application/json; charset=utf-8');
 send_security_headers();

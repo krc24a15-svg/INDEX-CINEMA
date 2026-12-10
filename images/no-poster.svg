@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450">
+<rect width="300" height="450" fill="#11161f"/>
+<rect x="12" y="12" width="276" height="426" fill="none" stroke="#232b38" stroke-width="2"/>
+<g fill="none" stroke="#7d8799" stroke-width="3" stroke-linejoin="round">
+  <rect x="95" y="182" width="110" height="74" rx="4"/>
+  <path d="M95 182 L95 166 L205 166 L205 182"/>
+  <path d="M113 166 L101 182 M137 166 L125 182 M161 166 L149 182 M185 166 L173 182 M205 168 L197 182"/>
+  <path d="M93 160 L200 136 L204 150 L97 174 Z"/>
+  <path d="M117 155 L112 169 M141 149 L136 163 M165 144 L160 158 M189 139 L184 153"/>
+</g>
+<line x1="82" y1="272" x2="218" y2="130" stroke="#11161f" stroke-width="9"/><line x1="82" y1="272" x2="218" y2="130" stroke="#7d8799" stroke-width="3" stroke-linecap="round"/>
+<text x="150" y="318" text-anchor="middle" font-size="22" letter-spacing="3" fill="#7d8799" font-family="'Helvetica Neue', Arial, sans-serif" font-weight="600">NO IMAGE</text>
+</svg>

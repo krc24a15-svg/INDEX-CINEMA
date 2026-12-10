@@ -35,9 +35,9 @@ require __DIR__ . '/partials/header.php';
     <div class="profile-container">
         <div class="profile-header">
             <?php
-            // アバター未設定・読み込み失敗のときは、名前の頭文字の画像を出す（data-fallback は js/layout/header.js が処理）
-            $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($user['username']) . '&background=0D8ABC&color=fff&size=128';
-            $avatar = $user['avatar_path'] ?: $fallbackAvatar;
+            // アバター未設定・読み込み失敗のときは、ユーザー番号で決まるロボットを出す（data-fallback は js/layout/header.js が処理）
+            $fallbackAvatar = default_avatar($user['user_id']);
+            $avatar = avatar_url($user['avatar_path'], $user['user_id']);
             ?>
             <img src="<?= h($avatar) ?>" alt="Avatar" class="profile-avatar-large" data-fallback="<?= h($fallbackAvatar) ?>">
             

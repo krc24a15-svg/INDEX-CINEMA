@@ -18,12 +18,19 @@ function initLinks() {
 
 /** 画像が読めなかったら data-fallback の画像に差し替える */
 function initImageFallbacks() {
-    document.addEventListener("error", e => {
-        const img = e.target;
-        if (img.tagName === "IMG" && img.dataset.fallback && img.src !== img.dataset.fallback) {
+    const useFallback = img => {
+        if (img.dataset.fallback && img.getAttribute("src") !== img.dataset.fallback) {
             img.src = img.dataset.fallback;
         }
+    };
+    // これから読み込みに失敗する画像
+    document.addEventListener("error", e => {
+        if (e.target.tagName === "IMG") useFallback(e.target);
     }, true);
+    // このプログラムが動く前に、もう失敗していた画像（読み込み完了なのに幅が0）
+    document.querySelectorAll("img[data-fallback]").forEach(img => {
+        if (img.complete && img.naturalWidth === 0) useFallback(img);
+    });
 }
 
 function initLangSwitch() {

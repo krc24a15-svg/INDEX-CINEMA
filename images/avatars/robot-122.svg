@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+<clipPath id="r"><circle cx="64" cy="64" r="64"/></clipPath>
+<filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="p" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0 H0 V16" fill="none" stroke="#b44dff" stroke-opacity="0.12" stroke-width="1"/></pattern>
+</defs>
+<g clip-path="url(#r)">
+<rect width="128" height="128" fill="#0a0f1a"/>
+<rect width="128" height="128" fill="url(#p)"/>
+<g transform="translate(64 70) scale(1.18) translate(-64 -64)">
+<path d="M18 128 L26 110 H102 L110 128 Z" fill="#2a2238" stroke="#b44dff" stroke-opacity="0.5" stroke-width="2"/>
+<rect x="54" y="96" width="20" height="16" fill="#2a2238"/>
+
+<path d="M64 30 L98 46 V86 L64 102 L30 86 V46 Z" fill="#2a2238" stroke="#b44dff" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="21" y="54" width="10" height="22" rx="3" fill="#2a2238" stroke="#b44dff" stroke-width="2"/><rect x="97" y="54" width="10" height="22" rx="3" fill="#2a2238" stroke="#b44dff" stroke-width="2"/>
+<rect x="36" y="55" width="56" height="14" rx="7" fill="#05080f"/><rect x="41" y="59" width="46" height="6" rx="3" fill="#b44dff" filter="url(#g)"/>
+
+</g>
+</g>
+<circle cx="64" cy="64" r="62.5" fill="none" stroke="#b44dff" stroke-opacity="0.55" stroke-width="3"/>
+</svg>

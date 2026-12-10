@@ -18,7 +18,15 @@ try {
         ORDER BY r.created_at DESC
     ");
     $stmt->execute([$userId, $movieId]);
-    json_response(['success' => true, 'reviews' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'current_user_id' => $userId]);
+    $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // 表示するアイコン（未設定ならロボット）と、読み込めなかったときの代わりを付ける
+    foreach ($reviews as &$review) {
+        $uid = $review['user_id'] !== null ? (int)$review['user_id'] : null;
+        $review['avatar_url'] = avatar_url($review['avatar_path'], $uid);
+        $review['default_avatar'] = default_avatar($uid);
+    }
+    unset($review);
+    json_response(['success' => true, 'reviews' => $reviews, 'current_user_id' => $userId]);
 } catch (PDOException $e) {
     json_error('レビューの取得に失敗しました', 500, $e);
 }
