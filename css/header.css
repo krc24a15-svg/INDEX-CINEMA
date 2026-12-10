@@ -40,37 +40,6 @@
   /* Full opacity */
 }
 
-@keyframes shimmerGlow {
-  0% {
-    box-shadow: 0 0 5px var(--neon-blue);
-    text-shadow: 0 0 5px var(--neon-blue);
-  }
-
-  50% {
-    box-shadow: 0 0 15px var(--neon-blue), 0 0 5px #fff;
-    text-shadow: 0 0 15px var(--neon-blue), 0 0 5px #fff;
-  }
-
-  100% {
-    box-shadow: 0 0 5px var(--neon-blue);
-    text-shadow: 0 0 5px var(--neon-blue);
-  }
-}
-
-@keyframes textGlowPulse {
-  0% {
-    text-shadow: 0 0 2px #000, 0 0 5px var(--neon-blue);
-  }
-
-  50% {
-    text-shadow: 0 0 2px #000, 0 0 15px var(--neon-blue), 0 0 5px #fff;
-  }
-
-  100% {
-    text-shadow: 0 0 2px #000, 0 0 5px var(--neon-blue);
-  }
-}
-
 .logo {
   font-family: var(--font-display);
   font-size: 26px;
@@ -118,7 +87,6 @@
   overflow: hidden;
   box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
-  animation: shimmerGlow 4s infinite alternate;
 }
 
 .search-btn:hover,
@@ -130,18 +98,14 @@
   box-shadow: 0 0 30px var(--neon-blue);
   text-shadow: none;
   border-color: #fff;
-  animation: none;
 }
 
-/* ログインボタン：枠全体が押せるリンク。点滅はさせず、光り方は一定にする */
+/* ログインボタン：枠全体が押せるリンク（見た目はほかのヘッダーのボタンと同じ） */
 .header .login-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   text-decoration: none;
-  animation: none;
-  box-shadow: 0 0 8px rgba(0, 243, 255, 0.4);
-  text-shadow: none;
 }
 
 .menu-button {
@@ -152,13 +116,11 @@
   cursor: pointer;
   filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px var(--neon-blue));
   transition: 0.3s;
-  animation: textGlowPulse 5s infinite alternate;
 }
 
 .menu-button:hover {
   filter: drop-shadow(0 0 15px var(--neon-blue));
   color: #fff;
-  animation: none;
 }
 
 /* Hamburger Menu */
