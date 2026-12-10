@@ -48,8 +48,7 @@ $isEn = $lang === 'en';
             </div>
         </div>
 <?php else: ?>
-        <button class="login-btn"><a href="login_register.php" style="color: inherit; text-decoration: none;">
-            <span class="user-icon">👤</span> <?= h(t('login')) ?></a></button>
+        <a href="login_register.php" class="login-btn"><span class="user-icon">👤</span><?= h(t('login')) ?></a>
 <?php endif; ?>
     </div>
 </header>
