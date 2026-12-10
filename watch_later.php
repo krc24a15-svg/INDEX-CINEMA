@@ -1,6 +1,6 @@
 <?php
 $pageTitle = '後で見る';
-$pageCss   = ['search', 'watch_later'];
+$pageCss   = ['search', 'my-list'];
 $pageJs    = ['my-list'];
 $bodyData  = ['list' => 'watch_later'];
 $bodyClass = 'cyberpunk-bg';

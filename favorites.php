@@ -1,9 +1,9 @@
 <?php
 $pageTitle = 'お気に入り';
-$pageCss   = ['search', 'favorites'];
+$pageCss   = ['search', 'my-list'];
 $pageJs    = ['my-list'];
 $bodyData  = ['list' => 'favorites'];
-$bodyClass = 'cyberpunk-bg';
+$bodyClass = 'page-favorites cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>

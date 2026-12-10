@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'プライバシーポリシー';
-$pageCss   = ['vertical_bg', 'privacy'];
+$pageCss   = ['vertical_bg', 'document'];
+$bodyClass = 'doc-privacy';
 $pageJs    = ['simple-pages'];
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';

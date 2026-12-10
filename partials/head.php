@@ -39,6 +39,7 @@ $useHeader  = $useHeader  ?? true;
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="<?= h(asset('css/user_dropdown.css')) ?>">
     <link rel="stylesheet" href="<?= h(asset('css/header.css')) ?>">
+    <link rel="stylesheet" href="<?= h(asset('css/footer.css')) ?>">
 <?php endif; ?>
     <!-- JS どうしの import を、更新日時付きの URL で読むための対応表（includes/bootstrap.php） -->
     <script type="importmap"><?= js_import_map() ?></script>
