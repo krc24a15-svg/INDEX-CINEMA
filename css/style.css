@@ -1,10 +1,24 @@
 @charset "UTF-8";
 
+/*
+ * style.css：全ページ共通の見た目
+ *   1. フォント・色の変数   2. 背景・ページタイトル   3. 映画カード・バッジ
+ *   4. ページ送り           5. ニュースなど            6. トップの「Welcome」
+ *
+ * ヘッダー → css/header.css、フッター → css/footer.css に分けている。
+ * 読み込む順番は partials/head.php を参照。
+ */
+
 /* =========================================
-   1. IMPORTS & VARIABLES
+   1. IMPORTS & VARIABLES（フォント・色の変数）
    ========================================= */
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
 
+/*
+ * サイト全体の基本の色・フォント
+ * ページごとに違う色が必要なときは、そのページのCSSの :root で上書きしている
+ * （detail.css / intro.css / theaters.css / login.css）
+ */
 :root {
   --neon-blue: #00f3ff;
   --neon-cyan: #00bcd4;
@@ -20,16 +34,12 @@
   --bg-card: #0a1120;
   --text-main: #e2e8f0;
 
-  /* Glow Effects - Indigo & Cyan */
-  --glow-blue: 0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3);
-  --glow-indigo: 0 0 10px rgba(83, 109, 254, 0.6), 0 0 25px rgba(83, 109, 254, 0.4);
-
   --font-display: 'Orbitron', sans-serif;
   --font-body: 'Rajdhani', sans-serif;
 }
 
 /* =========================================
-   2. BASIC SETUP
+   2. BASIC SETUP（背景・ページタイトル）
    ========================================= */
 *,
 *::before,
@@ -133,258 +143,7 @@ a {
 }
 
 /* =========================================
-   3. HEADER & MENU
-   ========================================= */
-.header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 64px;
-  /* Glassmorphism - Bright Light Blue */
-  background: rgba(0, 243, 255, 0.15);
-  backdrop-filter: blur(10px);
-  /* Cyber Border */
-  border-bottom: 1px solid rgba(0, 243, 255, 0.5);
-  box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  z-index: 1000;
-}
-
-/* Neon Line at bottom of header */
-.header::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  /* Thicker line */
-  background: linear-gradient(90deg, transparent, var(--neon-blue), var(--neon-indigo), var(--neon-cyan), transparent);
-  box-shadow: 0 0 15px var(--neon-indigo);
-  opacity: 1;
-  /* Full opacity */
-}
-
-@keyframes shimmerGlow {
-  0% {
-    box-shadow: 0 0 5px var(--neon-blue);
-    text-shadow: 0 0 5px var(--neon-blue);
-  }
-
-  50% {
-    box-shadow: 0 0 15px var(--neon-blue), 0 0 5px #fff;
-    text-shadow: 0 0 15px var(--neon-blue), 0 0 5px #fff;
-  }
-
-  100% {
-    box-shadow: 0 0 5px var(--neon-blue);
-    text-shadow: 0 0 5px var(--neon-blue);
-  }
-}
-
-@keyframes textGlowPulse {
-  0% {
-    text-shadow: 0 0 2px #000, 0 0 5px var(--neon-blue);
-  }
-
-  50% {
-    text-shadow: 0 0 2px #000, 0 0 15px var(--neon-blue), 0 0 5px #fff;
-  }
-
-  100% {
-    text-shadow: 0 0 2px #000, 0 0 5px var(--neon-blue);
-  }
-}
-
-.logo {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 900;
-  color: #fff;
-  letter-spacing: 2px;
-  cursor: pointer;
-  margin: 0;
-  line-height: 1;
-  text-transform: uppercase;
-  text-shadow: 0 0 5px #fff, 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
-}
-
-.header-center {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.search-input {
-  /* width is handled by inline style or js common.js replacement */
-  width: 100%;
-  /* let container handle width */
-  padding: 10px 15px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.6);
-  /* Semi-dark for contrast */
-  border: 1px solid var(--neon-blue);
-  color: var(--neon-blue);
-  /* Neon text */
-  font-weight: bold;
-  outline: none;
-  font-family: var(--font-body);
-  font-size: 16px;
-  transition: 0.3s;
-  box-shadow: 0 0 5px rgba(0, 243, 255, 0.3);
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
-}
-
-.search-input:focus {
-  border-color: #fff;
-  background: rgba(0, 0, 0, 0.8);
-  box-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
-}
-
-.search-btn,
-.header button,
-.category-btn {
-  padding: 8px 18px;
-  background: rgba(0, 243, 255, 0.1);
-  color: var(--neon-blue);
-  /* Fluorescent Cyan */
-  border: 2px solid var(--neon-blue);
-  /* Thicker border */
-  border-radius: 4px;
-  cursor: pointer;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 0.85rem;
-  letter-spacing: 1px;
-  transition: 0.3s;
-  text-transform: uppercase;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
-  animation: shimmerGlow 4s infinite alternate;
-}
-
-.search-btn:hover,
-.header button:hover,
-.category-btn:hover {
-  background: var(--neon-blue);
-  color: #000;
-  box-shadow: 0 0 30px var(--neon-blue);
-  text-shadow: none;
-  border-color: #fff;
-  animation: none;
-}
-
-.menu-button {
-  background: none;
-  border: none;
-  color: var(--neon-blue);
-  font-size: 32px;
-  cursor: pointer;
-  filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px var(--neon-blue));
-  transition: 0.3s;
-  animation: textGlowPulse 5s infinite alternate;
-}
-
-.menu-button:hover {
-  filter: drop-shadow(0 0 15px var(--neon-blue));
-  color: #fff;
-  animation: none;
-}
-
-/* Hamburger Menu */
-.hamburger-menu {
-  position: fixed;
-  top: 64px;
-  left: 0;
-  width: 280px;
-  height: calc(100% - 64px);
-  background: rgba(5, 8, 15, 0.95);
-  backdrop-filter: blur(15px);
-  border-right: 1px solid var(--neon-cyan);
-  transform: translateX(-100%);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 999;
-  padding: 20px 0;
-  display: block;
-  box-shadow: 10px 0 50px rgba(0, 243, 255, 0.1);
-}
-
-.hamburger-menu.active {
-  transform: translateX(0);
-}
-
-.hamburger-menu ul {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.hamburger-menu li a {
-  display: block;
-  padding: 15px 30px;
-  color: #d1d5db;
-  font-size: 1.1rem;
-  border-bottom: 1px solid rgba(83, 109, 254, 0.3);
-  /* Stronger divider */
-  transition: 0.3s;
-  position: relative;
-  overflow: hidden;
-  font-family: var(--font-display);
-  letter-spacing: 1px;
-}
-
-.hamburger-menu li a::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: var(--neon-cyan);
-  transform: scaleY(0);
-  transition: 0.3s;
-  box-shadow: 0 0 15px var(--neon-cyan);
-}
-
-.hamburger-menu li a:hover {
-  background: rgba(0, 243, 255, 0.15);
-  color: #fff;
-  padding-left: 40px;
-  text-shadow: 0 0 15px var(--neon-cyan);
-  border-bottom-color: var(--neon-cyan);
-}
-
-.hamburger-menu li a:hover::before {
-  transform: scaleY(1);
-}
-
-.menu-overlay {
-  position: fixed;
-  top: 64px;
-  left: 0;
-  width: 100%;
-  height: calc(100% - 64px);
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(5px);
-  opacity: 0;
-  visibility: hidden;
-  transition: 0.3s;
-  z-index: 998;
-}
-
-.menu-overlay.active {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* =========================================
-   4. MOVIE CARDS
+   3. MOVIE CARDS（映画カード・バッジ）
    ========================================= */
 /* スマホ・タブレット向け（自動調整） */
 .movie-grid {
@@ -503,24 +262,6 @@ a {
       100% calc(100% - 18px),
       calc(100% - 18px) 100%,
       0 100%);
-}
-
-.movie-card h3 {
-  color: #fff;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.9rem;
-  margin: 0 0 10px;
-  width: 100%;
-
-  /* 3行制限で高さを統一して重なりを防ぐ */
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  height: 4.2em;
-  /* 高さ固定 (font-size * line-height * 3) */
-  line-height: 1.4;
 }
 
 .movie-score {
@@ -645,11 +386,6 @@ a {
   box-shadow: 0 0 25px rgba(255, 215, 0, 0.6) !important;
 }
 
-.movie-card.is-favorite::before {
-  /* 不要であれば削除、あるいは調整 */
-  display: none;
-}
-
 .movie-card.is-favorite h3 {
   color: #ff0080;
   text-shadow: 0 0 5px #ff0080;
@@ -694,7 +430,7 @@ a {
 }
 
 /* =========================================
-   5. PAGINATION
+   4. PAGINATION（ページ送り）
    ========================================= */
 .pagination {
   display: flex;
@@ -753,112 +489,8 @@ a {
 }
 
 /* =========================================
-   6. FOOTER
+   5. EXTRAS（ニュース・トップの横並び・ページごとのタイトル色）
    ========================================= */
-.footer {
-  margin-top: auto;
-  background: #020408;
-  border-top: 1px solid rgba(0, 243, 255, 0.2);
-  padding: 100px 20px;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
-}
-
-.footer::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2px;
-  width: 100%;
-  background: linear-gradient(90deg, transparent, var(--neon-blue), var(--neon-pink), transparent);
-  animation: scan 4s infinite linear;
-  box-shadow: 0 0 10px var(--neon-blue);
-}
-
-@keyframes scan {
-  0% {
-    transform: translateX(-100%);
-  }
-
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-.footer-links a {
-  color: #64748b;
-  text-decoration: none;
-  margin: 0 15px;
-  font-family: var(--font-body);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  transition: 0.3s;
-}
-
-.footer-links a:hover {
-  color: var(--neon-blue);
-  text-shadow: 0 0 8px var(--neon-blue);
-}
-
-.copyright {
-  margin-top: 30px;
-  color: #334155;
-  font-family: var(--font-display);
-  font-size: 0.8rem;
-  letter-spacing: 2px;
-}
-
-/* =========================================
-   7. EXTRAS (Search, News, Specific Pages)
-   ========================================= */
-/* Suggest Box */
-.suggest-box {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  background: rgba(5, 10, 20, 0.95);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--neon-blue);
-  border-top: none;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
-  z-index: 2000;
-  display: none;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
-}
-
-.suggest-item {
-  display: flex;
-  align-items: center;
-  padding: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: #fff;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.suggest-item:hover {
-  background: rgba(0, 243, 255, 0.1);
-  padding-left: 15px;
-  color: var(--neon-blue);
-  text-shadow: 0 0 5px var(--neon-blue);
-}
-
-.suggest-img {
-  width: 40px;
-  height: 60px;
-  object-fit: cover;
-  margin-right: 10px;
-}
-
-.suggest-title {
-  font-family: var(--font-body);
-  font-weight: bold;
-}
-
 /* Providers List Reset */
 .provider-list,
 .stream-list,
@@ -1012,8 +644,7 @@ ul.providers li {
   flex: 0 0 auto;
 }
 
-/* Page Specific Title Colors (Using :has if supported, else fallback handled by classes) */
-body:has(script[src*="now_playing.js"]) #pageTitle,
+/* ページごとのタイトルの色（<body> のクラス page-〇〇 で決める） */
 body.page-now-playing #pageTitle {
   color: #03c0ff !important;
   text-shadow: 0 0 15px #00bfff;
@@ -1022,7 +653,6 @@ body.page-now-playing #pageTitle {
   background-clip: unset;
 }
 
-body:has(script[src*="ranking.js"]) #pageTitle,
 body.page-ranking #pageTitle {
   color: #ffd700 !important;
   text-shadow: 0 0 15px #ffd700;
@@ -1031,7 +661,6 @@ body.page-ranking #pageTitle {
   background-clip: unset;
 }
 
-body:has(script[src*="upcoming.js"]) #pageTitle,
 body.page-upcoming #pageTitle {
   color: #00ff80 !important;
   text-shadow: 0 0 15px #00ff80;
@@ -1040,8 +669,6 @@ body.page-upcoming #pageTitle {
   background-clip: unset;
 }
 
-body:has(script[src*="foreign.js"]) #pageTitle,
-body:has(a[href="foreign.php"].active) #pageTitle,
 body.page-foreign #pageTitle {
   color: #ff003c !important;
   text-shadow: 0 0 15px #ff003c;
@@ -1050,7 +677,6 @@ body.page-foreign #pageTitle {
   background-clip: unset;
 }
 
-body:has(script[src*="theaters.js"]) #pageTitle,
 body.page-theaters #pageTitle {
   color: #bc13fe !important;
   text-shadow: 0 0 15px #bc13fe;
@@ -1059,7 +685,6 @@ body.page-theaters #pageTitle {
   background-clip: unset;
 }
 
-body:has(script[src*="favorites.js"]) #pageTitle,
 body.page-favorites #pageTitle {
   color: #ff69b4 !important;
   text-shadow: 0 0 15px #ff69b4;
@@ -1072,6 +697,14 @@ body.page-favorites #pageTitle {
 
 /* Force Title Visibility */
 .movie-card h3 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  width: 100%;
+  /* 3行制限で高さを統一して重なりを防ぐ */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  height: 4.2em;
   white-space: normal !important;
   /* Allow wrapping */
   overflow: visible !important;
@@ -1101,6 +734,8 @@ body.page-favorites #pageTitle {
 
 /* Remove glow from before pseudo element if present */
 .movie-card.is-favorite::before {
+  /* 不要であれば削除、あるいは調整 */
+  display: none;
   background: none !important;
   opacity: 0 !important;
 }
@@ -1135,7 +770,7 @@ body.page-favorites #pageTitle {
 }
 
 /* =========================================
-   7. WELCOME HERO SECTION (INDEX)
+   6. WELCOME HERO SECTION（トップの「Welcome」）
    ========================================= */
 .welcome-hero-section {
   position: relative;

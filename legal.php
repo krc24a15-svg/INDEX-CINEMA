@@ -1,6 +1,7 @@
 <?php
 $pageTitle = '特定商取引法に基づく表記';
-$pageCss   = ['vertical_bg', 'legal'];
+$pageCss   = ['vertical_bg', 'document'];
+$bodyClass = 'doc-legal';
 $pageJs    = ['simple-pages'];
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';

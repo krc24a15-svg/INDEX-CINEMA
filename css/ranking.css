@@ -49,7 +49,6 @@
     box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
 }
 
-
 /* トップ3エリア（表彰台） */
 .top3-container {
     display: flex;
@@ -71,11 +70,15 @@
     cursor: pointer;
 }
 
+/* トップ3の画像：角を斜めに切った形。枠線の色は順位ごとに下で指定する */
 .top-card-wrapper img {
     width: 100%;
     border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     border: 2px solid transparent;
+    clip-path: polygon(10% 0, 100% 0, 100% 90%, 90% 100%, 0 100%, 0 10%);
+    /* clip-path で box-shadow は切れて見えないので、影は filter で付ける */
+    box-shadow: none;
+    filter: drop-shadow(0 0 15px rgba(0, 255, 255, 0.3));
 }
 
 /* 順位バッジ */
@@ -127,7 +130,6 @@
     }
 }
 
-
 /* 1位 */
 .rank-1 {
     order: 2;
@@ -138,7 +140,6 @@
 
 .rank-1 img {
     border-color: #ffd700;
-    box-shadow: 0 0 40px rgba(255, 215, 0, 0.4);
 }
 
 .rank-1 .rank-badge-large {
@@ -163,7 +164,6 @@
 
 .rank-2 img {
     border-color: #c0c0c0;
-    box-shadow: 0 0 20px rgba(192, 192, 192, 0.3);
 }
 
 .rank-2 .rank-badge-large {
@@ -171,7 +171,6 @@
     border-color: #fff;
     color: #000;
 }
-
 
 /* 3位 */
 .rank-3 {
@@ -183,7 +182,6 @@
 
 .rank-3 img {
     border-color: #cd7f32;
-    box-shadow: 0 0 20px rgba(205, 127, 50, 0.3);
 }
 
 .rank-3 .rank-badge-large {
@@ -191,7 +189,6 @@
     border-color: #fff;
     color: #000;
 }
-
 
 /* 4位〜20位のグリッド */
 .ranking-grid {
@@ -261,14 +258,3 @@
 
 /* Cyberpunk Movie Card Styling is now inherited from css/style.css to ensure consistency */
 
-
-/* 数字が見にくい場合のために、大きな数字だけを別途乗せるスタイルも検討できるが、まずはこれで。 */
-
-/* Top3画像も形状変更 */
-.top-card-wrapper img {
-    /* border-radius: 12px; 削除 */
-    clip-path: polygon(10% 0, 100% 0, 100% 90%, 90% 100%, 0 100%, 0 10%);
-    box-shadow: none;
-    /* clip-pathで影は消えるのでfilterを使う */
-    filter: drop-shadow(0 0 15px rgba(0, 255, 255, 0.3));
-}

@@ -1,0 +1,100 @@
+/* 利用規約（terms.php）・プライバシーポリシー（privacy.php）・特定商取引法に基づく表記（legal.php）
+ * 3ページは同じ作りで、アクセントの色だけが違う。
+ * 色は <body class="doc-〇〇"> ごとに下の変数で決める。
+ * :where() を使っているのは、ページごとの指定を足しても優先度（詳細度）が上がらないようにするため。
+ */
+
+.doc-terms {
+    --doc-color: var(--neon-blue);
+    --doc-rgb: 0, 243, 255;
+}
+
+.doc-privacy {
+    --doc-color: var(--neon-pink);
+    --doc-rgb: 255, 0, 255;
+}
+
+.doc-legal {
+    --doc-color: var(--neon-purple);
+    --doc-rgb: 188, 19, 254;
+}
+
+/* 本文の枠 */
+.container {
+    max-width: 800px;
+    margin: 120px auto 60px;
+    padding: 40px;
+    background: rgba(10, 16, 30, 0.8);
+    border: 1px solid var(--doc-color);
+    box-shadow: 0 0 20px rgba(var(--doc-rgb), 0.1);
+    color: #e2e8f0;
+}
+
+/* 文章のページ（利用規約・プライバシー）は、行間を広げて上に光る線を入れる */
+:where(.doc-terms, .doc-privacy) .container {
+    line-height: 1.8;
+    position: relative;
+}
+
+:where(.doc-terms, .doc-privacy) .container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--doc-color), transparent);
+}
+
+/* 見出しと段落（利用規約・プライバシー。法的表記は表だけなので付けない） */
+:where(.doc-terms, .doc-privacy) h2 {
+    font-family: var(--font-display);
+    color: var(--doc-color);
+    border-bottom: 1px solid rgba(var(--doc-rgb), 0.3);
+    padding-bottom: 10px;
+    margin-top: 30px;
+    margin-bottom: 20px;
+}
+
+:where(.doc-privacy) h2 {
+    text-shadow: 0 0 5px var(--doc-color);
+}
+
+:where(.doc-terms, .doc-privacy) h2:first-of-type {
+    margin-top: 0;
+}
+
+:where(.doc-terms, .doc-privacy) p {
+    margin-bottom: 20px;
+}
+
+/* 表（特定商取引法に基づく表記） */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th,
+td {
+    border: 1px solid #334155;
+    padding: 15px;
+    text-align: left;
+}
+
+th {
+    background: rgba(var(--doc-rgb), 0.1);
+    color: var(--doc-color);
+    width: 30%;
+    font-weight: bold;
+}
+
+td {
+    background: rgba(15, 23, 42, 0.5);
+}
+
+/* ページタイトルの色（利用規約は style.css の標準の色のまま） */
+:where(.doc-privacy, .doc-legal) #pageTitle {
+    color: var(--doc-color);
+    text-shadow: 0 0 15px var(--doc-color);
+}

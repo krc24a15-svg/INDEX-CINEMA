@@ -1,6 +1,7 @@
 <?php
 $pageTitle = '利用規約';
-$pageCss   = ['vertical_bg', 'terms'];
+$pageCss   = ['vertical_bg', 'document'];
+$bodyClass = 'doc-terms';
 $pageJs    = ['simple-pages'];
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';

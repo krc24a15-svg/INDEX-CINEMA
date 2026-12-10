@@ -2,7 +2,7 @@
 $pageTitle = '公開予定映画';
 $pageCss   = ['search', 'watch_guide'];
 $pageJs    = ['upcoming'];
-$bodyClass = 'cyberpunk-bg';
+$bodyClass = 'page-upcoming cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>

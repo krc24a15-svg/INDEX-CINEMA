@@ -1,10 +1,16 @@
-/* detail.css: サイバーパンク詳細ページスタイル */
-
+/*
+ * 詳細ページだけ色が違う変数（基本の色は css/style.css の :root）
+ * 作ったときのまま見た目を変えないために残している。
+ * 全ページで色をそろえるときは、ここを消せば style.css の色になる。
+ */
 :root {
-  --neon-blue: #00f3ff;
-  --neon-pink: #ff00ff;
   --bg-dark: #050a14;
-  --glass-bg: rgba(5, 10, 20, 0.7);
+  --core-bg: #020205;
+  --neon-cyan: #00f3ff;
+  --neon-pink: #ff0055;
+  --neon-green: #0aff00;
+  --neon-yellow: #ffd700;
+  --text-main: #f0f0f0;
 }
 
 body {
@@ -152,16 +158,6 @@ body {
   box-shadow: 0 0 50px var(--neon-blue);
   text-shadow: 0 0 8px #fff;
   letter-spacing: 4px;
-}
-
-.cast-circle-img {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #333;
-  margin-bottom: 8px;
-  transition: 0.3s;
 }
 
 /* スマホ対応で1列に */
@@ -632,57 +628,6 @@ body {
   /* ボタン内で中央揃え */
 }
 
-.btn-write-review {
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid var(--neon-blue);
-  color: var(--neon-blue);
-  padding: 8px 20px;
-  border-radius: 30px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.3s;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-}
-
-.btn-write-review:hover {
-  background: var(--neon-blue);
-  color: #000;
-  box-shadow: 0 0 15px var(--neon-blue);
-  transform: translateY(-2px);
-}
-
-.count-badge {
-  background: var(--neon-blue);
-  color: #000;
-  font-size: 0.9rem;
-  padding: 2px 10px;
-  border-radius: 12px;
-  font-weight: bold;
-}
-
-.no-reviews {
-  text-align: center;
-  color: #888;
-  padding: 30px;
-  border: 1px dashed rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-}
-
-.review-item {
-  display: flex;
-  gap: 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  transition: 0.3s;
-}
-
-.review-item:last-child {
-  border-bottom: none;
-}
-
 /* --- Review List Popup (New) --- */
 .review-popup-overlay {
   position: fixed;
@@ -756,15 +701,6 @@ body {
   justify-content: flex-end;
 }
 
-.reviews-list-scroll {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 /* Scrollbar */
 .reviews-list-scroll::-webkit-scrollbar {
   width: 6px;
@@ -812,29 +748,15 @@ body {
 }
 
 .no-reviews {
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
   text-align: center;
   color: #888;
   padding: 30px;
 }
 
-.review-item {
-  display: flex;
-  gap: 15px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
 .review-item:last-child {
   border-bottom: none;
-}
-
-/* CSS updates for inline avatar */
-.review-header {
-  display: flex;
-  align-items: center;
-  /* Center vertically */
-  gap: 10px;
-  margin-bottom: 8px;
 }
 
 .review-avatar-small {
@@ -845,72 +767,11 @@ body {
   border: 1px solid #333;
 }
 
-.review-item {
-  display: flex;
-  flex-direction: column;
-  /* Stack vertically for the whole item container */
-  gap: 5px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  position: relative;
-}
-
-/* Review content col is now just the full width container */
-.review-content-col {
-  padding-right: 20px;
-  /* Reduced from 40px since menu is top right of container */
-  width: 100%;
-}
-
-/* Adjust star row margin */
-.review-rating-row {
-  margin-left: 0;
-  /* Align left */
-  margin-bottom: 10px;
-}
-
-/* Adjust button row */
-.review-footer {
-  padding-top: 5px;
-}
-
-.review-author {
-  font-weight: bold;
-  color: #fff;
-}
-
-.review-date {
-  color: #888;
-  font-size: 0.8rem;
-}
-
-.review-rating-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 5px;
-}
-
-.review-stars {
-  color: #ffd700;
-  font-size: 0.9rem;
-}
-
-.review-stars .star-empty {
-  color: #444;
-}
-
-.review-body {
-  color: #ddd;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
 /* Media Query */
 
 /* Review Footer & Vote Buttons */
 .review-footer {
+  padding-top: 5px;
   margin-top: 5px;
   display: flex;
   justify-content: flex-start;
@@ -959,17 +820,27 @@ body {
 
 /* Ensure alignment */
 .reviews-list-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   align-items: stretch;
   /* 子供を横幅いっぱいに */
 }
 
 .review-item {
+  transition: 0.3s;
+  display: flex;
+  flex-direction: column;
+  /* Stack vertically for the whole item container */
+  gap: 5px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
   justify-content: flex-start;
   text-align: left;
-}
-
-.review-content-col {
-  flex: 1;
 }
 
 .review-header {
@@ -991,6 +862,7 @@ body {
 }
 
 .review-rating-row {
+  margin-left: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1042,6 +914,9 @@ body {
 
 /* メニューボタンと被らないようにテキストエリアに右余白を追加 */
 .review-content-col {
+  /* Reduced from 40px since menu is top right of container */
+  width: 100%;
+  flex: 1;
   padding-right: 40px;
 }
 
@@ -1189,16 +1064,6 @@ body {
    詳細ページ 新レイアウト（旧 detail.js の injectDetailStyles から移動）
    ========================================================= */
 /* --- Cyberpunk Variables --- */
-:root {
-    --core-bg: #020205;
-    --neon-cyan: #00f3ff;
-    --neon-pink: #ff0055;
-    --neon-green: #0aff00;
-    --neon-yellow: #ffd700;
-    --text-main: #f0f0f0;
-    --glass-bg: rgba(10, 20, 30, 0.6);
-    --tech-border: 1px solid rgba(255,255,255,0.1);
-}
 
 /* カスタムスクロールバー (サイバーパンク風) */
 ::-webkit-scrollbar {
@@ -1592,7 +1457,8 @@ body {
     width: 100px;
 }
 .cast-circle-img {
-    width: 90px; height: 90px;
+    width: 90px;
+    height: 90px;
     border-radius: 50% !important;
     aspect-ratio: 1/1;
     border: 2px solid #444;

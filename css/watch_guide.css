@@ -116,19 +116,4 @@
     line-height: 1.4;
 }
 
-/* カード内のタイトル等は表示する */
-.movie-card h3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    /* Compatibility */
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin: 10px 10px 15px;
-    font-size: 1rem;
-    color: #fff;
-    text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
-    line-height: 1.4;
-}
-
 /* スマホ対応 */

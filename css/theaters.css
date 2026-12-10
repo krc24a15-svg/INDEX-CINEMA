@@ -2,11 +2,14 @@
 
 /* theaters.css - Cyberpunk Style */
 
+/*
+ * 映画館ページだけ色が違う変数（基本の色は css/style.css の :root）
+ * 作ったときのまま見た目を変えないために残している。
+ * 全ページで色をそろえるときは、ここを消せば style.css の色になる。
+ */
 :root {
-    --neon-blue: #00f3ff;
     --neon-pink: #ff00ff;
     --bg-dark: #050a14;
-    --glass-bg: rgba(10, 16, 30, 0.7);
 }
 
 body.page-theaters {
@@ -356,8 +359,6 @@ body.page-theaters {
     .region-container {
         grid-template-columns: 1fr;
     }
-
-
 
     .current-location-btn {
         width: 100%;
