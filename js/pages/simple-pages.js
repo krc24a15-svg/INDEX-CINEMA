@@ -4,9 +4,9 @@
 // それぞれ数行なので1ファイルにまとめ、ページにある要素を見て必要なものだけ動かす。
 
 import { postJson } from "../core/api.js";
-import { initIntro, initPosterWall } from "../components/poster-background.js";
+import { initPosterWall, initSlideshow } from "../components/poster-background.js";
 
-initIntro();        // #intro-bg-area があるページ（プロフィール・ログアウト）
+initSlideshow();    // #poster-slideshow があるページ（プロフィール・プロフィール編集・ログアウト確認）
 initPosterWall();   // #vertical-bg-grid があるページ（ログイン・規約・お問い合わせ）
 initPasswordToggles();
 initAvatarPreview();
