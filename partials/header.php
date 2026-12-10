@@ -32,12 +32,11 @@ $isEn = $lang === 'en';
 <?php if ($currentUser): ?>
 <?php
     $displayName = $currentUser['nickname'] ?: $currentUser['username'];
-    $avatar = $currentUser['avatar_path']
-        ?: 'https://ui-avatars.com/api/?name=' . urlencode($currentUser['username']) . '&background=0D8ABC&color=fff';
+    $avatar = avatar_url($currentUser['avatar_path'], $currentUser['user_id']);
 ?>
         <div class="user-menu-container" id="userMenuContainer">
             <button class="user-menu-btn">
-                <img src="<?= h($avatar) ?>" class="header-avatar" alt="">
+                <img src="<?= h($avatar) ?>" class="header-avatar" alt="" data-fallback="<?= h(default_avatar($currentUser['user_id'])) ?>">
                 <span class="header-username"><?= h($displayName) ?></span>
             </button>
             <div class="user-dropdown" id="userDropdown">

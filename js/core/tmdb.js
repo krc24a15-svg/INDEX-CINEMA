@@ -7,7 +7,8 @@
 import { apiLang } from "./lang.js";
 
 const IMAGE_BASE = "https://image.tmdb.org/t/p";
-export const NO_POSTER = "https://via.placeholder.com/300x450?text=No+Image";
+// ポスターがないときの画像。外部サービスに頼らず自分のサイトに置く（tools/generate-images.js で作成）
+export const NO_POSTER = "images/no-poster.svg";
 
 /**
  * TMDB のデータを取ってくる

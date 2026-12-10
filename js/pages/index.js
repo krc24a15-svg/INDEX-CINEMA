@@ -223,7 +223,7 @@ async function loadNews() {
         if (!data.articles?.length) return message("ニュース記事が見つかりませんでした。");
 
         newsList.innerHTML = data.articles.map(article => {
-            const img = safeUrl(article.urlToImage, "https://placehold.co/300x200/222/eee?text=CINEMA+NEWS");
+            const img = safeUrl(article.urlToImage, "images/no-image.svg");
             const date = new Date(article.publishedAt).toLocaleDateString("ja-JP");
             // タグを取り除き、長い説明は切る（レイアウト崩れ防止）
             let desc = (article.description || "").replace(/<[^>]*>?/gm, "");
@@ -231,7 +231,7 @@ async function loadNews() {
 
             return `
                 <article class="news-card" data-url="${escapeHtml(safeUrl(article.url))}" style="cursor: pointer;">
-                    <img src="${escapeHtml(img)}" alt="news image" data-fallback="images/no-image.png">
+                    <img src="${escapeHtml(img)}" alt="news image" data-fallback="images/no-image.svg">
                     <div class="news-text">
                         <h3>${escapeHtml(article.title)}</h3>
                         <p>${escapeHtml(desc)}</p>

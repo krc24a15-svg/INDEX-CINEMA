@@ -81,7 +81,8 @@ function reviewHtml(review, currentUserId) {
     const stars = "★".repeat(review.rating) + '<span class="star-empty">' + "★".repeat(10 - review.rating) + "</span>";
     const date = new Date(review.created_at).toLocaleDateString(getLang() === "en" ? "en-US" : "ja-JP");
     const userName = review.nickname || review.username || t.unknownUser;
-    const avatar = review.avatar_path || "images/no-user.png";
+    // アイコンはサーバー（api/get_reviews.php）が決めて返す。未設定の人はユーザー番号で決まるロボット
+    const avatar = review.avatar_url;
     const active = type => review.my_vote === type ? "active" : "";
 
     const ownerMenu = currentUserId && review.user_id == currentUserId ? `
@@ -98,7 +99,7 @@ function reviewHtml(review, currentUserId) {
             ${ownerMenu}
             <div class="review-content-col">
                 <div class="review-header">
-                    <img src="${escapeHtml(avatar)}" data-fallback="images/no-user.png" alt="User" class="review-avatar-small">
+                    <img src="${escapeHtml(avatar)}" data-fallback="${escapeHtml(review.default_avatar)}" alt="User" class="review-avatar-small">
                     <span class="review-author">${escapeHtml(userName)}</span>
                     <span class="review-date" style="margin-left: auto; margin-right: 30px;">${date}</span>
                 </div>
