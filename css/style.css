@@ -611,6 +611,13 @@ ul.providers li {
   font-family: var(--font-display);
 }
 
+/* 欄の見出しの下の説明（どういうルールで選んでいるか） */
+.row-desc {
+  margin: -8px 20px 4px;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
 /* Row Scroll */
 .row-movies {
   display: flex;
