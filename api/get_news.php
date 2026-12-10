@@ -1,131 +1,124 @@
 <?php
-header("Content-Type: application/json; charset=utf-8");
-
-// エラーを画面に出力しない
-ini_set('display_errors', 0);
-error_reporting(0);
-
-// NewsAPIキー（config.local.php で設定）
+/**
+ * トップページの映画ニュース（NewsAPI を中継する）
+ *
+ * - APIキーはブラウザに出さない（このサーバーから NewsAPI に問い合わせる）
+ * - キーは URL ではなくヘッダーで送る（URL はサーバーのログなどに残りやすいため）
+ * - 結果を 30 分保存しておく（無料プランは 1日100回まで。アクセスのたびに問い合わせると、すぐ上限になる）
+ * - 似た記事（同じニュースを別のサイトが書いたもの）はまとめて 1 件にする
+ */
+require_once __DIR__ . '/../includes/api.php';
 require_once __DIR__ . '/../includes/config.php';
+
+const NEWS_CACHE_FILE    = __DIR__ . '/../storage/cache/news.json';
+const NEWS_CACHE_SECONDS = 30 * 60;
+const NEWS_COUNT         = 10; // 画面に出す件数
+
+// 保存してある結果がまだ新しければ、それを返す
+if (is_file(NEWS_CACHE_FILE) && filemtime(NEWS_CACHE_FILE) > time() - NEWS_CACHE_SECONDS) {
+    header('X-Cache: HIT');
+    readfile(NEWS_CACHE_FILE);
+    exit;
+}
+
 $apiKey = config('news_api_key');
+if (!$apiKey) {
+    json_error('ニュースを取得できませんでした', 500);
+}
 
-// 検索キーワード
-// NewsAPIの仕様に合わせてエンコード
-// タイトルに含まれてほしいキーワードを指定
-$query = urlencode("映画 OR 劇場版 OR シネマ OR 新作映画");
-
-// 日付指定（直近1週間まで）
-// 期間を広げることで、重複排除しても十分な記事数を確保できるようにする
-$from = date('Y-m-d', strtotime('-7 days'));
-
-// NewsAPIのEverythingエンドポイントを使用
-// qInTitle: タイトルにキーワードが含まれる記事のみを検索（関連度向上）
-// language=jp: 日本語記事
-// sortBy=publishedAt: 新しい順
-// pageSize=60: 重複排除を行うため多めに取得
-// from: 直近の記事に限定
-$url = "https://newsapi.org/v2/everything?qInTitle={$query}&language=jp&from={$from}&sortBy=publishedAt&pageSize=60&apiKey={$apiKey}";
-
-// APIリクエスト設定 (User-Agentなど)
-$opts = [
-    'http' => [
-        'method' => 'GET',
-        'header' => "User-Agent: MovieNewsApp/1.0\r\n"
-    ]
+// タイトルにこの言葉が入っている記事だけを探す（日本語の言葉なので、日本語の記事だけが見つかる）
+// ※ 以前は language=jp を付けていたが、jp は「日本（国）」のコードで、言語のコードではない。
+//    そのせいで記事が 0 件になっていた。
+// さらに、記事を出すサイトを映画・エンタメのニュースサイトに限る（まとめブログなどを出さないため）
+$params = [
+    'qInTitle' => '映画 OR 劇場版 OR シネマ OR 新作映画',
+    'domains'  => implode(',', [
+        'eiga.com', 'cinematoday.jp', 'natalie.mu', 'cinemacafe.net', 'crank-in.net',
+        'moviewalker.jp', 'oricon.co.jp', 'animeanime.jp', 'screenonline.jp',
+        'thetv.jp', 'mantan-web.jp', 'realsound.jp',
+    ]),
+    'from'     => date('Y-m-d', strtotime('-7 days')),
+    'sortBy'   => 'publishedAt',
+    'pageSize' => 60, // 似た記事をまとめると減るので、多めに取る
 ];
-$context = stream_context_create($opts);
 
-// データ取得
-$json = @file_get_contents($url, false, $context);
+$ch = curl_init('https://newsapi.org/v2/everything?' . http_build_query($params));
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT        => 10,
+    CURLOPT_HTTPHEADER     => ['X-Api-Key: ' . $apiKey, 'User-Agent: IndexCinema/1.0'],
+]);
+$body = curl_exec($ch);
+$data = $body !== false ? json_decode($body, true) : null;
 
-if ($json === false) {
-    // 取得失敗時はエラーJSONを返す
-    echo json_encode(["status" => "error", "message" => "Failed to fetch from NewsAPI"]);
-    exit;
+if (($data['status'] ?? '') !== 'ok') {
+    // 詳しい理由はログにだけ残す（画面には出さない）
+    error_log('NewsAPI error: ' . ($data['message'] ?? curl_error($ch) ?: 'unknown'));
+    json_error('ニュースを取得できませんでした', 502);
 }
 
-$data = json_decode($json, true);
-
-if (!isset($data['status']) || $data['status'] !== 'ok') {
-    // API側等のエラー
-    echo json_encode(["status" => "error", "message" => "NewsAPI Error: " . ($data['message'] ?? 'Unknown error')]);
-    exit;
-}
-
-// 必要な形に整形して出力（重複排除ロジック改善）
-$articles = [];
-$targetCount = 10; // 最終的に欲しい件数
-
-if (isset($data['articles'])) {
-    foreach ($data['articles'] as $item) {
-        if (count($articles) >= $targetCount) break;
-
-        $title = $item['title'];
-        $descraw = $item['description'] ?? '';
-        $isDuplicate = false;
-
-        // 既存の記事リストと比較
-        // 既存の記事リストと比較
-        foreach ($articles as $existing) {
-            // URLが同じなら確実に重複
-            if ($item['url'] === $existing['url']) {
-                $isDuplicate = true;
-                break;
-            }
-
-            // 1. タイトルの類似度チェック (30%以上似ていれば重複とみなす - 極めて厳しく)
-            similar_text($title, $existing['title'], $percentTitle);
-            if ($percentTitle > 30) {
-                $isDuplicate = true;
-                break;
-            }
-
-            // 2. 説明文の類似度チェック (30%以上)
-            if (!empty($descraw) && !empty($existing['description'])) {
-                 similar_text($descraw, $existing['description'], $percentDesc);
-                 if ($percentDesc > 30) {
-                     $isDuplicate = true;
-                     break;
-                 }
-            }
-            
-            // 3. タイトルの先頭8文字が完全一致する場合も重複とみなす
-            $startCurrent = mb_substr($title, 0, 8);
-            $startExisting = mb_substr($existing['title'], 0, 8);
-            if ($startCurrent === $startExisting) {
-                $isDuplicate = true;
-                break;
-            }
-
-            // 4. 文字列の編集距離（Levenshtein距離）もチェック
-            // タイトルが非常に短い場合、similar_textでは判定しにくいことがあるため補助的に使用
-            $len = max(mb_strlen($title), mb_strlen($existing['title']));
-            if ($len > 0) {
-                $lev = levenshtein($title, $existing['title']);
-                // 変更操作が全体の7割未満で済むなら似ているとみなす
-                if ($lev / $len < 0.7) { 
-                    $isDuplicate = true;
-                    break;
-                }
-            }
-        }
-
-        if (!$isDuplicate) {
-            $articles[] = [
-                "source" => $item['source'],
-                "title" => $item['title'],
-                "description" => $descraw,
-                "url" => $item['url'],
-                "urlToImage" => $item['urlToImage'], // NewsAPIの画像フィールド
-                "publishedAt" => $item['publishedAt']
-            ];
+/** 2つの記事が「同じニュース」っぽいか */
+function is_similar_article(array $a, array $b): bool
+{
+    if ($a['url'] === $b['url']) {
+        return true;
+    }
+    // タイトルの書き出しが同じ
+    if (mb_substr($a['title'], 0, 8) === mb_substr($b['title'], 0, 8)) {
+        return true;
+    }
+    // タイトル・説明文が 3 割以上似ている
+    similar_text($a['title'], $b['title'], $titlePercent);
+    if ($titlePercent > 30) {
+        return true;
+    }
+    if ($a['description'] !== '' && $b['description'] !== '') {
+        similar_text($a['description'], $b['description'], $descPercent);
+        if ($descPercent > 30) {
+            return true;
         }
     }
+    return false;
 }
 
-echo json_encode([
-    "status" => "ok",
-    "totalResults" => count($articles),
-    "articles" => $articles
-]);
-?>
+$articles = [];
+foreach ($data['articles'] ?? [] as $item) {
+    if (count($articles) >= NEWS_COUNT) {
+        break;
+    }
+    $article = [
+        'source'      => ['name' => (string)($item['source']['name'] ?? '')],
+        'title'       => (string)($item['title'] ?? ''),
+        'description' => (string)($item['description'] ?? ''),
+        'url'         => (string)($item['url'] ?? ''),
+        'urlToImage'  => $item['urlToImage'] ?? null,
+        'publishedAt' => (string)($item['publishedAt'] ?? ''),
+    ];
+    // リンク先が http(s) でない記事は使わない
+    if ($article['title'] === '' || !preg_match('#^https?://#i', $article['url'])) {
+        continue;
+    }
+    // 「〇〇[評価3.0] - …」は映画.com の一般ユーザーのレビューで、ニュースではないので外す
+    if (preg_match('/\[評価[0-9.]+\]/u', $article['title'])) {
+        continue;
+    }
+    foreach ($articles as $existing) {
+        if (is_similar_article($article, $existing)) {
+            continue 2;
+        }
+    }
+    $articles[] = $article;
+}
+
+$json = json_encode(['status' => 'ok', 'totalResults' => count($articles), 'articles' => $articles], JSON_UNESCAPED_UNICODE);
+
+// 記事が取れたときだけ保存する
+if ($articles) {
+    if (!is_dir(dirname(NEWS_CACHE_FILE))) {
+        mkdir(dirname(NEWS_CACHE_FILE), 0775, true);
+    }
+    file_put_contents(NEWS_CACHE_FILE, $json, LOCK_EX);
+}
+
+header('X-Cache: MISS');
+echo $json;
