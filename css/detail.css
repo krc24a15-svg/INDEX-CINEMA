@@ -43,7 +43,8 @@ body {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  background-attachment: fixed;
+  /* background-attachment: fixed は付けない。この要素自体が position: fixed なので意味がなく、
+     付けるとスクロールのたびに背景を描き直すことになり重くなる */
   /* 藍色を重ねて暗くする（明るさを少し上げるために0.6->0.4に変更） */
   background-color: rgba(5, 10, 20, 0.8);
   background-blend-mode: overlay;
@@ -1111,32 +1112,34 @@ body {
     width: 100%;
     max-width: 1200px; /* 横幅を縮める */
     margin: 0 auto;    /* 中央寄せ */
-    height: 80vh;      /* 縦幅を広く (60vh -> 80vh) */
-    max-height: 950px;
+    aspect-ratio: 16 / 9; /* 場面写真と同じ横長にして、写真の左右が切れないようにする */
+    max-height: 80vh;     /* 横に広い画面でも、縦は画面の8割まで */
     background: #000;
     margin-bottom: 0;
     overflow: hidden;
     border-bottom: 1px solid #333;
+    position: relative; /* 場面写真を重ねて切り替えるため（.crossfade、css/style.css） */
 }
-.detail-hero-full iframe,
-.detail-hero-full img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+/* 上の「#movie-detail img」（ポスター用：最大350px・角丸・影・拡大）を、この枠の写真では打ち消す */
+#movie-detail .detail-hero-full img,
+#movie-detail .detail-hero-full img:hover {
+    max-width: none;
     border: none;
-    background: #000;
-    box-shadow: inset 0 0 50px #000;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
 }
-.hero-img { object-fit: cover !important; }
 
-/* ② 写真スライダー */
+/* ② 写真スライダー
+   以前は width: 100vw（画面の端から端まで）だったため、
+   ページを囲む青い枠のパネルを突き破って左右にはみ出していた。
+   上の枠（.detail-hero-full）と同じ幅にそろえてパネルの中に収める。 */
 .photo-marquee-full {
-    width: 100vw;
+    width: 100%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     position: relative;
-    left: 50%;
-    right: 50%;
-    margin-left: -50vw;
-    margin-right: -50vw;
     background: #000;
     padding: 0;
     overflow: hidden;
@@ -1148,11 +1151,33 @@ body {
     border: none;
     box-shadow: none;
 }
+/* 左右の端で写真がふわっと消えるようにする（帯の切れ目を目立たせない）
+   mask-image（型抜き）は動き続ける帯にかけると毎回計算し直しになり重いので、
+   動かない黒いグラデーションを両端に重ねるだけにしている */
+.photo-marquee-full::before,
+.photo-marquee-full::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6%;
+    z-index: 1;
+    pointer-events: none; /* 下の写真のクリックを邪魔しない */
+}
+.photo-marquee-full::before {
+    left: 0;
+    background: linear-gradient(90deg, #000, transparent);
+}
+.photo-marquee-full::after {
+    right: 0;
+    background: linear-gradient(270deg, #000, transparent);
+}
 .photo-marquee-track {
     display: inline-flex;
     gap: 0;
     height: 100%;
     animation: marquee 50s linear infinite;
+    will-change: transform; /* 動く帯を別の層にして、ページの他の部分を描き直さずに済ませる */
 }
 .photo-marquee-track:hover {
     animation-play-state: paused;
@@ -1225,6 +1250,12 @@ body {
     font-weight: bold;
     color: var(--neon-yellow);
     text-shadow: 0 0 5px rgba(255, 215, 0, 0.6);
+}
+
+/* ★の横の「（○人が評価・TMDB）」 */
+.rating-vote-count {
+    font-size: 0.85rem;
+    color: #94a3b8;
 }
 
 /* ④ 2カラムレイアウト */
@@ -1422,6 +1453,10 @@ body {
     border-right: 1px solid #333;
 }
 .review-text-link {
+    /* <button> にしたので、ブラウザ標準のボタンの見た目を打ち消して横幅いっぱいにする */
+    display: block;
+    width: 100%;
+    font-family: inherit;
     text-align: center;
     margin-top: 15px;
     padding: 12px;

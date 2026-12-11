@@ -17,20 +17,36 @@ const ICONS = {
 
 const MAIN_STAFF_JOBS = ["Director", "Screenplay", "Writer", "Original Music Composer", "Music"];
 
-function youtubeEmbed(key, autoplay) {
-    const k = encodeURIComponent(key);
-    const src = autoplay
-        ? `https://www.youtube.com/embed/${k}?autoplay=1&mute=1&loop=1&playlist=${k}`
-        : `https://www.youtube.com/embed/${k}`;
-    return `<iframe src="${src}" frameborder="0" allowfullscreen></iframe>`;
+/**
+ * 予告編の埋め込み
+ *   loading="lazy": スクロールして近づいたときに初めて YouTube を読み込む。
+ *   ページが軽くなり、予告編まで見に行かない人の閲覧情報が YouTube に送られにくくなる。
+ */
+function youtubeEmbed(key) {
+    const src = `https://www.youtube.com/embed/${encodeURIComponent(key)}`;
+    return `<iframe src="${src}" title="Trailer" loading="lazy" frameborder="0" allowfullscreen></iframe>`;
 }
 
-/** 一番上：予告編があれば自動再生（ミュート）、なければ背景画像 */
-function heroHtml(detail, trailer) {
-    if (trailer) return youtubeEmbed(trailer.key, true);
-    const bg = detail.backdrop_path || detail.poster_path;
-    if (bg) return `<img src="${imageUrl(bg, "original")}" class="hero-img" alt="Hero">`;
-    return `<div style="height:100%; display:flex; align-items:center; justify-content:center;">NO IMAGE</div>`;
+const HERO_MAX_SLIDES = 10;
+// 流れる写真は表示が小さいので15種類あれば十分（以前は40種類・約1.1MB読み込んでいた）
+const MARQUEE_MAX_PHOTOS = 15;
+
+/**
+ * 一番上の枠に順番に出す場面写真の URL
+ *   文字の入っていない写真（iso_639_1 が null）を先に出す。
+ *   タイトルロゴ入りの写真は大きく出すとうるさいので、足りないときだけ使う。
+ *   場面写真が1枚もなければポスター、それもなければ「NO IMAGE」。
+ *   切り替えは main.js が js/components/crossfade.js で行う。
+ */
+export function heroSlideUrls(detail, images) {
+    const backdrops = images?.backdrops || [];
+    const textless = backdrops.filter(img => !img.iso_639_1);
+    const withText = backdrops.filter(img => img.iso_639_1);
+    const paths = [...textless, ...withText].map(img => img.file_path);
+    if (paths.length === 0 && detail.backdrop_path) paths.push(detail.backdrop_path);
+    if (paths.length === 0 && detail.poster_path) paths.push(detail.poster_path);
+    if (paths.length === 0) return ["images/no-image.svg"];
+    return [...new Set(paths)].slice(0, HERO_MAX_SLIDES).map(path => imageUrl(path, "w1280"));
 }
 
 /** 流れる写真に使う画像（背景画像 → なければポスター） */
@@ -113,9 +129,9 @@ export function detailHtml({ detail, credits, trailer, images }, t) {
 
     return `
     <div class="movie-detail-new">
-        <div class="detail-hero-full">${heroHtml(detail, trailer)}</div>
+        <div id="detailHero" class="detail-hero-full crossfade"></div>
 
-        ${photoMarqueeHtml(sliderPaths(detail, images), { min: 15, max: 40, thumbSize: "w500" })}
+        ${photoMarqueeHtml(sliderPaths(detail, images), { min: 15, max: MARQUEE_MAX_PHOTOS, thumbSize: "w500" })}
 
         <div style="max-width: 1200px; margin: 0 auto; padding-top: 20px;">
             <div class="detail-main-header">
@@ -123,6 +139,7 @@ export function detailHtml({ detail, credits, trailer, images }, t) {
                 <div class="detail-meta-row">
                     ${genreTags}
                     <span class="rating-star-text">★${Number(detail.vote_average || 0).toFixed(1)}</span>
+                    <span class="rating-vote-count">${t.voteCount(Number(detail.vote_count) || 0)}</span>
                 </div>
             </div>
 
@@ -139,13 +156,14 @@ export function detailHtml({ detail, credits, trailer, images }, t) {
                         <button id="favoriteBtn" class="action-btn-small">${t.addToFav}</button>
                     </div>
                     <table class="spec-info-table">${specRows}</table>
-                    <div id="reviewBtn" class="review-text-link">${detail.vote_count} ${t.reviewsLink}</div>
+                    <!-- 件数は感想を読み込んだあと reviews.js が入れる -->
+                    <button type="button" id="reviewBtn" class="review-text-link">${t.reviewsLink(null)}</button>
                 </div>
             </div>
 
             <div class="bottom-trailer-area">
                 <h2 class="section-title-bar">${t.trailer}</h2>
-                ${trailer ? `<div class="trailer-wrapper-large">${youtubeEmbed(trailer.key, false)}</div>` : `<p>${t.noTrailer}</p>`}
+                ${trailer ? `<div class="trailer-wrapper-large">${youtubeEmbed(trailer.key)}</div>` : `<p>${t.noTrailer}</p>`}
             </div>
 
             <div class="cast-section-area">
