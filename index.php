@@ -40,6 +40,8 @@ require __DIR__ . '/partials/header.php';
 
     <section class="row">
         <h2 id="heading-recommend">あなたへのおすすめ</h2>
+        <!-- 何をもとにおすすめしているか（js/pages/index.js が書き込む） -->
+        <p class="row-desc" id="desc-recommend"></p>
         <div id="recommend" class="row-movies"></div>
         
     </section>

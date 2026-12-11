@@ -8,7 +8,7 @@ if ($userId === null) {
 }
 
 try {
-    $stmt = $pdo->prepare('SELECT movie_id FROM watch_later WHERE user_id = ?');
+    $stmt = $pdo->prepare('SELECT movie_id FROM watch_later WHERE user_id = ? ORDER BY added_at DESC');
     $stmt->execute([$userId]);
     json_response(['logged_in' => true, 'watch_later' => array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN))]);
 } catch (PDOException $e) {
