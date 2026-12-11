@@ -19,8 +19,6 @@
 require_once __DIR__ . '/../includes/tmdb.php';
 require_once __DIR__ . '/../includes/security.php';
 
-const STORAGE_DIR = __DIR__ . '/../storage';
-
 /** 中継を許可するAPI（正規表現）と、結果をキャッシュする秒数 */
 const ALLOWED_PATHS = [
     '#^/discover/movie$#'                                  => 3600,
@@ -61,22 +59,7 @@ if ($cacheTtl === null) {
     fail(403, 'This API path is not allowed');
 }
 
-/* ---------- 3. 自分のサイトからの呼び出しか ---------- */
-function is_same_origin_request(): bool
-{
-    // 最近のブラウザは fetch 時に Sec-Fetch-Site を必ず付ける
-    $site = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? null;
-    if ($site !== null) {
-        return $site === 'same-origin';
-    }
-    // 古いブラウザ向け: 呼び出し元ページ(Referer)のホストを確認
-    $referer = parse_url($_SERVER['HTTP_REFERER'] ?? '');
-    if (!isset($referer['host'])) {
-        return false;
-    }
-    $refererHost = $referer['host'] . (isset($referer['port']) ? ':' . $referer['port'] : '');
-    return $refererHost === ($_SERVER['HTTP_HOST'] ?? '');
-}
+/* ---------- 3. 自分のサイトからの呼び出しか（includes/security.php） ---------- */
 if (!is_same_origin_request()) {
     fail(403, 'Forbidden');
 }
@@ -103,15 +86,12 @@ foreach (explode('&', $_SERVER['QUERY_STRING'] ?? '') as $pair) {
     }
     $params[$name] = $value;
 }
-ksort($params);
-
-/* ---------- 5. キャッシュ ---------- */
-$cacheDir = STORAGE_DIR . '/cache/tmdb';
-$cacheFile = $cacheDir . '/' . sha1($path . '?' . http_build_query($params)) . '.json';
-
-if (is_file($cacheFile) && filemtime($cacheFile) > time() - $cacheTtl) {
+/* ---------- 5. キャッシュ（includes/tmdb.php） ---------- */
+$cacheFile = tmdb_cache_file($path, $params);
+$cached = tmdb_cache_get($cacheFile, $cacheTtl);
+if ($cached !== null) {
     header('X-Cache: HIT');
-    readfile($cacheFile);
+    echo $cached;
     exit;
 }
 
@@ -127,10 +107,7 @@ if ($body === false) {
 
 // 成功した結果だけキャッシュする
 if ($status === 200) {
-    if (!is_dir($cacheDir)) {
-        mkdir($cacheDir, 0775, true);
-    }
-    file_put_contents($cacheFile, $body, LOCK_EX);
+    tmdb_cache_put($cacheFile, $body);
 }
 
 http_response_code($status ?: 502);

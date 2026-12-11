@@ -35,24 +35,54 @@ export function withoutAdult(movies) {
     return (movies || []).filter(m => !m.adult);
 }
 
+/** 1回の問い合わせURLの長さの目安（Apache の上限 約8000文字より余裕をもたせる） */
+const MAX_QUERY_LENGTH = 6000;
+
 /**
- * タイトルで検索して、一番それらしい1件を返す（見つからなければ null）
+ * タイトルの一覧で検索して、それぞれ一番それらしい1件を返す
  * 上映中リストや興行収入ランキングなど「タイトルしか持っていないデータ」を映画情報に変えるのに使う。
+ *   戻り値は titles と同じ順番・同じ数。見つからなかったところは null。
+ *
+ * 1件ずつ検索すると、ブラウザの「同時に6件まで」の決まりで順番待ちになり遅い。
+ * そこでサーバー（api/find_movies.php）にまとめて頼み、サーバー側で同時に検索してもらう。
+ * 日本語のタイトルはURLの中で長くなるので、長くなりすぎる分だけ何回かに分けて同時に送る。
  */
-export async function findMovieByTitle(title, language = "ja-JP") {
-    try {
-        const data = await tmdb("/search/movie", { language, query: title, page: 1 });
-        return data.results?.[0] ?? null;
-    } catch (e) {
-        console.error(`Failed to fetch ${title}`, e);
-        return null;
+export async function searchMoviesByTitles(titles, language = "ja-JP") {
+    const chunks = [];
+    let current = new URLSearchParams({ language });
+    let count = 0;
+    for (const title of titles) {
+        const next = new URLSearchParams(current);
+        next.append("titles[]", title);
+        if (count > 0 && next.toString().length > MAX_QUERY_LENGTH) {
+            chunks.push(current);
+            current = new URLSearchParams({ language });
+            current.append("titles[]", title);
+            count = 1;
+        } else {
+            current = next;
+            count++;
+        }
     }
+    if (count > 0) chunks.push(current);
+
+    const results = await Promise.all(chunks.map(async (query, index) => {
+        const size = query.getAll("titles[]").length;
+        try {
+            const res = await fetch(`api/find_movies.php?${query}`);
+            if (!res.ok) throw new Error(`find_movies: ${res.status}`);
+            return (await res.json()).movies;
+        } catch (e) {
+            console.error(`Failed to search titles (group ${index + 1})`, e);
+            return Array(size).fill(null); // このまとまりだけ「見つからなかった」扱いにする
+        }
+    }));
+    return results.flat();
 }
 
 /** 複数タイトルをまとめて検索（見つからなかったものは除く。順番は元のまま） */
 export async function findMoviesByTitles(titles, language = "ja-JP") {
-    const results = await Promise.all(titles.map(title => findMovieByTitle(title, language)));
-    return results.filter(Boolean);
+    return (await searchMoviesByTitles(titles, language)).filter(Boolean);
 }
 
 /** よく使う「今の言語」のパラメータ */
