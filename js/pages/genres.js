@@ -30,7 +30,7 @@ async function loadGenres() {
             .sort((a, b) => a.name.localeCompare(b.name, "ja")); // あいうえお順
 
         list.innerHTML = genres.map(g => `
-            <li><p><button type="button" class="genre-but" data-id="${g.id}" data-name="${escapeHtml(g.name)}">${escapeHtml(g.name)}</button></p></li>`).join("");
+            <li><p><button type="button" class="genre-but" aria-pressed="false" data-id="${g.id}" data-name="${escapeHtml(g.name)}">${escapeHtml(g.name)}</button></p></li>`).join("");
     } catch (e) {
         console.error("Genre load error:", e);
     }
@@ -48,7 +48,9 @@ function toggleGenre(id, name) {
     }
 
     document.querySelectorAll(".genre-but").forEach(btn => {
-        btn.classList.toggle("active", selected.some(g => g.id === btn.dataset.id));
+        const isSelected = selected.some(g => g.id === btn.dataset.id);
+        btn.classList.toggle("active", isSelected);
+        btn.setAttribute("aria-pressed", String(isSelected)); // 読み上げソフトにも選択状態を伝える
     });
     if (message) message.textContent = selected.length ? `${selected.map(g => g.name).join(" ・ ")} で検索します` : "";
 }
