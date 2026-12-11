@@ -9,14 +9,14 @@ import { apiLang, pickLang } from "../core/lang.js";
 import { tmdb, findMoviesByTitles } from "../core/tmdb.js";
 import { getJson } from "../core/api.js";
 import { getUserLists } from "../core/user-lists.js";
-import { getViewHistory } from "../core/view-history.js";
+import { getRecentViews } from "../core/view-history.js";
 import { createMovieCard, metaLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
 import { movieBadgeHtml, NOW_SHOWING_BADGE, UPCOMING_BADGE } from "../components/badge.js";
 import { initIntro } from "../components/poster-background.js";
 import { NOW_SHOWING_TITLES, HOME_NOW_SHOWING_COUNT } from "../data/now-showing.js";
 import { FEATURED_POPULAR_TITLES } from "../data/featured.js";
 import { JP_BOX_OFFICE, WORLD_BOX_OFFICE } from "../data/box-office.js";
-import { MOVIE_GENRE_IDS } from "../data/genres.js";
+import { MOVIE_GENRE_IDS, genreDisplayName } from "../data/genres.js";
 
 const ROW_SIZE = 20;
 const POPULAR_DAYS = 90; // 人気映画：日本で劇場公開されて何日以内の作品を対象にするか
@@ -172,45 +172,113 @@ function loadTopRated() {
 // ----------------------------------------------------------------
 // あなたへのおすすめ
 // ----------------------------------------------------------------
-// 閲覧履歴があれば、よく見ているジャンル上位2つの映画を出す。
-// なければ歴代興行収入ランキングからランダムに出す。
+// 「好み」の手がかりを3つ合わせて、好きなジャンルを決める。
+//   お気に入り = 3点 / 後で見る = 2点 / 見た映画 = 1点
+//   （同じ映画が複数に入っていたら、一番高い点だけを使う。同じ映画を何度見ても1回分）
+// 点数を足して多いジャンル（最大2つ）を両方持つ映画を、人気順に出す。
+// 見た映画・お気に入り・後で見るに入っている映画は「もう知っている」ので出さない。
+// 手がかりが何もなければ、歴代興行収入ランキングから選ぶ（見出しも変える）。
+
+const SIGNAL_WEIGHTS = { favorite: 3, watchLater: 2, viewed: 1 };
+const SIGNAL_LIMIT = 15;          // それぞれ新しい順に何本まで使うか（TMDBへの問い合わせを増やしすぎない）
+const RECOMMEND_MIN_VOTES = 100;  // 評価が100件未満の、あまり知られていない作品は出さない
+
+function recommendTexts() {
+    return pickLang({
+        ja: {
+            forYou: "🍀 あなたへのおすすめ",
+            forYouDesc: genres => `お気に入り・後で見る・最近見た映画に多いジャンル ${genres} から`,
+            hits: "🎬 まずは定番の大ヒット作から",
+            hitsDesc: "映画を見たりお気に入りに入れたりすると、あなたの好みに合わせたおすすめに変わります（今は日本と世界の歴代興行収入ランキングから）",
+        },
+        en: {
+            forYou: "🍀 Recommended for You",
+            forYouDesc: genres => `From ${genres}, the genres most common in your favorites, watch later and recently viewed films`,
+            hits: "🎬 Start with the all-time hits",
+            hitsDesc: "View movies or add favorites, and this turns into recommendations based on your taste (for now: all-time box office hits in Japan and worldwide)",
+        },
+    });
+}
 
 async function loadRecommended() {
     const container = document.getElementById("recommend");
     if (!container) return;
     try {
-        const history = getViewHistory();
-        if (history.length > 0) await showForYou(history);
+        const [lists, viewed] = await Promise.all([getUserLists(), getRecentViews()]);
+        const weights = signalWeights(lists, viewed);
+        if (weights.size > 0) await showForYou(weights);
         else await showRandomHits();
     } catch (e) {
         console.error("Recommend load error:", e);
+        showMessage(container, "読み込みエラーが発生しました。");
     }
 }
 
-/** 閲覧履歴の映画のジャンルを数え、多い順に2つ返す */
-async function favoriteGenres(history) {
-    const counts = new Map(MOVIE_GENRE_IDS.map(id => [id, 0]));
+/** 映画ID → 点数 */
+function signalWeights(lists, viewed) {
+    const weights = new Map();
+    const add = (ids, weight) => ids.slice(0, SIGNAL_LIMIT).forEach(id => {
+        weights.set(id, Math.max(weights.get(id) || 0, weight));
+    });
+    add(lists.favorites, SIGNAL_WEIGHTS.favorite);
+    add(lists.watchLater, SIGNAL_WEIGHTS.watchLater);
+    add(viewed, SIGNAL_WEIGHTS.viewed);
+    return weights;
+}
 
-    // 同じ映画を何度も見ていたらその分だけ数える（取得は1回だけ）
-    const uniqueIds = [...new Set(history)];
-    const details = await Promise.all(uniqueIds.map(id => tmdb(`/movie/${id}`, { language: "ja-JP" }).catch(() => null)));
-    const genresById = new Map(uniqueIds.map((id, i) => [id, details[i]?.genres || []]));
-
-    for (const id of history) {
-        for (const genre of genresById.get(id)) {
-            if (counts.has(genre.id)) counts.set(genre.id, counts.get(genre.id) + 1);
+/** ジャンルごとに点数を足して、多い順に最大2つ返す [{ id, name, score }] */
+async function favoriteGenres(weights) {
+    const ids = [...weights.keys()];
+    const details = await Promise.all(ids.map(id => tmdb(`/movie/${id}`, { language: apiLang() }).catch(() => null)));
+    const scores = new Map();
+    details.forEach((movie, i) => {
+        for (const genre of movie?.genres || []) {
+            if (!MOVIE_GENRE_IDS.includes(genre.id)) continue;
+            const entry = scores.get(genre.id) || { id: genre.id, name: genre.name, score: 0 };
+            entry.score += weights.get(ids[i]);
+            scores.set(genre.id, entry);
         }
-    }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => id);
+    });
+    // 点数のあるジャンルしか入らないので、1つしかなければ1つだけになる（関係ないジャンルが混ざらない）
+    return [...scores.values()].sort((a, b) => b.score - a.score).slice(0, 2);
 }
 
-async function showForYou(history) {
-    const genres = await favoriteGenres(history);
-    const data = await tmdb("/discover/movie", { language: "ja-JP", with_genres: genres.join(",") });
-    await showRow("recommend", data.results, { meta: movie => metaLine(yearOf(movie.release_date, "")) });
+async function showForYou(weights) {
+    const genres = await favoriteGenres(weights);
+    if (!genres.length) return showRandomHits();
+
+    const known = new Set(weights.keys());
+    const search = async genreIds => {
+        const pages = await Promise.all([1, 2].map(page => tmdb("/discover/movie", {
+            language: apiLang(),
+            with_genres: genreIds.join(","),   // カンマ区切り ＝ すべてのジャンルを持つ映画
+            sort_by: "popularity.desc",
+            "vote_count.gte": RECOMMEND_MIN_VOTES,
+            include_adult: "false",
+            page,
+        })));
+        const movies = pages.flatMap(data => data.results || []).filter(m => !known.has(m.id));
+        return [...new Map(movies.map(m => [m.id, m])).values()];
+    };
+
+    let used = genres;
+    let movies = await search(genres.map(g => g.id));
+    // 2つのジャンルを両方持つ映画が少なすぎるときは、一番好きなジャンル1つだけで探し直す
+    if (movies.length < 10 && genres.length > 1) {
+        used = genres.slice(0, 1);
+        movies = await search([used[0].id]);
+    }
+
+    const t = recommendTexts();
+    setText("heading-recommend", t.forYou);
+    setText("desc-recommend", t.forYouDesc(used.map(g => `「${genreDisplayName(g.name)}」`).join("")));
+    await showRow("recommend", movies, { meta: movie => metaLine(yearOf(movie.release_date, "")) });
 }
 
 async function showRandomHits() {
+    const t = recommendTexts();
+    setText("heading-recommend", t.hits);
+    setText("desc-recommend", t.hitsDesc);
     const titles = [...new Set([...JP_BOX_OFFICE, ...WORLD_BOX_OFFICE].map(m => m.title))];
     const found = await findMoviesByTitles(shuffle(titles).slice(0, 15), apiLang());
     // 表記ゆれで同じ映画が2回出ないように

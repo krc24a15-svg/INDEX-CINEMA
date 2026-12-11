@@ -117,4 +117,22 @@ CREATE TABLE IF NOT EXISTS `watch_later` (
     REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ------------------------------------------------------------
+-- 8. 見た映画の記録 (view_history)
+--    「あなたへのおすすめ」に使う。ログイン中のユーザーだけ記録する
+--    （ログインしていない人はブラウザのクッキーに記録する）。
+--    同じ映画は1行だけ（もう一度見たら日時だけ新しくする）。
+--    1人あたり新しい順に一定数だけ残し、古いものは消す（api/record_view.php）。
+--    アカウントを消すと一緒に消える。
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `view_history` (
+  `user_id`   int(11)   NOT NULL,
+  `movie_id`  int(11)   NOT NULL,
+  `viewed_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`user_id`, `movie_id`),
+  KEY `idx_view_history_recent` (`user_id`, `viewed_at`),
+  CONSTRAINT `fk_view_history_user` FOREIGN KEY (`user_id`)
+    REFERENCES `users` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 SET FOREIGN_KEY_CHECKS = 1;
