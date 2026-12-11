@@ -6,7 +6,7 @@
 
 import { setText, escapeHtml } from "../core/utils.js";
 import { apiLang, pickLang } from "../core/lang.js";
-import { tmdb, findMovieByTitle, withoutAdult } from "../core/tmdb.js";
+import { tmdb, searchMoviesByTitles, withoutAdult } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { createMovieCard, scoreLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
 import { movieBadgeHtml } from "../components/badge.js";
@@ -71,13 +71,11 @@ function rankingScore(m) {
 /** 興行収入リストのタイトルを TMDB の映画情報に変える（見つからなくても順位は残す） */
 async function loadBoxOffice(list) {
     const pageItems = list.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
-    const movies = await Promise.all(pageItems.map(async item => {
-        const found = await findMovieByTitle(item.title);
-        return {
-            ...(found ?? { id: null, title: item.title, poster_path: null, vote_average: "-" }),
-            custom_revenue: item.revenue,
-            badge_text: item.badge,
-        };
+    const found = await searchMoviesByTitles(pageItems.map(item => item.title));
+    const movies = pageItems.map((item, i) => ({
+        ...(found[i] ?? { id: null, title: item.title, poster_path: null, vote_average: "-" }),
+        custom_revenue: item.revenue,
+        badge_text: item.badge,
     }));
     return { movies, totalPages: Math.ceil(list.length / PER_PAGE) };
 }

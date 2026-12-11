@@ -85,6 +85,26 @@ function send_security_headers(): void
     header('Referrer-Policy: strict-origin-when-cross-origin');
 }
 
+/**
+ * 自分のサイトのページからの呼び出しか
+ * （他のサイトに TMDB 中継などを勝手に使われないようにする）
+ */
+function is_same_origin_request(): bool
+{
+    // 最近のブラウザは fetch 時に Sec-Fetch-Site を必ず付ける
+    $site = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? null;
+    if ($site !== null) {
+        return $site === 'same-origin';
+    }
+    // 古いブラウザ向け: 呼び出し元ページ(Referer)のホストを確認
+    $referer = parse_url($_SERVER['HTTP_REFERER'] ?? '');
+    if (!isset($referer['host'])) {
+        return false;
+    }
+    $refererHost = $referer['host'] . (isset($referer['port']) ? ':' . $referer['port'] : '');
+    return $refererHost === ($_SERVER['HTTP_HOST'] ?? '');
+}
+
 /* ============================================================
  * 回数制限（ファイルにカウントを保存する簡易版）
  * ------------------------------------------------------------
