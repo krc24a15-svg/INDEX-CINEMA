@@ -15,12 +15,17 @@ function fillUp(paths, min, max) {
 
 /**
  * @param {string[]} paths TMDB の画像パス
+ * @param {object} options
+ *   crossOrigin: true にすると crossorigin="anonymous" で読み込む。
+ *     画像の指紋（js/core/image-fingerprint.js）を同じURL・同じ方法で読んだ直後なら、
+ *     ブラウザの一時保存（キャッシュ）がそのまま使われ、2回ダウンロードせずに済む。
  * @returns {string} HTML（.photo-marquee-full の中身）
  */
-export function photoMarqueeHtml(paths, { min = 15, max = 40, thumbSize = "w500" } = {}) {
+export function photoMarqueeHtml(paths, { min = 15, max = 40, thumbSize = "w500", crossOrigin = false } = {}) {
+    const cors = crossOrigin ? ' crossorigin="anonymous"' : "";
     const items = fillUp(paths, min, max).map(path => `
         <div class="marquee-item" data-full="${imageUrl(path, "original")}">
-            <img src="${imageUrl(path, thumbSize)}" alt="">
+            <img src="${imageUrl(path, thumbSize)}"${cors} alt="">
         </div>`).join("");
 
     // 同じ並びを2回つなげて、ループしても切れ目が見えないようにする

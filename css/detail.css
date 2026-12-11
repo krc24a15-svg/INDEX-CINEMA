@@ -364,7 +364,10 @@ body {
   overflow: hidden;
 }
 
-/* スキャンライン装飾 */
+/* スキャンライン装飾（昔のモニターを走る光の線）
+   以前は3秒ごとに永遠にくり返していて、感想を書いている間も文字の上を横切って気が散った。
+   ウィンドウが開いた瞬間に1回だけ上から下へ流し、「起動した」演出にとどめる。
+   （.active が付くたびに animation が付け直されるので、開くたびに1回流れる） */
 .modal-content::before {
   content: "";
   position: absolute;
@@ -374,9 +377,19 @@ body {
   height: 2px;
   background: var(--neon-blue);
   box-shadow: 0 0 10px var(--neon-blue);
-  animation: scanline 3s linear infinite;
-  opacity: 0.5;
+  opacity: 0;
   pointer-events: none;
+}
+
+#reviewModal.active .modal-content::before {
+  animation: scanline 1.2s ease-out 1 both;
+}
+
+/* 「動きを減らす」設定の人には流さない */
+@media (prefers-reduced-motion: reduce) {
+  #reviewModal.active .modal-content::before {
+    animation: none;
+  }
 }
 
 @keyframes scanline {
@@ -1151,6 +1164,16 @@ body {
     border: none;
     box-shadow: none;
 }
+/* 流れる写真を入れる場所。写真は同じものを除いてから入るので、
+   先に高さを確保しておき、入ったときに下の文章がガタッと動かないようにする */
+.detail-marquee-slot {
+    min-height: 180px;
+    margin-bottom: 40px;
+}
+.detail-marquee-slot .photo-marquee-full {
+    margin-bottom: 0;
+}
+
 /* 左右の端で写真がふわっと消えるようにする（帯の切れ目を目立たせない）
    mask-image（型抜き）は動き続ける帯にかけると毎回計算し直しになり重いので、
    動かない黒いグラデーションを両端に重ねるだけにしている */
