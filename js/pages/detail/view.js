@@ -6,7 +6,6 @@ import { escapeHtml } from "../../core/utils.js";
 import { isEnglish } from "../../core/lang.js";
 import { imageUrl } from "../../core/tmdb.js";
 import { genreDisplayName } from "../../data/genres.js";
-import { photoMarqueeHtml } from "../../components/photo-marquee.js";
 
 const ICONS = {
     x: `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`,
@@ -27,35 +26,21 @@ function youtubeEmbed(key) {
     return `<iframe src="${src}" title="Trailer" loading="lazy" frameborder="0" allowfullscreen></iframe>`;
 }
 
-const HERO_MAX_SLIDES = 10;
-// 流れる写真は表示が小さいので15種類あれば十分（以前は40種類・約1.1MB読み込んでいた）
-const MARQUEE_MAX_PHOTOS = 15;
-
 /**
- * 一番上の枠に順番に出す場面写真の URL
- *   文字の入っていない写真（iso_639_1 が null）を先に出す。
+ * 上の枠と流れる写真に使う、場面写真の候補（TMDB の画像パス）
+ *   文字の入っていない写真（iso_639_1 が null）を先に並べる。
  *   タイトルロゴ入りの写真は大きく出すとうるさいので、足りないときだけ使う。
- *   場面写真が1枚もなければポスター、それもなければ「NO IMAGE」。
- *   切り替えは main.js が js/components/crossfade.js で行う。
+ *   場面写真が1枚もなければポスター。それもなければ空。
+ *   見た目が同じ写真を除くのは main.js（js/core/image-fingerprint.js）で行う。
  */
-export function heroSlideUrls(detail, images) {
+export function photoCandidates(detail, images) {
     const backdrops = images?.backdrops || [];
     const textless = backdrops.filter(img => !img.iso_639_1);
     const withText = backdrops.filter(img => img.iso_639_1);
     const paths = [...textless, ...withText].map(img => img.file_path);
     if (paths.length === 0 && detail.backdrop_path) paths.push(detail.backdrop_path);
     if (paths.length === 0 && detail.poster_path) paths.push(detail.poster_path);
-    if (paths.length === 0) return ["images/no-image.svg"];
-    return [...new Set(paths)].slice(0, HERO_MAX_SLIDES).map(path => imageUrl(path, "w1280"));
-}
-
-/** 流れる写真に使う画像（背景画像 → なければポスター） */
-function sliderPaths(detail, images) {
-    const backdrops = (images?.backdrops || []).map(img => img.file_path);
-    if (backdrops.length > 0) return backdrops;
-    if (detail.backdrop_path) return [detail.backdrop_path];
-    if (detail.poster_path) return [detail.poster_path];
-    return [];
+    return [...new Set(paths)];
 }
 
 function specs(detail, t) {
@@ -89,10 +74,10 @@ function shareLinks(title) {
 }
 
 /**
- * @param {object} data { detail, credits, trailer, images }
+ * @param {object} data { detail, credits, trailer }（場面写真は main.js が別に入れる）
  * @param {object} t    detailTexts()
  */
-export function detailHtml({ detail, credits, trailer, images }, t) {
+export function detailHtml({ detail, credits, trailer }, t) {
     const genreTags = (detail.genres || []).map(g => {
         const name = genreDisplayName(g.name);
         return `<a href="genre-movies.php?genreId=${g.id}&genreName=${encodeURIComponent(name)}" class="genre-tag-simple">${escapeHtml(name)}</a>`;
@@ -131,7 +116,8 @@ export function detailHtml({ detail, credits, trailer, images }, t) {
     <div class="movie-detail-new">
         <div id="detailHero" class="detail-hero-full crossfade"></div>
 
-        ${photoMarqueeHtml(sliderPaths(detail, images), { min: 15, max: MARQUEE_MAX_PHOTOS, thumbSize: "w500" })}
+        <!-- 流れる写真。見た目が同じ写真を除いてから main.js が中身を入れる（高さは先に確保してガタつかせない） -->
+        <div id="detailMarquee" class="detail-marquee-slot"></div>
 
         <div style="max-width: 1200px; margin: 0 auto; padding-top: 20px;">
             <div class="detail-main-header">

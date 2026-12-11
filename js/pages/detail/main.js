@@ -3,15 +3,16 @@
 // =============================================================
 // 1. TMDB から映画の情報・出演者・予告編・画像を取ってくる
 // 2. view.js でHTMLを作って表示する
-// 3. ボタン（お気に入り・後で見る・配信サイト）とレビューを動かす
+// 3. ボタン（お気に入り・後で見る・配信サイト）と感想を動かす
 
 import { apiLang } from "../../core/lang.js";
 import { tmdb, imageUrl } from "../../core/tmdb.js";
 import { recordView } from "../../core/view-history.js";
-import { enableMarqueeClicks } from "../../components/photo-marquee.js";
+import { enableMarqueeClicks, photoMarqueeHtml } from "../../components/photo-marquee.js";
 import { startCrossfade } from "../../components/crossfade.js";
 import { detailTexts } from "./texts.js";
-import { detailHtml, heroSlideUrls } from "./view.js";
+import { distinctImages } from "../../core/image-fingerprint.js";
+import { detailHtml, photoCandidates } from "./view.js";
 import { initListButton } from "./list-buttons.js";
 import { initReviews } from "./reviews.js";
 
@@ -25,6 +26,9 @@ const STREAMING_SEARCH = {
     fodLink: q => `https://fod.fujitv.co.jp/search/?keyword=${q}`,
     dAnimeLink: q => `https://animestore.docomo.ne.jp/animestore/model_search?searchKey=${q}`,
 };
+
+const HERO_MAX_SLIDES = 10;   // 上の枠で切り替える写真の数
+const MARQUEE_MAX_PHOTOS = 15; // 流れる写真の数（表示が小さいので15種類あれば十分）
 
 const container = document.getElementById("movie-detail");
 const movieId = Number(new URLSearchParams(location.search).get("id"));
@@ -79,13 +83,38 @@ function showDetail(data) {
     const t = detailTexts();
     container.innerHTML = detailHtml(data, t);
     enableMarqueeClicks(container);
-    startCrossfade(document.getElementById("detailHero"), heroSlideUrls(data.detail, data.images));
+    showPhotos(detail, data.images);
     setBackground(detail);
 
     initListButton("favorite", detail.id, t);
     initListButton("watchLater", detail.id, t);
     initReviews(detail.id, t);
     initWatchPopup(detail.title);
+}
+
+/**
+ * 上の枠（切り替わる写真）と流れる写真
+ *   TMDB には同じ写真が別ファイルで何度も登録されていることがあるので、
+ *   画像の「指紋」を比べて、見た目が同じものを除いてから並べる。
+ *   指紋は小さい画像（w300）でとり、流れる写真にもその w300 をそのまま使う（2回ダウンロードしない）。
+ */
+async function showPhotos(detail, images) {
+    const hero = document.getElementById("detailHero");
+    const marquee = document.getElementById("detailMarquee");
+    const candidates = photoCandidates(detail, images);
+    if (candidates.length === 0) {
+        startCrossfade(hero, ["images/no-image.svg"]);
+        marquee?.remove();
+        return;
+    }
+
+    const photos = await distinctImages(candidates, path => imageUrl(path, "w300"), MARQUEE_MAX_PHOTOS);
+    startCrossfade(hero, photos.slice(0, HERO_MAX_SLIDES).map(path => imageUrl(path, "w1280")));
+    if (marquee) {
+        marquee.innerHTML = photoMarqueeHtml(photos, {
+            min: MARQUEE_MAX_PHOTOS, max: MARQUEE_MAX_PHOTOS, thumbSize: "w300", crossOrigin: true,
+        });
+    }
 }
 
 /** ページ全体の背景にうっすら映画の画像を敷く */
