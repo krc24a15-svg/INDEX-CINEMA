@@ -173,14 +173,24 @@ h3::after {
   border-color: var(--neon-blue);
 }
 
-/* クリック時/フォーカス時 */
-.genre-list button:active,
-.genre-list button:focus {
+/* 押している瞬間だけ光らせる。
+   以前は :focus でも光らせていたため、選択を解除してもフォーカスが残って
+   「選ばれたまま」に見えていた。選択中かどうかは .active だけで表す。 */
+.genre-list button:active {
   background: var(--neon-blue);
   color: #000;
   box-shadow: 0 0 20px var(--neon-blue);
   text-shadow: none;
+}
+
+/* キーボード操作のときだけ、今いる場所を枠線で示す（選択中とは別の見た目） */
+.genre-list button:focus {
   outline: none;
+}
+
+.genre-list button:focus-visible {
+  outline: 2px dashed var(--neon-pink);
+  outline-offset: -6px;
 }
 
 /* 検索結果表示エリア (#kensaku1) - モニター風 */
