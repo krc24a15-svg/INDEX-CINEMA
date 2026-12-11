@@ -1,5 +1,7 @@
 // =============================================================
-// 詳細ページ：レビュー（一覧・投稿・編集・削除・👍👎）
+// 詳細ページ：みんなの感想（一覧・投稿・編集・削除・👍👎）
+// 画面では「感想」と呼ぶ（気軽に書けるように）。中の名前（review）は DB の reviews テーブルに合わせている。
+// ここに投稿されたものはこのサイトの DB にだけ保存され、TMDB には反映されない。
 // =============================================================
 // 画面に出すもの
 //   #reviewsListPopup  : レビュー一覧のポップアップ
@@ -127,6 +129,8 @@ async function loadReviews() {
 
         reviews = data.reviews;
         document.getElementById("reviewCount").textContent = reviews.length;
+        const button = document.getElementById("reviewBtn");
+        if (button) button.textContent = t.reviewsLink(reviews.length);
         const container = document.getElementById("reviewsList");
         container.innerHTML = reviews.length === 0
             ? `<p class="no-reviews">${t.noReviews}</p>`

@@ -622,6 +622,27 @@ ul.providers li {
   display: none;
 }
 
+/* 写真がふわっと切り替わるスライドショー（共通）
+   使う場所: プロフィール等の背景（.poster-slideshow）、詳細ページの一番上（.detail-hero-full）
+   処理は js/components/crossfade.js。transition の時間は FADE_MS と合わせる。 */
+.crossfade {
+  overflow: hidden;
+}
+
+.crossfade img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.crossfade img.is-active {
+  opacity: 1;
+}
+
 /* Row Scroll */
 .row-movies {
   display: flex;

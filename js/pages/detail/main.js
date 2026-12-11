@@ -9,8 +9,9 @@ import { apiLang } from "../../core/lang.js";
 import { tmdb, imageUrl } from "../../core/tmdb.js";
 import { recordView } from "../../core/view-history.js";
 import { enableMarqueeClicks } from "../../components/photo-marquee.js";
+import { startCrossfade } from "../../components/crossfade.js";
 import { detailTexts } from "./texts.js";
-import { detailHtml } from "./view.js";
+import { detailHtml, heroSlideUrls } from "./view.js";
 import { initListButton } from "./list-buttons.js";
 import { initReviews } from "./reviews.js";
 
@@ -78,6 +79,7 @@ function showDetail(data) {
     const t = detailTexts();
     container.innerHTML = detailHtml(data, t);
     enableMarqueeClicks(container);
+    startCrossfade(document.getElementById("detailHero"), heroSlideUrls(data.detail, data.images));
     setBackground(detail);
 
     initListButton("favorite", detail.id, t);
@@ -96,7 +98,8 @@ function setBackground(detail) {
         overlay.id = "bg-overlay";
         document.body.appendChild(overlay);
     }
-    overlay.style.backgroundImage = `url(${imageUrl(bg, "original")})`;
+    // 暗くしてうっすら敷くだけなので、原寸（4K・約800KB）ではなく 1280px 幅で十分
+    overlay.style.backgroundImage = `url(${imageUrl(bg, "w1280")})`;
 }
 
 /** 「映画を見る」→ 配信サイトで探すポップアップ */

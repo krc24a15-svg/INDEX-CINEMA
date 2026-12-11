@@ -71,7 +71,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
     <!-- 背景：映画の場面写真が3秒ごとに切り替わる（js/components/poster-background.js） -->
-    <div id="poster-slideshow" class="poster-slideshow"></div>
+    <div id="poster-slideshow" class="poster-slideshow crossfade"></div>
 
     <h1 id="pageTitle" class="neon-title" style="margin-top: 100px; padding-left: 20px; position:relative; z-index:10;">EDIT PROFILE</h1>
 
