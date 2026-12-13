@@ -8,7 +8,9 @@
  */
 require_once __DIR__ . '/../includes/api.php';
 
-const VIEW_HISTORY_KEEP = 30;
+// 「あなたへのおすすめ」が使うのは新しい15件だけ（js/pages/index.js の SIGNAL_LIMIT）。
+// 使わない個人の記録は持たない（データの最小化）ので、保存する数もそれにそろえる。
+const VIEW_HISTORY_KEEP = 15;
 
 require_post();
 $userId = current_user_id();
