@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php'; // t()（言語ごとの文言）を使うため先に読み込む
 $pageTitle = t('title.upcoming');
-$pageCss   = ['search', 'watch_guide'];
+$pageCss   = ['search', 'watch_guide', 'upcoming'];
 $pageJs    = ['upcoming'];
 $bodyClass = 'page-upcoming cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
@@ -14,6 +14,9 @@ require __DIR__ . '/partials/header.php';
        <button class="sub-tab-btn active" data-region="jp">🗾 <span id="tab-jp">邦画</span></button>
         <button class="sub-tab-btn" data-region="world">🌍 <span id="tab-world">洋画</span></button>
     </div>
+    <!-- 公開月で絞り込むボタン（作品がある月だけ。js/pages/upcoming.js が作る） -->
+    <nav class="month-tabs" id="monthTabs" hidden></nav>
+
     <div id="loading" class="loading-text" hidden>
         <span id="text-loading"><?= h(t('loading')) ?></span>
     </div>

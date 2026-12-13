@@ -1,7 +1,8 @@
 // =============================================================
-// 公開予定の映画（upcoming.php?region=jp&page=1）
+// 公開予定の映画（upcoming.php?region=jp&month=2027-01&page=1）
 // =============================================================
-// 明日以降に日本で公開される映画を人気順に表示する。
+// 明日以降に日本で公開される映画を表示する。
+//   「すべて」は人気順。月のボタンを押すと、その月に公開される作品を公開日の早い順に出す。
 // 古い映画のリバイバル上映は除く（2年以内に作られたものだけ）。
 
 import { setText, formatSlashDate, toIsoDate } from "../core/utils.js";
@@ -19,12 +20,28 @@ const MAX_API_PAGES = 20;
 const params = new URLSearchParams(location.search);
 const page = Math.max(1, Number(params.get("page")) || 1);
 const region = params.get("region") === "world" ? "world" : "jp";
+/** 選んでいる公開月（"2027-01" の形）。なければ「すべて」 */
+const month = /^\d{4}-\d{2}$/.test(params.get("month") || "") ? params.get("month") : null;
 const container = document.getElementById("movieList");
+const monthTabs = document.getElementById("monthTabs");
 const loading = document.getElementById("loading");
 
 const t = pickLang({
-    ja: { pageTitle: "公開予定の映画", loading: "読み込み中...", tabJP: "邦画", tabWorld: "洋画", empty: "公開予定の映画は見つかりませんでした。", error: "読み込みに失敗しました。" },
-    en: { pageTitle: "Upcoming Movies", loading: "Loading...", tabJP: "Japanese", tabWorld: "International", empty: "No upcoming movies found.", error: "Failed to load." },
+    ja: {
+        pageTitle: "公開予定の映画", loading: "読み込み中...", tabJP: "邦画", tabWorld: "洋画",
+        empty: "公開予定の映画は見つかりませんでした。", error: "読み込みに失敗しました。",
+        all: "すべて", monthsLabel: "公開月で絞り込む",
+        month: (year, mon, withYear) => withYear ? `${year}年${mon}月` : `${mon}月`,
+    },
+    en: {
+        pageTitle: "Upcoming Movies", loading: "Loading...", tabJP: "Japanese", tabWorld: "International",
+        empty: "No upcoming movies found.", error: "Failed to load.",
+        all: "All", monthsLabel: "Filter by release month",
+        month: (year, mon, withYear) => {
+            const name = new Date(year, mon - 1, 1).toLocaleString("en-US", { month: "short" });
+            return withYear ? `${name} ${year}` : name;
+        },
+    },
 });
 
 initRegionSwitch();
@@ -82,18 +99,71 @@ async function fetchUpcoming() {
     });
 }
 
+/** 月・ページを変えたときの URL（邦画｜洋画の選択はそのまま） */
+function pageUrl({ month: m = month, page: p = 1 } = {}) {
+    const query = new URLSearchParams({ region });
+    if (m) query.set("month", m);
+    query.set("page", p);
+    return `?${query}`;
+}
+
+/** 公開月 "2027-01" ごとの作品数（早い月から） */
+function countByMonth(movies) {
+    const counts = new Map();
+    for (const key of movies.map(movie => movie.release_date.slice(0, 7)).sort()) {
+        counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    return counts;
+}
+
+/**
+ * 「すべて」「12月 (8)」「2027年1月 (5)」… のボタンを出す
+ *   作品がある月だけ出す。年はカレンダーと同じく、年が変わった最初の月にだけ付ける
+ *   （今年の月には付けない）。普通のリンクなので、戻るボタンでも前の月に戻れる
+ */
+function showMonthTabs(movies) {
+    const thisYear = new Date().getFullYear();
+    let lastYear = thisYear;
+    const tab = (label, href, active) => {
+        const a = document.createElement("a");
+        a.className = "month-tab";
+        a.href = href;
+        a.textContent = label;
+        if (active) a.setAttribute("aria-current", "page");
+        return a;
+    };
+
+    const tabs = [tab(`${t.all} (${movies.length})`, pageUrl({ month: null }), !month)];
+    for (const [key, count] of countByMonth(movies)) {
+        const [year, mon] = key.split("-").map(Number);
+        tabs.push(tab(`${t.month(year, mon, year !== lastYear)} (${count})`, pageUrl({ month: key }), key === month));
+        lastYear = year;
+    }
+    monthTabs.setAttribute("aria-label", t.monthsLabel);
+    monthTabs.replaceChildren(...tabs);
+    monthTabs.hidden = false;
+    // スマホでは横にスクロールするので、選んでいる月が見える位置まで動かす
+    monthTabs.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+}
+
 async function loadUpcoming() {
     loading.hidden = false;
     try {
         const all = await fetchUpcoming();
-        const totalPages = Math.ceil(all.length / PER_PAGE);
+        showMonthTabs(all);
+        // 月を選んだときは、その月の作品を公開日の早い順に（同じ日は人気順のまま）
+        const list = month
+            ? all.filter(movie => movie.release_date.startsWith(month))
+                .sort((a, b) => a.release_date.localeCompare(b.release_date))
+            : all;
+        const totalPages = Math.ceil(list.length / PER_PAGE);
         // URL に存在しないページ番号が書かれていたら、最後のページを開き直す
         if (page > totalPages && totalPages > 0) {
-            location.replace(`?region=${region}&page=${totalPages}`);
+            location.replace(pageUrl({ page: totalPages }));
             return;
         }
         const start = (page - 1) * PER_PAGE;
-        const movies = all.slice(start, start + PER_PAGE);
+        const movies = list.slice(start, start + PER_PAGE);
         loading.hidden = true;
 
         if (movies.length === 0) {
@@ -104,7 +174,8 @@ async function loadUpcoming() {
         const lists = await getUserLists();
         showCards(container, movies.map((movie, index) => createMovieCard(movie, {
             lists,
-            rank: start + index + 1,
+            // 順位は人気順の「すべて」のときだけ（月ごとは公開日順なので順位ではない）
+            rank: month ? null : start + index + 1,
             badge: UPCOMING_BADGE,
             meta: metaLine(`📅 ${formatSlashDate(movie.release_date)}`),
         })));
@@ -120,7 +191,7 @@ function showPagination(totalPages) {
     renderPagination(document.getElementById("pagination"), {
         current: page,
         total: totalPages,
-        hrefFor: p => `?region=${region}&page=${p}`,
+        hrefFor: p => pageUrl({ page: p }),
         edges: true,
     });
 }
