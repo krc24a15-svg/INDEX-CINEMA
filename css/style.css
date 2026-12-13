@@ -622,6 +622,50 @@ ul.providers li {
   display: none;
 }
 
+/* 見出しと「邦画｜洋画」タブを横に並べる */
+.row-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.row-tabs {
+  display: inline-flex;
+  border: 1px solid var(--neon-blue);
+}
+
+.row-tabs button {
+  padding: 4px 14px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--neon-blue);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.row-tabs button + button {
+  border-left: 1px solid var(--neon-blue);
+}
+
+.row-tabs button:hover {
+  background: rgba(0, 243, 255, 0.15);
+}
+
+/* 選んでいるタブ */
+.row-tabs button.active {
+  background: var(--neon-blue);
+  color: #000;
+}
+
+.row-tabs button:focus-visible {
+  outline: 2px dashed var(--neon-pink);
+  outline-offset: 2px;
+}
+
 /* 写真がふわっと切り替わるスライドショー（共通）
    使う場所: プロフィール等の背景（.poster-slideshow）、詳細ページの一番上（.detail-hero-full）
    処理は js/components/crossfade.js。transition の時間は FADE_MS と合わせる。 */

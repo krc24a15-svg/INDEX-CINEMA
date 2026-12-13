@@ -52,9 +52,30 @@ require __DIR__ . '/partials/header.php';
     </section>
 
     <section class="row">
-        <h2 id="heading-popular">🔥 人気映画</h2>
-        <p class="row-desc" id="desc-popular">日本の映画館で公開中・公開から90日以内の話題作</p>
+        <div class="row-head">
+            <h2 id="heading-popular">🔥 今話題の映画</h2>
+            <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
+            <div class="row-tabs" role="tablist" data-row="popular">
+                <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
+                <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
+            </div>
+        </div>
+        <p class="row-desc" id="desc-popular"></p>
         <div id="popular" class="row-movies"></div>
+    </section>
+
+    <!-- 定番の人気作：日本の歴代興行収入の順（js/data/box-office.js） -->
+    <section class="row">
+        <div class="row-head">
+            <h2 id="heading-classics">👑 定番の人気作</h2>
+            <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
+            <div class="row-tabs" role="tablist" data-row="classics">
+                <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
+                <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
+            </div>
+        </div>
+        <p class="row-desc" id="desc-classics"></p>
+        <div id="classics" class="row-movies"></div>
     </section>
 
     <!-- このサイトの利用者の行動から作るランキング（api/get_site_popular.php） -->
@@ -65,14 +86,29 @@ require __DIR__ . '/partials/header.php';
     </section>
 
     <section class="row">
-        <h2 id="heading-upcoming">🆕 公開予定</h2>
+        <div class="row-head">
+            <h2 id="heading-upcoming">🆕 公開予定</h2>
+            <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
+            <div class="row-tabs" role="tablist" data-row="upcoming">
+                <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
+                <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
+            </div>
+        </div>
+        <p class="row-desc" id="desc-upcoming"></p>
         <div id="upcoming" class="row-movies"></div>
     </section>
 
 
     <section class="row">
-        <h2 id="heading-topRated">⭐ 高評価</h2>
-        <p class="row-desc" id="desc-topRated">5,000票以上の評価が集まった作品を、点数の高い順に</p>
+        <div class="row-head">
+            <h2 id="heading-topRated">⭐ 高評価</h2>
+            <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
+            <div class="row-tabs" role="tablist" data-row="topRated">
+                <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
+                <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
+            </div>
+        </div>
+        <p class="row-desc" id="desc-topRated"></p>
         <div id="topRated" class="row-movies"></div>
     </section>
 
