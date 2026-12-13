@@ -1,39 +1,64 @@
 // =============================================================
-// 公開年別の映画（year.php?year=2024）
+// 公開年別の映画（year.php?year=2016&region=jp&page=1）
 // =============================================================
+// 選んだ年に公開された映画を、評価の数と点数を合わせた点数の高い順に表示する（その年の名作順）。
+//   以前の問題と直し方
+//   ・TMDB から20作品ずつ取り、その中だけを独自の点数で並べていたので、
+//     ページをまたぐと順位が逆転していた（20位より21位の点数が高い）
+//     → その年の評価の数が多い上位200作品をまとめて取ってから、全体を並べる
+//   ・映画以外を除くための言葉に「性」が入っていて、あらすじに「女性」「性格」がある
+//     シン・ゴジラ や 陰陽師 まで消えていた → 言葉で消すのをやめる
+//     （成人向けは TMDB の include_adult=false で除く。ライブ映像などは評価が少なく下の方に並ぶ）
 
 import { setText, formatSlashDate } from "../core/utils.js";
 import { apiLang, pickLang } from "../core/lang.js";
 import { tmdb, withoutAdult } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
+import { sortByWeightedScore } from "../core/rating.js";
 import { createMovieCard, metaLine, showCards, showMessage } from "../components/movie-card.js";
 import { renderPagination } from "../components/pagination.js";
 
 const FIRST_YEAR = 1950;
 const THIS_YEAR = new Date().getFullYear();
+const PER_PAGE = 20;
+/** TMDB から取るのは何ページ分（1ページ20作品）までか（＝その年の上位200作品） */
+const MAX_API_PAGES = 10;
 
-/** 映画以外（ライブ映像・記念作品など）や成人向けが混ざるのを防ぐ言葉 */
-const NG_WORDS = [
-    "エロ", "官能", "濡れ", "人妻", "巨乳", "痴漢", "性", "陵辱", "SM", "MARIGOLD",
-    "Document", "ドキュメント", "Produce", "Produced", "Anniversary", "記念",
-    "Final", "Tour", "ツアー", "NJPW", "IWGP", "Perfume",
-];
+const params = new URLSearchParams(location.search);
+const yearParam = Number(params.get("year"));
+let currentYear = yearParam >= FIRST_YEAR && yearParam <= THIS_YEAR ? yearParam : THIS_YEAR;
+let currentRegion = params.get("region") === "world" ? "world" : "jp";
+let currentPage = Math.max(1, Number(params.get("page")) || 1);
 
 const container = document.getElementById("movieList");
-const yearParam = Number(new URLSearchParams(location.search).get("year"));
-let currentYear = yearParam >= FIRST_YEAR && yearParam <= THIS_YEAR + 5 ? yearParam : THIS_YEAR;
-let currentRegion = "jp";
-let currentPage = 1;
+const loading = document.getElementById("loading");
+const regionTabs = document.getElementById("regionTabs");
+
+/** 並べ替え済みの作品（年・邦画洋画・言語ごとに1回だけ作る） */
+const cache = new Map();
+
+const t = pickLang({
+    ja: {
+        pageTitle: "公開年別映画", labelYearSelect: "年を選択:", year: y => `${y}年`,
+        tabJP: "邦画", tabWorld: "洋画", loading: "読み込み中...",
+        empty: "該当する映画がありません。", error: "読み込みに失敗しました。",
+    },
+    en: {
+        pageTitle: "Movies by Year", labelYearSelect: "Select Year:", year: y => String(y),
+        tabJP: "Japanese", tabWorld: "International", loading: "Loading...",
+        empty: "No movies found.", error: "Failed to load.",
+    },
+});
 
 initYearSelect();
-initRegionSwitch();
+initRegionTabs();
 updatePageText();
 loadMovies();
 
 function initYearSelect() {
     const select = document.getElementById("yearSelect");
     for (let y = THIS_YEAR; y >= FIRST_YEAR; y--) {
-        select.add(new Option(`${y}年`, y));
+        select.add(new Option(t.year(y), y));
     }
     select.value = currentYear;
     select.addEventListener("change", () => {
@@ -43,77 +68,96 @@ function initYearSelect() {
     });
 }
 
-function initRegionSwitch() {
-    const btns = document.querySelectorAll(".sub-tab-btn");
-    btns.forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.region === currentRegion);
-        btn.addEventListener("click", () => {
-            btns.forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            currentRegion = btn.dataset.region;
-            currentPage = 1;
-            loadMovies();
-        });
+function initRegionTabs() {
+    const buttons = regionTabs.querySelectorAll("button[data-region]");
+    const showSelected = () => buttons.forEach(button => {
+        const selected = button.dataset.region === currentRegion;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-selected", String(selected));
     });
+    showSelected();
+    buttons.forEach(button => button.addEventListener("click", () => {
+        if (button.dataset.region === currentRegion) return;
+        currentRegion = button.dataset.region;
+        currentPage = 1;
+        showSelected();
+        loadMovies();
+    }));
 }
 
-function yearQuery() {
-    // 今年以降は「公開日の範囲」で探した方が多く見つかる
-    if (currentYear >= THIS_YEAR) {
-        return { "primary_release_date.gte": `${currentYear}-01-01`, "primary_release_date.lte": `${currentYear}-12-31` };
+/** 選んでいる年・邦画洋画・ページを URL に残す（再読み込みや URL の共有で同じ画面になる） */
+function saveStateToUrl() {
+    const query = new URLSearchParams({ year: currentYear, region: currentRegion, page: currentPage });
+    history.replaceState(null, "", `?${query}`);
+}
+
+/**
+ * その年に公開された作品のうち、評価の数が多い上位200作品を取り、
+ * 評価の数と点数を合わせた点数の高い順に並べる
+ */
+async function fetchYear(year, region) {
+    const key = `${year}:${region}:${apiLang()}`;
+    if (cache.has(key)) return cache.get(key);
+
+    const query = page => tmdb("/discover/movie", {
+        language: apiLang(),
+        include_adult: "false",
+        sort_by: "vote_count.desc",
+        page,
+        primary_release_year: year,
+        // 短編（45分未満）は除く
+        "with_runtime.gte": 45,
+        // 邦画＝元の言語が日本語、洋画＝それ以外（ホームの「邦画｜洋画」タブと同じ分け方）
+        ...(region === "jp" ? { with_original_language: "ja" } : { without_original_language: "ja" }),
+    });
+    const first = await query(1);
+    const lastPage = Math.min(first.total_pages, MAX_API_PAGES);
+    const rest = await Promise.all(Array.from({ length: lastPage - 1 }, (_, i) => query(i + 2)));
+
+    // ページの境目で同じ作品が2回出ることがあるので ID で重複を除く。
+    // TMDB の言語の指定をすり抜ける作品があるので、元の言語もここで確かめる
+    const byId = new Map();
+    for (const movie of withoutAdult([first, ...rest].flatMap(data => data.results))) {
+        if ((movie.original_language === "ja") === (region === "jp")) byId.set(movie.id, movie);
     }
-    return { primary_release_year: currentYear, "vote_count.gte": 5, "with_runtime.gte": 45 };
-}
-
-function regionQuery() {
-    return currentRegion === "jp"
-        ? { region: "JP", with_original_language: "ja" }
-        : { without_original_language: "ja" };
-}
-
-/** 評価と投票数で並べ替える点数 */
-function yearScore(m) {
-    let score = m.vote_average * Math.log10(m.vote_count + 1);
-    if (m.vote_count >= 20000 && m.vote_average >= 7.5) score += 15;
-    else if (m.vote_count >= 10000 && m.vote_average >= 7) score += 12;
-    else if (m.vote_count >= 5000 && m.vote_average >= 8) score += 10;
-    else if (m.vote_count >= 7500 && m.vote_average >= 7) score += 8;
-    else if (m.vote_count >= 3000 && m.vote_average >= 8) score += 7;
-    else if (m.vote_count >= 1000 && m.vote_average >= 7.5) score += 5;
-    else if (m.vote_count >= 500 && m.vote_average >= 7) score += 3;
-    else if (m.vote_average >= 8) score += 2;
-    else if (m.vote_average < 5) score -= 3;
-    else score += Math.log10(m.vote_count + 1);
-    return score;
+    // 年ごとの候補には評価が数件しかない作品も多いので、評価の少ない作品を強めに割り引く（js/core/rating.js）
+    const sorted = sortByWeightedScore([...byId.values()], { votesPercentile: 0.9 });
+    cache.set(key, sorted);
+    return sorted;
 }
 
 async function loadMovies() {
-    showMessage(container, "読み込み中...", "color:#fff; padding:20px;");
+    saveStateToUrl();
+    container.innerHTML = "";
+    document.getElementById("pagination").innerHTML = "";
+    loading.hidden = false;
+    const year = currentYear, region = currentRegion;
 
     try {
-        const data = await tmdb("/discover/movie", {
-            language: apiLang(), sort_by: "popularity.desc", page: currentPage, include_adult: "false",
-            ...yearQuery(), ...regionQuery(),
-        });
-        const movies = withoutAdult(data.results)
-            .filter(m => !NG_WORDS.some(w => m.title?.includes(w) || m.overview?.includes(w)))
-            .sort((a, b) => yearScore(b) - yearScore(a));
+        const all = await fetchYear(year, region);
+        // 読み込み中に別の年・タブが選ばれたら、古い結果は表示しない
+        if (year !== currentYear || region !== currentRegion) return;
+        loading.hidden = true;
 
+        const totalPages = Math.ceil(all.length / PER_PAGE);
+        if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
+        const start = (currentPage - 1) * PER_PAGE;
+        const movies = all.slice(start, start + PER_PAGE);
         if (movies.length === 0) {
-            showMessage(container, "該当する映画がありません。", "padding:20px;");
-        } else {
-            const lists = await getUserLists();
-            const startRank = (currentPage - 1) * 20 + 1;
-            showCards(container, movies.map((movie, index) => createMovieCard(movie, {
-                lists,
-                rank: startRank + index,
-                meta: metaLine(`📅 ${formatSlashDate(movie.release_date)}`),
-            })));
+            showMessage(container, t.empty, "padding:20px;");
+            return;
         }
+
+        const lists = await getUserLists();
+        showCards(container, movies.map((movie, index) => createMovieCard(movie, {
+            lists,
+            rank: start + index + 1,
+            meta: metaLine(`📅 ${formatSlashDate(movie.release_date)}　⭐ ${Number(movie.vote_average || 0).toFixed(1)}`),
+        })));
 
         renderPagination(document.getElementById("pagination"), {
             current: currentPage,
-            total: data.total_pages,
+            total: totalPages,
             onSelect: page => {
                 currentPage = page;
                 loadMovies();
@@ -122,17 +166,15 @@ async function loadMovies() {
         });
     } catch (error) {
         console.error(error);
-        showMessage(container, "読み込みに失敗しました。", "");
+        loading.hidden = true;
+        showMessage(container, t.error, "");
     }
 }
 
 function updatePageText() {
-    const t = pickLang({
-        ja: { pageTitle: "公開年別映画", labelYearSelect: "年を選択:", tabJP: "日本 (JP)", tabWorld: "海外 (World)" },
-        en: { pageTitle: "Movies by Year", labelYearSelect: "Select Year:", tabJP: "Japan (JP)", tabWorld: "International" },
-    });
     setText("text-pageTitle", t.pageTitle);
     setText("label-yearSelect", t.labelYearSelect);
     setText("tab-jp", t.tabJP);
     setText("tab-world", t.tabWorld);
+    setText("text-loading", t.loading);
 }
