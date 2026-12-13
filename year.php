@@ -18,7 +18,7 @@ require __DIR__ . '/partials/header.php';
         </div>
         <div class="row-tabs" role="tablist" id="regionTabs">
             <button type="button" role="tab" aria-selected="true" class="active" data-region="jp"><span id="tab-jp">邦画</span></button>
-            <button type="button" role="tab" aria-selected="false" class="is-foreign" data-region="world"><span id="tab-world">洋画</span></button>
+            <button type="button" role="tab" aria-selected="false" data-region="world"><span id="tab-world">洋画</span></button>
         </div>
     </div>
 

@@ -2,7 +2,7 @@
 
 /* 世界の映画（foreign.php）専用 */
 
-/* 国のボタン。ボタン1つ1つの見た目は共通の .chip-tab（css/style.css）、色は .chips-foreign で洋画の赤 */
+/* 国のボタン。ボタン1つ1つの見た目は共通の .chip-tab（css/style.css） */
 .country-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -39,9 +39,9 @@
     padding: 30px;
     background: rgba(10, 16, 30, 0.95);
     backdrop-filter: blur(15px);
-    border: 1px solid var(--neon-red);
+    border: 1px solid var(--neon-blue);
     border-radius: 12px;
-    box-shadow: 0 0 50px rgba(255, 0, 51, 0.2);
+    box-shadow: 0 0 50px rgba(0, 243, 255, 0.2);
     z-index: 2000;
 }
 

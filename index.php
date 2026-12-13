@@ -52,7 +52,7 @@ require __DIR__ . '/partials/header.php';
             <h2 id="heading-now-playing">🎥 上映中映画</h2>
             <div class="row-tabs" role="tablist" data-row="nowPlaying">
                 <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
-                <button type="button" role="tab" data-origin="foreign" aria-selected="false" class="is-foreign">洋画</button>
+                <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
             </div>
         </div>
         <p class="row-desc" id="desc-nowPlaying"></p>
@@ -65,7 +65,7 @@ require __DIR__ . '/partials/header.php';
             <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
             <div class="row-tabs" role="tablist" data-row="popular">
                 <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
-                <button type="button" role="tab" data-origin="foreign" aria-selected="false" class="is-foreign">洋画</button>
+                <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
             </div>
         </div>
         <p class="row-desc" id="desc-popular"></p>
@@ -79,7 +79,7 @@ require __DIR__ . '/partials/header.php';
             <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
             <div class="row-tabs" role="tablist" data-row="classics">
                 <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
-                <button type="button" role="tab" data-origin="foreign" aria-selected="false" class="is-foreign">洋画</button>
+                <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
             </div>
         </div>
         <p class="row-desc" id="desc-classics"></p>
@@ -99,7 +99,7 @@ require __DIR__ . '/partials/header.php';
             <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
             <div class="row-tabs" role="tablist" data-row="upcoming">
                 <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
-                <button type="button" role="tab" data-origin="foreign" aria-selected="false" class="is-foreign">洋画</button>
+                <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
             </div>
         </div>
         <p class="row-desc" id="desc-upcoming"></p>
@@ -113,7 +113,7 @@ require __DIR__ . '/partials/header.php';
             <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
             <div class="row-tabs" role="tablist" data-row="topRated">
                 <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
-                <button type="button" role="tab" data-origin="foreign" aria-selected="false" class="is-foreign">洋画</button>
+                <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
             </div>
         </div>
         <p class="row-desc" id="desc-topRated"></p>
