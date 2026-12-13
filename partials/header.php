@@ -68,11 +68,11 @@ $isEn = $lang === 'en';
         <li><a href="favorites.php"><?= h(t('menu.favorites')) ?></a></li>
         <li><a href="watch_later.php"><?= h(t('menu.watchLater')) ?></a></li>
     </ul>
-    <div class="sns-links-container">
-        <a href="#" class="sns-link"><i class="fa-brands fa-x-twitter"></i></a>
-        <a href="#" class="sns-link"><i class="fa-brands fa-instagram"></i></a>
-        <a href="#" class="sns-link"><i class="fa-brands fa-facebook"></i></a>
-        <a href="#" class="sns-link"><i class="fa-brands fa-line"></i></a>
+    <!-- 押すとシェア画面が開く（js/layout/header.js → js/components/share-dialog.js） -->
+    <div class="menu-share">
+        <button type="button" id="shareSiteBtn" class="menu-share-btn">
+            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> <?= h(t('menu.share')) ?>
+        </button>
     </div>
 </nav>
 <div id="menuOverlay" class="menu-overlay"></div>

@@ -15,6 +15,7 @@ import { distinctImages } from "../../core/image-fingerprint.js";
 import { detailHtml, photoCandidates } from "./view.js";
 import { initListButton } from "./list-buttons.js";
 import { initReviews } from "./reviews.js";
+import { openShareDialog } from "../../components/share-dialog.js";
 
 /** 「映画を見る」ポップアップの各配信サイトの検索URL */
 const STREAMING_SEARCH = {
@@ -90,6 +91,13 @@ function showDetail(data) {
     initListButton("watchLater", detail.id, t);
     initReviews(detail.id, t);
     initWatchPopup(detail.title);
+    document.getElementById("shareMovieBtn").addEventListener("click", () => openShareDialog({
+        type: "movie",
+        title: detail.title,
+        // 今のURLではなく、映画ごとに決まった形のURLを渡す（余計なパラメータが付いていても同じ形になる）
+        url: new URL(`detail.php?id=${detail.id}`, location.href).href,
+        image: detail.poster_path ? imageUrl(detail.poster_path, "w92") : "",
+    }));
 }
 
 /**
