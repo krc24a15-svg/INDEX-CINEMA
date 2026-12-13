@@ -1,16 +1,11 @@
 /* year.php 専用スタイル */
 
-.filter-container {
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 30px;
+/* 年の選択と「邦画｜洋画」のタブを横に並べる（入れ物は共通の .page-controls。スマホでは折り返して縦に並ぶ） */
+.year-controls {
+    flex-direction: row;
     flex-wrap: wrap;
-    background: rgba(0, 0, 0, 0.4);
-    border-bottom: 1px solid rgba(0, 243, 255, 0.2);
-    backdrop-filter: blur(5px);
-    margin-bottom: 30px;
+    justify-content: center;
+    gap: 16px 30px;
 }
 
 /* ラベルのスタイル */
@@ -70,27 +65,4 @@
 .year-select option {
     background-color: #050a14;
     color: #fff;
-}
-
-/* 地域のタブボタンスタイルも少し調整 */
-.sub-tab-btn {
-    background: transparent;
-    border: 1px solid #444;
-    color: #aaa;
-    padding: 8px 16px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: 0.3s;
-    font-size: 0.95rem;
-}
-.sub-tab-btn:hover {
-    border-color: #fff;
-    color: #fff;
-}
-.sub-tab-btn.active {
-    background: rgba(0, 243, 255, 0.1);
-    border-color: #00f3ff;
-    color: #00f3ff;
-    box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
-    font-weight: bold;
 }

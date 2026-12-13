@@ -13,6 +13,7 @@ import { movieBadgeHtml } from "../components/badge.js";
 import { getNowShowing } from "../core/now-showing.js";
 import { renderPagination } from "../components/pagination.js";
 import { JP_BOX_OFFICE } from "../data/box-office.js";
+import { sortByWeightedScore } from "../core/rating.js";
 
 const PER_PAGE = 20;
 /** TMDB から取るのは、TMDB の何ページ分（1ページ20作品）までか（＝上位200作品） */
@@ -43,7 +44,7 @@ function pageCount(total) {
 /**
  * 名作タブの条件
  *   邦画の名作・洋画の名作 ＝ 元の言語が日本語か／それ以外かで分ける。
- *   並べ方は「評価の数」と「点数」の両方を使う（weightedScore）。
+ *   並べ方は「評価の数」と「点数」の両方を使う（js/core/rating.js の sortByWeightedScore）。
  *   TMDB はどちらか一方の順にしか並べられないので、評価の数が多い上位 MAX_PAGES ページ分を
  *   まとめて取ってから、ここで全体を並べ替えてページに分ける
  *   （20作品ずつ取ってその中だけ並べ替えると、ページをまたいで順位が逆転するため）。
@@ -145,25 +146,6 @@ async function loadWorldBoxOffice() {
     return { movies, totalPages: pageCount(total) };
 }
 
-/**
- * 評価の数と点数を合わせた点数（ベイズ平均。IMDb のトップ250と同じ考え方）
- *   点数 ＝ (v ÷ (v + m)) × R ＋ (m ÷ (v + m)) × C
- *     R ＝ その作品の点数、v ＝ その作品の評価の数
- *     C ＝ 候補全体の平均点、m ＝ 候補の評価の数の真ん中の値（中央値）
- *   評価が少ない作品ほど点数が全体の平均点 C に引き寄せられる。
- *   「1人だけが10点を付けた作品」が上に来ず、点数が高くて評価も多い作品が上に来る。
- */
-function weightedScore(movie, average, minVotes) {
-    const v = movie.vote_count, r = movie.vote_average;
-    return (v / (v + minVotes)) * r + (minVotes / (v + minVotes)) * average;
-}
-
-function median(numbers) {
-    const sorted = [...numbers].sort((a, b) => a - b);
-    const mid = Math.floor(sorted.length / 2);
-    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-}
-
 async function loadMasterpieces(type) {
     const key = `${type}:${apiLang()}`;
     if (!masterpieceCache.has(key)) {
@@ -178,14 +160,7 @@ async function loadMasterpieces(type) {
         for (const movie of withoutAdult(pages.flatMap(page => page.results))) {
             if ((movie.original_language === "ja") === wantJapanese) byId.set(movie.id, movie);
         }
-        const pool = [...byId.values()];
-
-        const average = pool.reduce((sum, movie) => sum + movie.vote_average, 0) / pool.length;
-        const minVotes = median(pool.map(movie => movie.vote_count));
-        masterpieceCache.set(key, pool
-            .map(movie => ({ movie, score: weightedScore(movie, average, minVotes) }))
-            .sort((a, b) => b.score - a.score)
-            .map(({ movie }) => movie));
+        masterpieceCache.set(key, sortByWeightedScore([...byId.values()]));
     }
     const sorted = masterpieceCache.get(key);
     const { start, end } = pageRange(currentPage);

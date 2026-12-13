@@ -30,6 +30,7 @@ const TEXTS = [
         'footer.tmdb'        => '映画の情報と画像は TMDB から提供されています。',
         'title.nowPlaying'   => '上映中の映画',
         'title.upcoming'     => '公開予定の映画',
+        'title.year'         => '公開年別映画',
         'loading'            => '読み込み中...',
     ],
     'en' => [
@@ -57,6 +58,7 @@ const TEXTS = [
         'footer.tmdb'        => 'Movie data and images are provided by TMDB.',
         'title.nowPlaying'   => 'Now Playing',
         'title.upcoming'     => 'Upcoming Movies',
+        'title.year'         => 'Movies by Year',
         'loading'            => 'Loading...',
     ],
 ];

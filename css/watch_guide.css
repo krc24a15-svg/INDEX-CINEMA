@@ -11,53 +11,6 @@
     text-shadow: 0 0 10px #0ff;
 }
 
-/* サブタブ (地域) */
-.sub-tabs-container {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin-bottom: 40px;
-}
-
-.sub-tab-btn {
-    background: transparent;
-    border: 1px solid #555;
-    color: #888;
-    padding: 8px 16px;
-    font-size: 0.9rem;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.3s;
-}
-
-.sub-tab-btn:hover {
-    border-color: #aaa;
-    color: #fff;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
-}
-
-/* 日本 (水色) */
-.sub-tab-btn[data-region="jp"].active,
-.sub-tab-btn[data-region="jp"]:active {
-    background: rgba(0, 243, 255, 0.2);
-    color: #00f3ff;
-    border-color: #00f3ff;
-    box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
-    text-shadow: 0 0 5px rgba(0, 243, 255, 0.8);
-    font-weight: bold;
-}
-
-/* 海外 (赤) */
-.sub-tab-btn[data-region="world"].active,
-.sub-tab-btn[data-region="world"]:active {
-    background: rgba(255, 0, 50, 0.2);
-    color: #ff0033;
-    border-color: #ff0033;
-    box-shadow: 0 0 15px rgba(255, 0, 50, 0.4);
-    text-shadow: 0 0 5px rgba(255, 0, 50, 0.8);
-    font-weight: bold;
-}
-
 /* 映画カード調整 */
 #movieList {
     /* 親（body）は中身を中央にそろえる並べ方なので、幅を決めないと

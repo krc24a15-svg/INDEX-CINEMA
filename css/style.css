@@ -775,6 +775,15 @@ body.page-upcoming #pageTitle {
   background-clip: unset;
 }
 
+/* 年代別：見出しのグラデーションを消して単色に（消さないと絵文字の 📅 まで塗りつぶされて四角になる） */
+body.page-year #pageTitle {
+  color: #ff9f1c !important;
+  text-shadow: 0 0 15px #ff9f1c;
+  background: none;
+  -webkit-background-clip: unset;
+  background-clip: unset;
+}
+
 body.page-foreign #pageTitle {
   color: #ff003c !important;
   text-shadow: 0 0 15px #ff003c;
