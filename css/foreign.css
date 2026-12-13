@@ -45,12 +45,6 @@
     z-index: 2000;
 }
 
-/* display を指定しているので、hidden のときは明示的に隠す */
-.modal-overlay[hidden],
-.country-modal[hidden] {
-    display: none;
-}
-
 .modal-header {
     display: flex;
     justify-content: space-between;
