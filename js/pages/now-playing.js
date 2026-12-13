@@ -53,7 +53,7 @@ showPage();
 
 async function showPage() {
     container.innerHTML = "";
-    loading.style.display = "block";
+    loading.hidden = false;
     const errorStyle = "color:#fff; text-align:center; width:100%; margin-top:30px;";
     tabs?.querySelectorAll("button[data-origin]").forEach(button => {
         const selected = button.dataset.origin === origin;
@@ -64,7 +64,7 @@ async function showPage() {
     try {
         const data = await getNowShowing();
         const movies = data[origin];
-        loading.style.display = "none";
+        loading.hidden = true;
         setText("nowPlayingDesc", t.desc(data.rules, origin === "jp" ? t.tabJp : t.tabForeign));
 
         if (movies.length === 0) {
@@ -95,7 +95,7 @@ async function showPage() {
         });
     } catch (err) {
         console.error(err);
-        loading.style.display = "none";
+        loading.hidden = true;
         showMessage(container, `エラーが発生しました: ${err.message}`, errorStyle);
     }
 }

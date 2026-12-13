@@ -16,7 +16,8 @@
 require_once __DIR__ . '/tmdb.php';
 require_once __DIR__ . '/security.php';
 
-const JAPAN_LIST_CACHE_TTL = 6 * 3600;   // 一覧の結果を保存しておく時間
+const JAPAN_LIST_CACHE_TTL = 6 * 3600;   // 一覧の結果を「新しい」とみなす時間
+const JAPAN_LIST_STALE_MAX = 7 * 86400;  // 期限切れでも、これより新しければすぐ返して裏で作り直す
 const JAPAN_RELEASE_DATES_TTL = 86400;   // 作品ごとの公開日を保存しておく時間
 const JAPAN_PARALLEL = 20;               // TMDB へ同時に送る数（多すぎると TMDB の回数制限にかかる）
 const JAPAN_LANGUAGES = ['ja-JP', 'en-US'];
@@ -32,8 +33,10 @@ function japan_fail(int $status, string $message): never
 /**
  * 一覧を返す API の共通の流れ
  *   1. GET だけ・自分のサイトからだけ・対応している言語だけ
- *   2. 保存した結果（6時間）があればそれを返す
- *   3. なければ回数制限に数えてから $build(言語) で作り、保存して返す
+ *   2. 保存した結果が6時間以内ならそれを返す
+ *   3. 6時間を過ぎていても7日以内なら、それをすぐ返し、返し終わってから裏で作り直す
+ *      （作り直しには5〜12秒かかる。以前は期限切れ後の最初の人がその間待たされていた）
+ *   4. 保存した結果がまったくなければ、回数制限に数えてから $build(言語) で作り、保存して返す
  */
 function japan_list_endpoint(string $name, callable $build): never
 {
@@ -59,6 +62,13 @@ function japan_list_endpoint(string $name, callable $build): never
         exit;
     }
 
+    $stale = tmdb_cache_get($cacheFile, JAPAN_LIST_STALE_MAX);
+    if ($stale !== null) {
+        japan_respond_and_continue($stale);
+        japan_rebuild_in_background($cacheFile, $build, $language);
+        exit;
+    }
+
     // 作り直すときは TMDB に何十回も問い合わせるので、回数制限に数える
     $limit = (int) (config('tmdb_rate_limit_per_minute') ?? 300);
     if (!rate_limit_hit('tmdb:' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), $limit, 60)) {
@@ -75,6 +85,50 @@ function japan_list_endpoint(string $name, callable $build): never
     header('X-Cache: MISS');
     echo $body;
     exit;
+}
+
+/**
+ * 結果を送り終えて、ブラウザとの接続を閉じる（このあとも PHP の処理は続けられる）
+ *   Content-Length と Connection: close で「中身はこれで全部」と伝え、出力を送り切る
+ */
+function japan_respond_and_continue(string $body): void
+{
+    ignore_user_abort(true); // ブラウザが接続を閉じても、作り直しを最後まで続ける
+    set_time_limit(120);
+    header('X-Cache: STALE');
+    header('Content-Length: ' . strlen($body));
+    header('Connection: close');
+    echo $body;
+    while (ob_get_level() > 0) {
+        ob_end_flush();
+    }
+    flush();
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request(); // PHP-FPM で動かすとき
+    }
+}
+
+/**
+ * 裏で一覧を作り直す
+ *   同時にたくさんの人が開いても作り直しは1つだけ（ロックが取れなければ何もしない）
+ */
+function japan_rebuild_in_background(string $cacheFile, callable $build, string $language): void
+{
+    $lock = fopen($cacheFile . '.lock', 'c');
+    if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
+        return; // ほかの誰かが作り直している
+    }
+    try {
+        $result = $build($language);
+        if ($result !== null) {
+            tmdb_cache_put($cacheFile, json_encode(['updated_at' => date('c')] + $result, JSON_UNESCAPED_UNICODE));
+        } else {
+            error_log("japan_rebuild: build failed for {$cacheFile}");
+        }
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
 }
 
 /** 複数のリクエストを JAPAN_PARALLEL 件ずつ同時に送り、JSON を配列にして返す（失敗は null） */

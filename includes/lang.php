@@ -27,6 +27,9 @@ const TEXTS = [
         'footer.privacy'     => 'プライバシーポリシー',
         'footer.legal'       => '特定商取引法に基づく表記',
         'footer.contact'     => 'お問い合わせ',
+        'footer.tmdb'        => '映画の情報と画像は TMDB から提供されています。',
+        'title.nowPlaying'   => '上映中の映画',
+        'loading'            => '読み込み中...',
     ],
     'en' => [
         'search.placeholder' => 'Search movies...',
@@ -50,6 +53,9 @@ const TEXTS = [
         'footer.privacy'     => 'Privacy Policy',
         'footer.legal'       => 'Legal Notice',
         'footer.contact'     => 'Contact Us',
+        'footer.tmdb'        => 'Movie data and images are provided by TMDB.',
+        'title.nowPlaying'   => 'Now Playing',
+        'loading'            => 'Loading...',
     ],
 ];
 
