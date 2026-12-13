@@ -12,7 +12,7 @@ import { getJson } from "../core/api.js";
 import { getUserLists } from "../core/user-lists.js";
 import { getRecentViews } from "../core/view-history.js";
 import { createMovieCard, metaLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
-import { movieBadgeHtml, NOW_SHOWING_BADGE, UPCOMING_BADGE } from "../components/badge.js";
+import { NOW_SHOWING_BADGE, UPCOMING_BADGE } from "../components/badge.js";
 import { initIntro } from "../components/poster-background.js";
 import { getNowShowing } from "../core/now-showing.js";
 import { FEATURED_POPULAR_TITLES } from "../data/featured.js";
@@ -23,9 +23,11 @@ const ROW_SIZE = 20;
 const POPULAR_DAYS = 90;   // 今話題：日本で劇場公開されて何日以内の作品を対象にするか
 const UPCOMING_DAYS = 60;  // 公開予定：今日から何日先までに公開される作品を対象にするか
 const CLASSICS_TITLES = 100; // 定番：日本の歴代興行収入の上位何本から選ぶか（邦画・洋画それぞれ20本そろうように多めに）
-// 高評価：この票数以上の作品だけを対象にする。
+// 高評価：公開から何年以内の作品を対象にするか（昔の名作は「定番の人気作」やランキングで見られる）
+const TOP_RATED_YEARS = 10;
+// 高評価：この票数以上の作品だけを対象にする（数人の高評価だけで上位に来ないように）。
 // TMDB は海外のサイトで日本人の利用者が少なく、邦画は票が集まりにくいので、邦画は少なめにする
-const TOP_RATED_MIN_VOTES = { jp: 1000, foreign: 5000 };
+const TOP_RATED_MIN_VOTES = { jp: 500, foreign: 2000 };
 
 initIntro();
 updatePageText();
@@ -254,41 +256,58 @@ async function loadSitePopular() {
     }
 }
 
-/** 公開予定 ＝ 今日から60日以内に、日本の映画館で公開される作品（人気順） */
+/**
+ * 公開予定 ＝ 今日から60日以内に、日本の映画館で公開される作品（人気順）
+ *   すでに上映中の作品でも、TMDB に「これからの日本公開日」（拡大公開など）が別に登録されていると
+ *   条件に当てはまってしまう（ゴジラ-0.0 が公開予定と公開中の両方に出ていた）。
+ *   そこで、上映中と判定した作品（api/now_showing.php）は除く。
+ */
 function loadUpcoming() {
     return initTabbedRow("upcoming", {
         desc: origin => homeTexts().upcomingDesc(origin),
-        load: origin => {
+        load: async origin => {
             const today = new Date();
             const until = new Date(today.getTime() + UPCOMING_DAYS * 24 * 60 * 60 * 1000);
-            return discoverByOrigin(origin, {
-                language: apiLang(),
-                region: "JP",
-                with_release_type: "2|3",
-                "release_date.gte": toIsoDate(today),
-                "release_date.lte": toIsoDate(until),
-                sort_by: "popularity.desc",
-                include_adult: "false",
-            });
+            const [movies, nowShowing] = await Promise.all([
+                discoverByOrigin(origin, {
+                    language: apiLang(),
+                    region: "JP",
+                    with_release_type: "2|3",
+                    "release_date.gte": toIsoDate(today),
+                    "release_date.lte": toIsoDate(until),
+                    sort_by: "popularity.desc",
+                    include_adult: "false",
+                }),
+                getNowShowing().catch(() => null), // 取れなくても公開予定は出す
+            ]);
+            return nowShowing ? movies.filter(movie => !nowShowing.ids.has(movie.id)) : movies;
         },
-        rowOptions: () => ({ badge: movie => movieBadgeHtml(movie) || UPCOMING_BADGE }),
+        // 上映中の作品は除いてあるので、すべて「公開予定」
+        rowOptions: () => ({ badge: () => UPCOMING_BADGE }),
     });
 }
 
 /**
- * 高評価 ＝「たくさんの人が評価した中で、点数が高い作品」
- * 投票が少ない作品は数人の高評価だけで上位に来てしまうので、票数で足切りする
- * （邦画は TMDB で票が集まりにくいので 1,000票、洋画は 5,000票）
+ * 高評価 ＝「最近10年の作品で、たくさんの人が評価した中で、点数が高い作品」
+ *   期間を区切らないと1950〜90年代の名作ばかりになるので、公開から10年以内に絞る
+ *   （昔の名作は「定番の人気作」やランキングで見られる）。
+ *   投票が少ない作品は数人の高評価だけで上位に来てしまうので、票数で足切りする
+ *   （邦画は TMDB で票が集まりにくいので 500票、洋画は 2,000票）
  */
 function loadTopRated() {
     return initTabbedRow("topRated", {
         desc: origin => homeTexts().topRatedDesc(origin),
-        load: origin => discoverByOrigin(origin, {
-            language: apiLang(),
-            sort_by: "vote_average.desc",
-            "vote_count.gte": TOP_RATED_MIN_VOTES[origin],
-            include_adult: "false",
-        }),
+        load: origin => {
+            const from = new Date();
+            from.setFullYear(from.getFullYear() - TOP_RATED_YEARS);
+            return discoverByOrigin(origin, {
+                language: apiLang(),
+                sort_by: "vote_average.desc",
+                "vote_count.gte": TOP_RATED_MIN_VOTES[origin],
+                "primary_release_date.gte": toIsoDate(from),
+                include_adult: "false",
+            });
+        },
     });
 }
 
@@ -502,7 +521,7 @@ function homeTexts() {
             upcoming: "🆕 公開予定映画",
             upcomingDesc: origin => `これから${UPCOMING_DAYS}日以内に日本の映画館で公開される${origin === "jp" ? "邦画" : "洋画"}を、注目度の高い順に`,
             topRated: "⭐ 高評価映画",
-            topRatedDesc: origin => `${TOP_RATED_MIN_VOTES[origin].toLocaleString("ja-JP")}票以上の評価が集まった${origin === "jp" ? "邦画" : "洋画"}を、点数の高い順に`,
+            topRatedDesc: origin => `ここ${TOP_RATED_YEARS}年に公開され、${TOP_RATED_MIN_VOTES[origin].toLocaleString("ja-JP")}票以上の評価が集まった${origin === "jp" ? "邦画" : "洋画"}を、点数の高い順に`,
             favorites: "💖 あなたのお気に入り",
             watchLater: "⏳ あなたの後で見る",
             news: "✨ 最新映画ニュース",
@@ -523,7 +542,7 @@ function homeTexts() {
             upcoming: "🆕 Upcoming",
             upcomingDesc: origin => `${origin === "jp" ? "Japanese" : "Non-Japanese"} films opening in Japanese theaters within ${UPCOMING_DAYS} days, most anticipated first`,
             topRated: "⭐ Top Rated",
-            topRatedDesc: origin => `Highest rated ${origin === "jp" ? "Japanese" : "non-Japanese"} films with at least ${TOP_RATED_MIN_VOTES[origin].toLocaleString("en-US")} votes`,
+            topRatedDesc: origin => `Highest rated ${origin === "jp" ? "Japanese" : "non-Japanese"} films of the last ${TOP_RATED_YEARS} years with at least ${TOP_RATED_MIN_VOTES[origin].toLocaleString("en-US")} votes`,
             favorites: "💖 Your Favorites",
             watchLater: "⏳ Watch Later",
             news: "✨ Movie News",
