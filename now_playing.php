@@ -14,7 +14,7 @@ require __DIR__ . '/partials/header.php';
     <div class="page-controls">
         <div class="row-tabs" role="tablist" id="originTabs">
             <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
-            <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
+            <button type="button" role="tab" data-origin="foreign" aria-selected="false" class="is-foreign">洋画</button>
         </div>
         <p class="row-desc" id="nowPlayingDesc"></p>
     </div>

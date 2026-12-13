@@ -14,9 +14,9 @@ require __DIR__ . '/partials/header.php';
     <div class="page-controls">
         <div class="row-tabs ranking-tabs" role="tablist" id="rankingTabs">
             <button type="button" role="tab" aria-selected="true" class="active" data-type="jp_masterpiece"><span id="tab-jp-masterpiece">邦画の名作</span></button>
-            <button type="button" role="tab" aria-selected="false" data-type="world_masterpiece"><span id="tab-world-masterpiece">洋画の名作</span></button>
+            <button type="button" role="tab" aria-selected="false" class="is-foreign" data-type="world_masterpiece"><span id="tab-world-masterpiece">洋画の名作</span></button>
             <button type="button" role="tab" aria-selected="false" data-type="jp_box"><span id="tab-jp-box">歴代日本興収</span></button>
-            <button type="button" role="tab" aria-selected="false" data-type="world_box"><span id="tab-world-box">歴代世界興収</span></button>
+            <button type="button" role="tab" aria-selected="false" class="is-foreign" data-type="world_box"><span id="tab-world-box">歴代世界興収</span></button>
         </div>
     </div>
 
