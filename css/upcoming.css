@@ -1,0 +1,66 @@
+@charset "UTF-8";
+
+/* 公開予定ページ（upcoming.php）専用 */
+
+/* 公開月で絞り込むボタン（「すべて」「12月 (8)」「2027年1月 (5)」…） */
+.month-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 1000px;
+    margin: -20px auto 32px;
+    padding: 0 20px;
+}
+
+/* display: flex を指定しているので、hidden（読み込み中）のときは明示的に隠す */
+.month-tabs[hidden] {
+    display: none;
+}
+
+.month-tab {
+    padding: 6px 14px;
+    border: 1px solid #444;
+    border-radius: 16px;
+    color: #aaa;
+    font-size: 0.85rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.month-tab:hover,
+.month-tab:focus-visible {
+    border-color: #ffd700;
+    color: #fff;
+}
+
+/* 選んでいる月（公開予定バッジと同じ黄色） */
+.month-tab[aria-current="page"] {
+    border-color: #ffd700;
+    background: rgba(255, 215, 0, 0.15);
+    color: #ffd700;
+    font-weight: bold;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.35);
+}
+
+/* スマホ：折り返すと何段にもなるので、1行にして横にスクロールさせる */
+@media (max-width: 600px) {
+    .month-tabs {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin: -24px auto 20px;
+        padding: 4px 12px;
+    }
+
+    .month-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .month-tab {
+        flex: none;
+    }
+}
