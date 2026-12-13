@@ -35,10 +35,19 @@
   }
 }
 
+/* リンクは1つずつのかたまりで並べ、リンクの途中では折り返さない
+   （スマホで「特定商取引法…」が「特」と「定商取引法…」に分かれていた） */
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 30px;
+}
+
 .footer-links a {
   color: #64748b;
   text-decoration: none;
-  margin: 0 15px;
+  white-space: nowrap;
   font-family: var(--font-body);
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -78,4 +87,17 @@
 
 .tmdb-credit-note {
   display: block;
+}
+
+/* スマホは指で押しやすい高さにする */
+@media (max-width: 600px) {
+  .footer-links {
+    gap: 0 20px;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
