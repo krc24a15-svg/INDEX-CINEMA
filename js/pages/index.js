@@ -16,7 +16,7 @@ import { movieBadgeHtml, NOW_SHOWING_BADGE, UPCOMING_BADGE } from "../components
 import { initIntro } from "../components/poster-background.js";
 import { getNowShowing } from "../core/now-showing.js";
 import { FEATURED_POPULAR_TITLES } from "../data/featured.js";
-import { JP_BOX_OFFICE, WORLD_BOX_OFFICE } from "../data/box-office.js";
+import { JP_BOX_OFFICE } from "../data/box-office.js";
 import { MOVIE_GENRE_IDS, genreDisplayName } from "../data/genres.js";
 
 const ROW_SIZE = 20;
@@ -312,13 +312,13 @@ function recommendTexts() {
             forYou: "🍀 あなたへのおすすめ",
             forYouDesc: genres => `お気に入り・後で見る・最近チェックした映画に多いジャンル ${genres} から`,
             hits: "🎬 まずは定番の大ヒット作から",
-            hitsDesc: "映画をチェックしたりお気に入りに入れたりすると、あなたの好みに合わせたおすすめに変わります（今は日本と世界の歴代興行収入ランキングから）",
+            hitsDesc: "映画をチェックしたりお気に入りに入れたりすると、あなたの好みに合わせたおすすめに変わります（今は日本の歴代興行収入ランキングから）",
         },
         en: {
             forYou: "🍀 Recommended for You",
             forYouDesc: genres => `From ${genres}, the genres most common in your favorites, watch later and recently checked films`,
             hits: "🎬 Start with the all-time hits",
-            hitsDesc: "View movies or add favorites, and this turns into recommendations based on your taste (for now: all-time box office hits in Japan and worldwide)",
+            hitsDesc: "View movies or add favorites, and this turns into recommendations based on your taste (for now: all-time box office hits in Japan)",
         },
     });
 }
@@ -402,7 +402,7 @@ async function showRandomHits() {
     const t = recommendTexts();
     setText("heading-recommend", t.hits);
     setText("desc-recommend", t.hitsDesc);
-    const titles = [...new Set([...JP_BOX_OFFICE, ...WORLD_BOX_OFFICE].map(m => m.title))];
+    const titles = [...new Set(JP_BOX_OFFICE.map(m => m.title))];
     const found = await findMoviesByTitles(shuffle(titles).slice(0, 15), apiLang());
     // 表記ゆれで同じ映画が2回出ないように
     const unique = [...new Map(found.map(m => [m.id, m])).values()];
