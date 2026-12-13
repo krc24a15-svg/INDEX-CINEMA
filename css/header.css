@@ -366,3 +366,120 @@
     background: rgba(255, 255, 255, 0.2);
     color: #fff;
 }
+
+/* ===== ロゴ（トップへのリンク） ===== */
+a.logo {
+    text-decoration: none;
+}
+
+/* ===== 画面の幅に合わせたヘッダー =====
+   ヘッダーの部品を横に並べると約1180pxになる。以前は幅の指定がなく、
+   それより狭い画面ではページ全体が横に押し広げられ、スマホでもパソコン用の5列表示になっていた。 */
+
+/* 🔍 ボタン：検索・カテゴリ・言語を開く（スマホのときだけ表示） */
+.header-tools-toggle {
+    display: none;
+}
+
+/* ボタンの文字は折り返さない（狭い画面で「ログイ／ン」のように割れていた） */
+.header .login-btn,
+.category-btn,
+.lang-btn {
+    white-space: nowrap;
+}
+
+/* 中くらいの画面：すき間と検索欄を詰める */
+@media (max-width: 1200px) {
+    .header {
+        padding: 0 16px;
+        gap: 12px;
+    }
+    .header-center {
+        gap: 10px;
+    }
+    .search-input {
+        width: 200px;
+    }
+    .lang-switch {
+        margin-left: 0;
+    }
+    .header .login-btn,
+    .category-btn {
+        padding: 8px 12px;
+    }
+}
+
+/* タブレット・スマホ：「☰ ロゴ 🔍 ログイン」だけを並べ、残りは 🔍 で開くパネルに入れる
+   （1100px より狭いと、全部を1列に並べると文字がつぶれる） */
+@media (max-width: 1100px) {
+    .header {
+        padding: 0 10px;
+        gap: 8px;
+    }
+    .logo {
+        font-size: 18px;
+        letter-spacing: 1px;
+        margin-right: auto;
+        white-space: nowrap;
+    }
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .header-tools-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px; /* 指で押しやすい大きさ */
+        min-height: 40px;
+        padding: 0 12px !important;
+    }
+    /* ログインはアイコンだけ（文字は aria-label で読み上げソフトに伝える） */
+    .header .login-btn {
+        min-height: 40px;
+        padding: 0 12px;
+    }
+    .header .login-btn .login-text,
+    .header-username {
+        display: none;
+    }
+    .user-menu-btn {
+        padding: 4px;
+    }
+
+    /* 🔍 で開くパネル（ヘッダーのすぐ下に、画面の横幅いっぱい） */
+    .header-center {
+        display: none;
+        position: fixed;
+        top: 64px;
+        left: 0;
+        right: 0;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px;
+        background: rgba(5, 8, 15, 0.97);
+        border-bottom: 1px solid var(--neon-blue);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        z-index: 998; /* ハンバーガーメニュー（999）より下 */
+    }
+    .header.tools-open .header-center {
+        display: flex;
+    }
+    .search-container {
+        flex: 1 1 100%;
+        height: 44px;
+    }
+    .search-input {
+        width: 100%;
+        min-width: 0;
+    }
+    .category-btn,
+    .lang-switch {
+        flex: 1 1 0;
+        min-height: 44px;
+    }
+    .lang-btn {
+        flex: 1;
+    }
+}

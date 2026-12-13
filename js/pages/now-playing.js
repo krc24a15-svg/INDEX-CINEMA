@@ -27,7 +27,7 @@ const t = pickLang({
         tabJp: "邦画",
         tabForeign: "洋画",
         desc: (rules, label) => `日本の映画館で上映中とみられる${label}です（公開${rules.all_days}日以内の作品と、公開${rules.popular_days}日以内で話題の上位${rules.popular_top}作品）。上映スケジュールは映画館の公式サイトで確認してください。`,
-        released: "日本公開",
+        released: "公開",
         empty: "該当する作品が見つかりませんでした。",
     },
     en: {
@@ -36,7 +36,7 @@ const t = pickLang({
         tabJp: "Japanese",
         tabForeign: "International",
         desc: (rules, label) => `${label} films likely showing in Japanese theaters (opened within ${rules.all_days} days, or top ${rules.popular_top} trending within ${rules.popular_days} days). Check theater websites for showtimes.`,
-        released: "Released in Japan",
+        released: "release",
         empty: "No movies found.",
     },
 });
@@ -81,7 +81,7 @@ async function showPage() {
                 rank: start + index + 1,
                 badge: NOW_SHOWING_BADGE,
                 // 再上映の作品もあるので、元の公開日ではなく日本で上映が始まった日を出す
-                meta: metaLine(`📅 ${t.released} ${formatSlashDate(movie.jp_release_date || movie.release_date)}`),
+                meta: metaLine(`📅 ${formatSlashDate(movie.jp_release_date || movie.release_date)} ${t.released}`),
             })));
 
         renderPagination(document.getElementById("pagination"), {

@@ -61,6 +61,36 @@ function initMenu() {
     });
 }
 
+/**
+ * スマホのとき、🔍 ボタンで「検索・カテゴリ・言語」のパネルを開け閉めする
+ * （パソコンでは 🔍 ボタンは表示されず、パネルの中身がヘッダーに並んでいる。css/header.css）
+ */
+function initHeaderTools() {
+    const header = document.querySelector(".header");
+    const toggle = document.getElementById("headerToolsToggle");
+    if (!header || !toggle) return;
+
+    const setOpen = open => {
+        header.classList.toggle("tools-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        if (open) document.getElementById("searchInput")?.focus();
+    };
+    toggle.addEventListener("click", e => {
+        e.stopPropagation();
+        setOpen(!header.classList.contains("tools-open"));
+    });
+    // パネルの外を押す・Esc キーで閉じる
+    document.addEventListener("click", e => {
+        if (!e.target.closest("#headerTools")) setOpen(false);
+    });
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && header.classList.contains("tools-open")) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+}
+
 function initUserMenu() {
     const container = document.getElementById("userMenuContainer");
     if (!container) return;
@@ -209,5 +239,6 @@ initLinks();
 initImageFallbacks();
 initLangSwitch();
 initMenu();
+initHeaderTools();
 initUserMenu();
 initSearch();
