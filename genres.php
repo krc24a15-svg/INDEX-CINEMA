@@ -7,7 +7,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 <!-- 追加＆変更　-->
-<h1 id="pageTitle">ジャンルから探す</h1>
+<h1 id="pageTitle" data-tag="GENRES">ジャンルから探す</h1>
   <h3>※最大三個まで選べます</h3>
   <div id="searchResults" class="movie-grid" style="display: none;"></div>
 

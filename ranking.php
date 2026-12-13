@@ -8,7 +8,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" class="neon-title page-title-center">🏆 <span id="text-pageTitle"><?= h(t('menu.ranking')) ?></span></h1>
+    <h1 id="pageTitle" data-tag="RANKING" class="neon-title page-title-center">🏆 <span id="text-pageTitle"><?= h(t('menu.ranking')) ?></span></h1>
 
     <div class="ranking-tabs">
         <button type="button" class="ranking-tab active" data-type="jp_masterpiece">🗾 <span id="tab-jp-masterpiece">邦画の名作</span></button>

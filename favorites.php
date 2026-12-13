@@ -8,7 +8,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle"><span id="text-pageTitle">❤️ お気に入り映画</span></h1>
+    <h1 id="pageTitle" data-tag="FAVORITES"><span id="text-pageTitle">❤️ お気に入り映画</span></h1>
 
     <div id="loginRequiredMessage" style="display:none;">
         <p><span id="text-loginReq">お気に入り機能を利用するにはログインが必要です。</span></p>

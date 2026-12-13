@@ -7,7 +7,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" class="neon-title" style="margin-top: 80px; text-align: center; padding-left: 0; display:block;">🌍 <span id="text-pageTitle">世界の映画を探す</span></h1>
+    <h1 id="pageTitle" data-tag="WORLD CINEMA" class="neon-title" style="margin-top: 80px; text-align: center; padding-left: 0; display:block;">🌍 <span id="text-pageTitle">世界の映画を探す</span></h1>
 
     <!-- 1段目：主要国ボタン -->
     <div class="country-tabs">

@@ -7,7 +7,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" class="neon-title" style="margin-top: 100px; padding-left: 20px;">
+    <h1 id="pageTitle" data-tag="THEATERS" class="neon-title" style="margin-top: 100px; padding-left: 20px;">
         <span class="page-title-icon">🏢</span> <span id="text-pageTitle">映画館を探す</span>
     </h1>
 

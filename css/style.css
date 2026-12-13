@@ -147,14 +147,21 @@ a {
   padding: 20px;
 }
 
+/* 見出しの横の飾り「// RANKING」など。言葉は各ページの <h1 id="pageTitle" data-tag="..."> に書く
+   （以前は全ページ共通の「// SYSTEM ONLINE」だった） */
 #pageTitle::after {
-  content: " // SYSTEM ONLINE";
+  content: "// " attr(data-tag);
   font-size: 1rem;
   color: var(--neon-blue);
   margin-left: 20px;
   text-shadow: 0 0 5px var(--neon-blue);
   opacity: 0.8;
   vertical-align: middle;
+}
+
+/* data-tag を書いていないページ（見出しがもともと英語のプロフィールなど）は飾りなし */
+#pageTitle:not([data-tag])::after {
+  content: none;
 }
 
 /* =========================================
@@ -963,7 +970,7 @@ body.page-favorites #pageTitle {
     font-size: 1.8rem;
   }
 
-  /* 飾りの「// SYSTEM ONLINE」は見出しの下の行に（横に並べると折り返して「//」だけ残っていた） */
+  /* 見出しの横の飾り「// RANKING」などは見出しの下の行に（横に並べると折り返して「//」だけ残っていた） */
   #pageTitle::after {
     display: block;
     margin: 6px 0 0;

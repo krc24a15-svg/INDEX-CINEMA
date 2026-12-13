@@ -7,7 +7,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" class="neon-title" style="text-align:center; padding-left:0; display:block;">📅 <span id="text-pageTitle">公開年別映画</span></h1>
+    <h1 id="pageTitle" data-tag="BY YEAR" class="neon-title" style="text-align:center; padding-left:0; display:block;">📅 <span id="text-pageTitle">公開年別映画</span></h1>
 
     <!-- フィルタコントロール -->
     <div class="filter-container">

@@ -8,7 +8,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" class="neon-title page-title-center">🎬 <span id="text-pageTitle"><?= h(t('title.nowPlaying')) ?></span></h1>
+    <h1 id="pageTitle" data-tag="NOW SHOWING" class="neon-title page-title-center">🎬 <span id="text-pageTitle"><?= h(t('title.nowPlaying')) ?></span></h1>
 
     <!-- 邦画・洋画の切り替えと、上映中の決め方の説明（js/pages/now-playing.js） -->
     <div class="now-playing-controls">
