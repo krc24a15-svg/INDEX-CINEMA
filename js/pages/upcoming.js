@@ -107,8 +107,8 @@ async function loadUpcoming() {
 
 function updatePageText() {
     const t = pickLang({
-        ja: { pageTitle: "公開予定の映画", tabJP: "日本 (JP)", tabWorld: "海外 (World)" },
-        en: { pageTitle: "Upcoming Movies", tabJP: "Japan (JP)", tabWorld: "International" },
+        ja: { pageTitle: "公開予定の映画", tabJP: "邦画", tabWorld: "洋画" },
+        en: { pageTitle: "Upcoming Movies", tabJP: "Japanese", tabWorld: "International" },
     });
     setText("text-pageTitle", t.pageTitle);
     setText("tab-jp", t.tabJP);
