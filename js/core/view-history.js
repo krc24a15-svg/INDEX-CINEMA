@@ -11,7 +11,7 @@ import { getJson, postJson } from "./api.js";
 const COOKIE_NAME = "history";
 const KEEP_DAYS = 3;
 /** 古いものから捨てる（クッキーが大きくなりすぎないように） */
-const MAX_ITEMS = 30;
+const MAX_ITEMS = 15; // api/record_view.php の VIEW_HISTORY_KEEP と同じ（おすすめが使う数）
 
 /** クッキーの記録（古い順） */
 function readCookie() {

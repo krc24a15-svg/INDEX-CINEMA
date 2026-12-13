@@ -173,10 +173,10 @@ function loadTopRated() {
 // あなたへのおすすめ
 // ----------------------------------------------------------------
 // 「好み」の手がかりを3つ合わせて、好きなジャンルを決める。
-//   お気に入り = 3点 / 後で見る = 2点 / 見た映画 = 1点
+//   お気に入り = 3点 / 後で見る = 2点 / 最近チェックした映画（詳細ページを開いた記録） = 1点
 //   （同じ映画が複数に入っていたら、一番高い点だけを使う。同じ映画を何度見ても1回分）
 // 点数を足して多いジャンル（最大2つ）を両方持つ映画を、人気順に出す。
-// 見た映画・お気に入り・後で見るに入っている映画は「もう知っている」ので出さない。
+// チェックした映画・お気に入り・後で見るに入っている映画は「もう知っている」ので出さない。
 // 手がかりが何もなければ、歴代興行収入ランキングから選ぶ（見出しも変える）。
 
 const SIGNAL_WEIGHTS = { favorite: 3, watchLater: 2, viewed: 1 };
@@ -187,13 +187,13 @@ function recommendTexts() {
     return pickLang({
         ja: {
             forYou: "🍀 あなたへのおすすめ",
-            forYouDesc: genres => `お気に入り・後で見る・最近見た映画に多いジャンル ${genres} から`,
+            forYouDesc: genres => `お気に入り・後で見る・最近チェックした映画に多いジャンル ${genres} から`,
             hits: "🎬 まずは定番の大ヒット作から",
-            hitsDesc: "映画を見たりお気に入りに入れたりすると、あなたの好みに合わせたおすすめに変わります（今は日本と世界の歴代興行収入ランキングから）",
+            hitsDesc: "映画をチェックしたりお気に入りに入れたりすると、あなたの好みに合わせたおすすめに変わります（今は日本と世界の歴代興行収入ランキングから）",
         },
         en: {
             forYou: "🍀 Recommended for You",
-            forYouDesc: genres => `From ${genres}, the genres most common in your favorites, watch later and recently viewed films`,
+            forYouDesc: genres => `From ${genres}, the genres most common in your favorites, watch later and recently checked films`,
             hits: "🎬 Start with the all-time hits",
             hitsDesc: "View movies or add favorites, and this turns into recommendations based on your taste (for now: all-time box office hits in Japan and worldwide)",
         },
