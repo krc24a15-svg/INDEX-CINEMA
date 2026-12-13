@@ -1,49 +1,29 @@
 @charset "UTF-8";
 
-/* theaters.css - Cyberpunk Style */
+/* 映画館を探す（theaters.php）専用
+   注意：このサイトの body は中身の幅に合わせて縮む並べ方なので、
+   横に広がる部品（グリッドなど）には width: 100% を付けて「画面の幅に収まって」と伝える。
+   付けないと最大幅（1200px）まで広がり、スマホでページが横にはみ出す */
 
-/*
- * 映画館ページだけ色が違う変数（基本の色は css/style.css の :root）
- * 作ったときのまま見た目を変えないために残している。
- * 全ページで色をそろえるときは、ここを消せば style.css の色になる。
- */
-:root {
-    --neon-pink: #ff00ff;
-    --bg-dark: #050a14;
-}
-
+/* 地方の見出しなどに使う、このページだけの濃いピンク（サイト共通の --neon-pink より紫寄り） */
 body.page-theaters {
-    /* cyberpunk-bg クラスの背景を優先する */
-    color: #fff;
-    min-height: 100vh;
+    --theater-pink: #ff00ff;
 }
 
-/* ページタイトル */
-#pageTitle {
+/* ページの説明 */
+.page-desc {
     text-align: center;
-    font-size: 2.5rem;
-    color: #fff;
-    text-shadow: 0 0 15px var(--neon-blue);
-    margin-bottom: 10px;
-    /* インラインスタイル上書き用 */
-    padding-left: 0 !important;
-    margin-top: 100px !important;
-}
-
-#pageTitle+p {
-    text-align: center;
-    padding-left: 0 !important;
-    margin-bottom: 50px !important;
-    color: #a0aec0 !important;
+    color: #a0aec0;
+    margin: 0 0 50px;
+    padding: 0 20px;
 }
 
 .page-title-icon {
-    font-size: 2.5rem;
     margin-right: 15px;
     vertical-align: middle;
 }
 
-/* 現在地から探すエリア */
+/* ---------------- 現在地から探す ---------------- */
 .location-search-area {
     text-align: center;
     margin-bottom: 60px;
@@ -55,6 +35,7 @@ body.page-theaters {
     color: var(--neon-blue);
     border: 2px solid var(--neon-blue);
     padding: 18px 40px;
+    font-family: inherit;
     font-size: 1.2rem;
     border-radius: 50px;
     cursor: pointer;
@@ -64,7 +45,6 @@ body.page-theaters {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    text-transform: uppercase;
     letter-spacing: 1px;
 }
 
@@ -75,8 +55,17 @@ body.page-theaters {
     transform: scale(1.05);
 }
 
-/* 都道府県リスト - グリッドレイアウトで見やすく */
+/* 「位置情報を取得中...」などのお知らせ（空のときも高さを取っておき、文字が出てもガタッと動かないようにする） */
+.loc-status {
+    margin: 10px 0 0;
+    color: #ccc;
+    font-size: 0.85rem;
+    min-height: 1.2em;
+}
+
+/* ---------------- 都道府県から探す ---------------- */
 .region-container {
+    width: 100%;
     max-width: 1200px;
     margin: 0 auto 80px;
     padding: 0 20px;
@@ -105,10 +94,10 @@ body.page-theaters {
 }
 
 .region-title {
-    color: var(--neon-pink);
+    color: var(--theater-pink);
     font-size: 1.2rem;
     margin: 0;
-    border-left: 4px solid var(--neon-pink);
+    border-left: 4px solid var(--theater-pink);
     padding-left: 12px;
     font-weight: bold;
     text-shadow: 0 0 5px rgba(255, 0, 255, 0.3);
@@ -128,9 +117,9 @@ body.page-theaters {
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s;
+    font-family: inherit;
     font-size: 0.95rem;
-    text-decoration: none;
-    display: inline-block;
+    font-weight: bold;
 }
 
 .pref-btn:hover {
@@ -140,305 +129,22 @@ body.page-theaters {
     box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
 }
 
-/* 主要チェーン（シアターの種類） */
-.chains-container {
-    max-width: 1200px;
-    margin: 0 auto 100px;
+.pref-btn:focus-visible,
+.area-link:focus-visible,
+.close-modal-btn:focus-visible {
+    outline: 2px dashed var(--neon-pink);
+    outline-offset: 2px;
+}
+
+/* ---------------- 主要映画館リンク集 ---------------- */
+.major-links-title {
+    text-align: center;
+    margin: 0 0 30px;
     padding: 0 20px;
-    text-align: center;
 }
 
-.chains-container h3 {
-    display: inline-block;
-    color: #fff;
-    font-size: 1.5rem;
-    margin-bottom: 30px;
-    border-bottom: 2px solid var(--neon-blue);
-    padding-bottom: 10px;
-    /* 元のスタイルリセット */
-    border-left: none !important;
-    padding-left: 0 !important;
-}
-
-/* 上4下4のグリッド配置 */
-.chains-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-    padding: 20px 0;
-}
-
-/* チェーンボタン（フォーマットカード） */
-.chain-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.08);
-    /* 少し濃く */
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    color: #fff;
-    padding: 15px 10px;
-    /* 横パディング調整 */
-    border-radius: 2px;
-    /* 四角く */
-    font-weight: bold;
-    text-decoration: none;
-    transition: all 0.3s;
-    height: 100%;
-    /* カードの高さを揃える */
-    min-width: 0;
-    /* Grid内での幅確保 */
-    font-size: 1.1rem;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-}
-
-@media (max-width: 900px) {
-    .chains-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-.chain-link:hover {
-    transform: translateY(-2px);
-    background: rgba(0, 243, 255, 0.1);
-    border-color: var(--neon-blue);
-    color: var(--neon-blue);
-    box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
-}
-
-/* エリア選択モーダル */
-.area-modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.9);
-    width: 90%;
-    max-width: 800px;
-    background: rgba(10, 16, 30, 0.95);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-    border: 1px solid var(--neon-blue);
-    border-radius: 12px;
-    box-shadow: 0 0 50px rgba(0, 243, 255, 0.2);
-    z-index: 2000;
-    padding: 40px;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-    max-height: 85vh;
-    overflow-y: auto;
-}
-
-.area-modal.active {
-    opacity: 1;
-    visibility: visible;
-    transform: translate(-50%, -50%) scale(1);
-}
-
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.7);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
-    z-index: 1999;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s;
-}
-
-.area-modal.active+.modal-overlay,
-.modal-overlay.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-.area-modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 15px;
-}
-
-.area-modal-title {
-    font-size: 1.8rem;
-    color: #fff;
-    text-shadow: 0 0 10px var(--neon-blue);
-    margin: 0;
-}
-
-.close-modal-btn {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: #aaa;
-    font-size: 0.9rem;
-    padding: 8px 20px;
-    border-radius: 30px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.close-modal-btn:hover {
-    color: #fff;
-    border-color: #fff;
-    background: rgba(255, 255, 255, 0.1);
-}
-
-.area-section {
-    margin-bottom: 40px;
-}
-
-.area-section-title {
-    font-size: 1.3rem;
-    color: var(--neon-pink);
-    margin-bottom: 20px;
-    display: inline-block;
-    border-bottom: 2px solid var(--neon-pink);
-    padding-bottom: 5px;
-    border-left: none;
-    /* Reset */
-    padding-left: 0;
-    /* Reset */
-}
-
-.area-row {
-    display: flex;
-    align-items: flex-start;
-    /* baseline -> flex-start */
-    margin-bottom: 15px;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
-    padding-bottom: 15px;
-}
-
-.area-row-label {
-    width: 50px;
-    font-weight: bold;
-    color: var(--neon-blue);
-    font-size: 1.2rem;
-    flex-shrink: 0;
-    text-align: center;
-    background: rgba(0, 243, 255, 0.1);
-    border-radius: 4px;
-    margin-right: 15px;
-    padding: 2px 0;
-}
-
-.area-row-content {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    flex: 1;
-}
-
-.area-link {
-    color: #fff;
-    text-decoration: none;
-    font-size: 0.95rem;
-    padding: 6px 14px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
-    transition: 0.2s;
-}
-
-.area-link:hover {
-    background: rgba(0, 243, 255, 0.2);
-    border-color: var(--neon-blue);
-    color: #fff;
-    box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
-    transform: translateY(-2px);
-}
-
-/* スマホ対応 */
-@media (max-width: 768px) {
-    .region-container {
-        grid-template-columns: 1fr;
-    }
-
-    .current-location-btn {
-        width: 100%;
-        justify-content: center;
-    }
-}
-
-/* フォトマーキー (detail.jsからの移植) */
-.photo-marquee-full {
-    width: 100vw;
-    position: relative;
-    left: 50%;
-    right: 50%;
-    margin-left: -50vw;
-    margin-right: -50vw;
-    background: #000;
-    padding: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    border-bottom: 2px solid var(--neon-blue);
-    /* ボーダー強調 */
-    box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
-    margin-bottom: 80px;
-    /* 余白広めに */
-    height: 220px;
-    /* 少し高く */
-    border-radius: 0 !important;
-    border-top: 2px solid var(--neon-blue);
-    margin-top: 60px;
-}
-
-.photo-marquee-track {
-    display: inline-flex;
-    gap: 0;
-    animation: photoMarquee 60s linear infinite;
-    will-change: transform;
-}
-
-@keyframes photoMarquee {
-    0% {
-        transform: translateX(0);
-    }
-
-    100% {
-        transform: translateX(-50%);
-    }
-}
-
-.marquee-item {
-    flex-shrink: 0;
-    width: 380px;
-    /* サイズアップ */
-    height: 220px;
-    border-right: 1px solid #222;
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-}
-
-.marquee-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.5s ease;
-    opacity: 0.8;
-}
-
-.marquee-item:hover img {
-    transform: scale(1.1);
-    opacity: 1;
-    filter: brightness(1.2);
-}
-
-/* ホバー時の一時停止 */
-.photo-marquee-track:hover {
-    animation-play-state: paused;
-}
-
-/* 主要映画館リンク集 */
 .major-theaters-grid {
+    width: 100%;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 15px;
@@ -481,4 +187,304 @@ body.page-theaters {
 
 .theater-card:hover .theater-icon {
     color: var(--neon-blue);
+}
+
+/* ---------------- 上映中の作品の写真の帯（js/components/photo-marquee.js） ----------------
+   以前は 100vw（スクロールバーの幅も含む画面の幅）で広げていたため、PC で横スクロールバーが出ていた。
+   帯は body の直下にあるので、width: 100% で画面いっぱいになる */
+#theaterPhotoMarquee {
+    width: 100%;
+}
+
+.photo-marquee-full {
+    width: 100%;
+    background: #000;
+    overflow: hidden;
+    white-space: nowrap;
+    border-top: 2px solid var(--neon-blue);
+    border-bottom: 2px solid var(--neon-blue);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+    height: 220px;
+    margin: 60px 0 80px;
+}
+
+.photo-marquee-track {
+    display: inline-flex;
+    animation: photoMarquee 60s linear infinite;
+    will-change: transform;
+}
+
+@keyframes photoMarquee {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* 止まった方が写真を選びやすいので、マウスを乗せたら止める */
+.photo-marquee-track:hover {
+    animation-play-state: paused;
+}
+
+.marquee-item {
+    flex-shrink: 0;
+    width: 380px;
+    height: 220px;
+    border-right: 1px solid #222;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.marquee-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+    opacity: 0.8;
+}
+
+.marquee-item:hover img {
+    transform: scale(1.1);
+    opacity: 1;
+    filter: brightness(1.2);
+}
+
+/* ---------------- シアター体験・設備（IMAX・4DX など） ---------------- */
+.chains-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto 100px;
+    padding: 0 20px;
+    text-align: center;
+}
+
+.chains-container h3 {
+    display: inline-block;
+    color: #fff;
+    font-size: 1.5rem;
+    margin: 0 0 30px;
+    border-bottom: 2px solid var(--neon-blue);
+    padding-bottom: 10px;
+}
+
+/* PC は 4列×2段、狭い画面は 2列 */
+.chains-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.chain-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    padding: 15px 10px;
+    border-radius: 2px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.chain-link:hover {
+    transform: translateY(-2px);
+    background: rgba(0, 243, 255, 0.1);
+    border-color: var(--neon-blue);
+    color: var(--neon-blue);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+}
+
+/* ---------------- エリアを選ぶ画面（都道府県ボタンで開く） ---------------- */
+.area-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 800px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: rgba(10, 16, 30, 0.95);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--neon-blue);
+    border-radius: 12px;
+    box-shadow: 0 0 50px rgba(0, 243, 255, 0.2);
+    z-index: 2000;
+    padding: 40px;
+    animation: areaModalIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+/* 開くときに少し小さい状態からふわっと出す */
+@keyframes areaModalIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    z-index: 1999;
+}
+
+.area-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 15px;
+}
+
+.area-modal-title {
+    font-size: 1.8rem;
+    color: #fff;
+    text-shadow: 0 0 10px var(--neon-blue);
+    margin: 0;
+}
+
+.close-modal-btn {
+    flex-shrink: 0;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ddd;
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 10px 22px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.close-modal-btn:hover {
+    color: #fff;
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.area-section {
+    margin-bottom: 40px;
+}
+
+.area-section-title {
+    font-size: 1.3rem;
+    color: var(--theater-pink);
+    margin: 0 0 20px;
+    display: inline-block;
+    border-bottom: 2px solid var(--theater-pink);
+    padding-bottom: 5px;
+}
+
+.area-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 15px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    padding-bottom: 15px;
+}
+
+/* 行の見出し（あ・か・さ…） */
+.area-row-label {
+    width: 50px;
+    font-weight: bold;
+    color: var(--neon-blue);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    text-align: center;
+    background: rgba(0, 243, 255, 0.1);
+    border-radius: 4px;
+    margin-right: 15px;
+    padding: 2px 0;
+}
+
+.area-row-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    flex: 1;
+}
+
+.area-link {
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.95rem;
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    transition: 0.2s;
+}
+
+.area-link:hover {
+    background: rgba(0, 243, 255, 0.2);
+    border-color: var(--neon-blue);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+/* ---------------- スマホ ---------------- */
+@media (max-width: 900px) {
+    .chains-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .region-container {
+        grid-template-columns: 1fr;
+    }
+
+    .current-location-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 16px 20px;
+        font-size: 1.05rem;
+    }
+
+    /* 指で押しやすい大きさにする */
+    .pref-btn {
+        min-width: 64px;
+        min-height: 44px;
+    }
+
+    .area-link {
+        padding: 10px 14px;
+    }
+
+    .area-modal {
+        width: calc(100% - 24px);
+        padding: 20px;
+    }
+
+    .area-modal-title {
+        font-size: 1.3rem;
+    }
+
+    .area-row-label {
+        width: 36px;
+        margin-right: 10px;
+    }
+
+    .photo-marquee-full,
+    .marquee-item {
+        height: 150px;
+    }
+
+    .marquee-item {
+        width: 260px;
+    }
 }
