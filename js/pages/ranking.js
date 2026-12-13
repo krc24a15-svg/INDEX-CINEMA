@@ -1,7 +1,7 @@
 // =============================================================
 // ランキングページ（ranking.php）
 // =============================================================
-// タブ：国内人気 / 海外人気 / 歴代日本興収 / 歴代世界興収 / 視聴数順
+// タブ：邦画の人気 / 洋画の人気 / 歴代日本興収 / 歴代世界興収
 // 1ページ目だけ、上位3作品を大きく表示する。
 
 import { setText } from "../core/utils.js";
@@ -15,12 +15,19 @@ import { renderPagination } from "../components/pagination.js";
 import { JP_BOX_OFFICE } from "../data/box-office.js";
 
 const PER_PAGE = 20;
+/** TMDB から取るタブで、何ページ（1ページ20作品）まで見せるか */
+const MAX_PAGES = 10;
 
-/** TMDB で並べ替えるタブの条件 */
+/**
+ * TMDB で並べ替えるタブの条件
+ *   邦画の人気・洋画の人気 ＝ 元の言語が日本語か／それ以外かで分け、TMDB の「今の注目度」順。
+ *   以前の「国内人気」は20作品ずつ取ってから、その中だけを独自の点数で並べ替えていたため、
+ *   2ページ目の作品のほうが点数が高い（順位が逆転する）ことがあった。
+ *   評価の数がほとんどない作品は除く（20件以上）。
+ */
 const DISCOVER_QUERIES = {
-    jp_pop: { with_original_language: "ja", sort_by: "popularity.desc", "vote_count.gte": 200 },
-    world_pop: { without_original_language: "ja", sort_by: "popularity.desc" },
-    view_count: { sort_by: "vote_count.desc" },
+    jp_pop: { with_original_language: "ja", sort_by: "popularity.desc", "vote_count.gte": 20 },
+    world_pop: { without_original_language: "ja", sort_by: "popularity.desc", "vote_count.gte": 20 },
 };
 
 /**
@@ -30,9 +37,6 @@ const DISCOVER_QUERIES = {
 const BOX_OFFICE_LISTS = {
     jp_box: JP_BOX_OFFICE,
 };
-
-/** 歴代世界興収は TMDB の興行収入の順で自動。上位何ページ（1ページ20作品）まで見せるか */
-const WORLD_BOX_MAX_PAGES = 10;
 
 let currentType = "jp_pop";
 let currentPage = 1;
@@ -59,19 +63,6 @@ function initTabs() {
             loadRanking();
         });
     });
-}
-
-/**
- * 「国内人気」の並べ替え用の点数（IMDb の加重平均 + 投票数のボーナス）
- * 票が少ない作品は、評価が高くても全体の平均に引き寄せられる。
- */
-function rankingScore(m) {
-    const votes = m.vote_count;
-    if (votes < 50) return -100;
-    const minVotes = 500;
-    const average = 6.0;
-    const weighted = (votes / (votes + minVotes)) * m.vote_average + (minVotes / (votes + minVotes)) * average;
-    return weighted + Math.log10(votes) * 1.5;
 }
 
 /** 興行収入リストのタイトルを TMDB の映画情報に変える（見つからなくても順位は残す） */
@@ -103,20 +94,18 @@ async function loadWorldBoxOffice() {
             en: `${Math.round(movie.revenue / 1e6).toLocaleString("en-US")}M`,
         }),
     }));
-    return { movies, totalPages: Math.min(data.total_pages, WORLD_BOX_MAX_PAGES) };
+    return { movies, totalPages: Math.min(data.total_pages, MAX_PAGES) };
 }
 
 async function loadDiscover(type) {
     const data = await tmdb("/discover/movie", {
         language: apiLang(), include_adult: "false", page: currentPage, ...DISCOVER_QUERIES[type],
     });
-    const movies = withoutAdult(data.results);
-    if (type === "jp_pop") movies.sort((a, b) => rankingScore(b) - rankingScore(a));
-    return { movies, totalPages: data.total_pages };
+    return { movies: withoutAdult(data.results), totalPages: Math.min(data.total_pages, MAX_PAGES) };
 }
 
 async function loadRanking() {
-    el.loading.style.display = "block";
+    el.loading.hidden = false;
     el.top3.innerHTML = "";
     el.top3.style.display = "none";
     el.grid.innerHTML = "";
@@ -128,7 +117,7 @@ async function loadRanking() {
             : BOX_OFFICE_LISTS[currentType]
                 ? await loadBoxOffice(BOX_OFFICE_LISTS[currentType])
                 : await loadDiscover(currentType);
-        el.loading.style.display = "none";
+        el.loading.hidden = true;
 
         if (movies.length === 0) {
             showMessage(el.grid, "データが見つかりませんでした。");
@@ -156,7 +145,7 @@ async function loadRanking() {
         });
     } catch (err) {
         console.error(err);
-        el.loading.style.display = "none";
+        el.loading.hidden = true;
         showMessage(el.grid, "エラーが発生しました。", "color:#fff;");
     }
 }
@@ -165,7 +154,7 @@ async function loadRanking() {
 function scoreHtml(movie) {
     return movie.custom_revenue
         ? scoreLine(`💰 ${movie.custom_revenue}`, "div")
-        : scoreLine(`⭐ ${movie.vote_average}`, "div");
+        : scoreLine(`⭐ ${Number(movie.vote_average || 0).toFixed(1)}`, "div");
 }
 
 /** 公開中・公開予定は自動判定（以前は興行収入リストに手で「公開中」と書いていた） */
@@ -201,12 +190,12 @@ function showGrid(movies, startRank, lists) {
 function updatePageText() {
     const t = pickLang({
         ja: {
-            pageTitle: "映画ランキング", tabJpPop: "国内人気", tabWorldPop: "海外人気", tabJpBox: "歴代日本興収",
-            tabWorldBox: "歴代世界興収", tabViewCount: "視聴数順", loading: "読み込み中...",
+            pageTitle: "映画ランキング", tabJpPop: "邦画の人気", tabWorldPop: "洋画の人気", tabJpBox: "歴代日本興収",
+            tabWorldBox: "歴代世界興収", loading: "読み込み中...",
         },
         en: {
-            pageTitle: "Movie Ranking", tabJpPop: "Popular in Japan", tabWorldPop: "Global Popular", tabJpBox: "JP Box Office",
-            tabWorldBox: "World Box Office", tabViewCount: "Most Viewed", loading: "Loading...",
+            pageTitle: "Movie Ranking", tabJpPop: "Popular Japanese", tabWorldPop: "Popular International", tabJpBox: "JP Box Office",
+            tabWorldBox: "World Box Office", loading: "Loading...",
         },
     });
     setText("text-pageTitle", t.pageTitle);
@@ -214,6 +203,5 @@ function updatePageText() {
     setText("tab-world-pop", t.tabWorldPop);
     setText("tab-jp-box", t.tabJpBox);
     setText("tab-world-box", t.tabWorldBox);
-    setText("tab-view-count", t.tabViewCount);
     setText("text-loading", t.loading);
 }

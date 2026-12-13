@@ -192,6 +192,9 @@
 
 /* 4位〜20位のグリッド */
 .ranking-grid {
+    /* 親（body）は中身を中央にそろえる並べ方なので、幅を決めないと
+       カードが全部入る幅まで広がり、スマホでページが横に押し広げられていた */
+    width: 100%;
     display: grid;
     /* スマホ・タブレット向け（自動調整） */
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -215,42 +218,65 @@
 
 /* スマホ対応 */
 @media (max-width: 768px) {
+    /* 表彰台は横並びのまま小さくする（縦に並べると大きなポスター3枚でスクロールが長くなる） */
     .top3-container {
-        flex-direction: column;
-        align-items: center;
-        margin-top: 40px;
+        gap: 8px;
+        margin: 70px auto 40px;
+        padding: 0 10px;
     }
 
     .rank-1 {
-        order: 1;
-        width: 80%;
-        margin-bottom: 20px;
+        width: 38%;
     }
 
-    .rank-2 {
-        order: 2;
-        width: 60%;
-    }
-
+    .rank-2,
     .rank-3 {
-        order: 3;
-        width: 60%;
+        width: 29%;
+    }
+
+    .top-card-wrapper h3 {
+        font-size: 0.8rem;
+    }
+
+    .rank-badge-large {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+        top: -14px;
+    }
+
+    .rank-1 .rank-badge-large {
+        width: 50px;
+        height: 50px;
+        font-size: 1.6rem;
+        top: -24px;
     }
 
     .crown-icon {
-        top: -50px;
-        font-size: 2.5rem;
+        top: -58px;
+        font-size: 2rem;
     }
 
+    /* タブは 2×2 に並べる */
     .ranking-tabs {
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 24px auto;
+        padding: 0 12px;
     }
 
     .ranking-tab {
-        width: 80%;
-        text-align: center;
+        padding: 10px 8px;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+
+    /* 4位から下は2列 */
+    .ranking-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        padding: 0 12px;
     }
 }
 
