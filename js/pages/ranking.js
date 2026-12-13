@@ -1,7 +1,7 @@
 // =============================================================
 // ランキングページ（ranking.php）
 // =============================================================
-// タブ：邦画の定番 / 洋画の定番 / 歴代日本興収 / 歴代世界興収
+// タブ：邦画の名作 / 洋画の名作 / 歴代日本興収 / 歴代世界興収
 // 1ページ目だけ、上位3作品を大きく表示する。
 
 import { setText } from "../core/utils.js";
@@ -19,20 +19,20 @@ const PER_PAGE = 20;
 const MAX_PAGES = 10;
 
 /**
- * 定番タブの条件
- *   邦画の定番・洋画の定番 ＝ 元の言語が日本語か／それ以外かで分ける。
+ * 名作タブの条件
+ *   邦画の名作・洋画の名作 ＝ 元の言語が日本語か／それ以外かで分ける。
  *   並べ方は「評価の数」と「点数」の両方を使う（weightedScore）。
  *   TMDB はどちらか一方の順にしか並べられないので、評価の数が多い上位 MAX_PAGES ページ分を
  *   まとめて取ってから、ここで全体を並べ替えてページに分ける
  *   （20作品ずつ取ってその中だけ並べ替えると、ページをまたいで順位が逆転するため）。
  */
-const CLASSIC_QUERIES = {
-    jp_classic: { with_original_language: "ja", sort_by: "vote_count.desc" },
-    world_classic: { without_original_language: "ja", sort_by: "vote_count.desc" },
+const MASTERPIECE_QUERIES = {
+    jp_masterpiece: { with_original_language: "ja", sort_by: "vote_count.desc" },
+    world_masterpiece: { without_original_language: "ja", sort_by: "vote_count.desc" },
 };
 
-/** 並べ替え済みの定番リスト（タブ・言語ごとに1回だけ作る） */
-const classicCache = new Map();
+/** 並べ替え済みの名作リスト（タブ・言語ごとに1回だけ作る） */
+const masterpieceCache = new Map();
 
 /**
  * 自前のリストで並べるタブ
@@ -42,7 +42,7 @@ const BOX_OFFICE_LISTS = {
     jp_box: JP_BOX_OFFICE,
 };
 
-let currentType = "jp_classic";
+let currentType = "jp_masterpiece";
 let currentPage = 1;
 
 const el = {
@@ -120,16 +120,16 @@ function median(numbers) {
     return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-async function loadClassics(type) {
+async function loadMasterpieces(type) {
     const key = `${type}:${apiLang()}`;
-    if (!classicCache.has(key)) {
+    if (!masterpieceCache.has(key)) {
         const pages = await Promise.all(Array.from({ length: MAX_PAGES }, (_, i) => tmdb("/discover/movie", {
-            language: apiLang(), include_adult: "false", page: i + 1, ...CLASSIC_QUERIES[type],
+            language: apiLang(), include_adult: "false", page: i + 1, ...MASTERPIECE_QUERIES[type],
         })));
         // 同じ作品がページの境目で2回出ることがあるので、IDで重複を除く。
         // TMDB の「日本語以外」の指定をすり抜けて『千と千尋の神隠し』が洋画に混ざったので、
         // 元の言語をここでも確かめる
-        const wantJapanese = type === "jp_classic";
+        const wantJapanese = type === "jp_masterpiece";
         const byId = new Map();
         for (const movie of withoutAdult(pages.flatMap(page => page.results))) {
             if ((movie.original_language === "ja") === wantJapanese) byId.set(movie.id, movie);
@@ -138,12 +138,12 @@ async function loadClassics(type) {
 
         const average = pool.reduce((sum, movie) => sum + movie.vote_average, 0) / pool.length;
         const minVotes = median(pool.map(movie => movie.vote_count));
-        classicCache.set(key, pool
+        masterpieceCache.set(key, pool
             .map(movie => ({ movie, score: weightedScore(movie, average, minVotes) }))
             .sort((a, b) => b.score - a.score)
             .map(({ movie }) => movie));
     }
-    const sorted = classicCache.get(key);
+    const sorted = masterpieceCache.get(key);
     return {
         movies: sorted.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE),
         totalPages: Math.ceil(sorted.length / PER_PAGE),
@@ -162,7 +162,7 @@ async function loadRanking() {
             ? await loadWorldBoxOffice()
             : BOX_OFFICE_LISTS[currentType]
                 ? await loadBoxOffice(BOX_OFFICE_LISTS[currentType])
-                : await loadClassics(currentType);
+                : await loadMasterpieces(currentType);
         el.loading.hidden = true;
 
         if (movies.length === 0) {
@@ -203,9 +203,9 @@ function scoreHtml(movie) {
         : scoreLine(`⭐ ${Number(movie.vote_average || 0).toFixed(1)}${voteCountText(movie)}`, "div");
 }
 
-/** 定番タブは評価の数も順位に使うので、点数の横に件数も出す */
+/** 名作タブは評価の数も順位に使うので、点数の横に件数も出す */
 function voteCountText(movie) {
-    if (!CLASSIC_QUERIES[currentType] || !movie.vote_count) return "";
+    if (!MASTERPIECE_QUERIES[currentType] || !movie.vote_count) return "";
     return pickLang({
         ja: `（${movie.vote_count.toLocaleString("ja-JP")}件）`,
         en: ` (${movie.vote_count.toLocaleString("en-US")})`,
@@ -245,17 +245,17 @@ function showGrid(movies, startRank, lists) {
 function updatePageText() {
     const t = pickLang({
         ja: {
-            pageTitle: "映画ランキング", tabJpClassic: "邦画の定番", tabWorldClassic: "洋画の定番", tabJpBox: "歴代日本興収",
+            pageTitle: "映画ランキング", tabJpMasterpiece: "邦画の名作", tabWorldMasterpiece: "洋画の名作", tabJpBox: "歴代日本興収",
             tabWorldBox: "歴代世界興収", loading: "読み込み中...",
         },
         en: {
-            pageTitle: "Movie Ranking", tabJpClassic: "Japanese Classics", tabWorldClassic: "International Classics", tabJpBox: "JP Box Office",
+            pageTitle: "Movie Ranking", tabJpMasterpiece: "Japanese Masterpieces", tabWorldMasterpiece: "International Masterpieces", tabJpBox: "JP Box Office",
             tabWorldBox: "World Box Office", loading: "Loading...",
         },
     });
     setText("text-pageTitle", t.pageTitle);
-    setText("tab-jp-classic", t.tabJpClassic);
-    setText("tab-world-classic", t.tabWorldClassic);
+    setText("tab-jp-masterpiece", t.tabJpMasterpiece);
+    setText("tab-world-masterpiece", t.tabWorldMasterpiece);
     setText("tab-jp-box", t.tabJpBox);
     setText("tab-world-box", t.tabWorldBox);
     setText("text-loading", t.loading);
