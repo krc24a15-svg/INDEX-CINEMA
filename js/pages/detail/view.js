@@ -7,6 +7,7 @@ import { isEnglish } from "../../core/lang.js";
 import { imageUrl } from "../../core/tmdb.js";
 import { genreDisplayName } from "../../data/genres.js";
 import { SHARE_SERVICES, shareText } from "../../core/share.js";
+import { genreMoviesUrl } from "../genre-url.js";
 
 /**
  * シェアのボタン（X・Facebook・LINE は押すとすぐ投稿画面が開く。文章はテンプレートから作る）
@@ -89,7 +90,7 @@ function specs(detail, t) {
 export function detailHtml({ detail, credits, trailer }, t) {
     const genreTags = (detail.genres || []).map(g => {
         const name = genreDisplayName(g.name);
-        return `<a href="genre-movies.php?genreId=${g.id}&genreName=${encodeURIComponent(name)}" class="genre-tag-simple">${escapeHtml(name)}</a>`;
+        return `<a href="${genreMoviesUrl([g.id])}" class="genre-tag-simple">${escapeHtml(name)}</a>`;
     }).join("");
 
     const castHtml = credits.cast.slice(0, 10).map(c => `

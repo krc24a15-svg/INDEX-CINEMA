@@ -22,6 +22,13 @@
   animation: flicker 3s infinite alternate;
 }
 
+/* 動きを減らす設定の人には、見出しを点滅させない */
+@media (prefers-reduced-motion: reduce) {
+  #pageTitle {
+    animation: none;
+  }
+}
+
 /* フリッカーアニメーション */
 @keyframes flicker {
 
@@ -49,7 +56,8 @@
   }
 }
 
-h3 {
+/* 「最大3つまで選べます」 */
+.genre-note {
   text-align: center;
   color: var(--neon-pink);
   font-family: var(--font-body);
@@ -66,8 +74,8 @@ h3 {
   gap: 15px;
 }
 
-h3::before,
-h3::after {
+.genre-note::before,
+.genre-note::after {
   content: "";
   display: block;
   width: 30px;
@@ -76,8 +84,11 @@ h3::after {
   box-shadow: 0 0 5px var(--neon-pink);
 }
 
-/* ジャンルリストコンテナ */
+/* ジャンルのボタンの並び
+   width: 100% がないと、ページ本体が中身の幅に合わせて縮む並べ方なので最大幅（1200px）まで広がり、
+   スマホでも6列のまま右側が画面の外に切れていた */
 .genre-list {
+  width: 100%;
   list-style: none;
   padding: 0 20px;
   margin: 0 auto 50px;
@@ -89,12 +100,6 @@ h3::after {
 
 .genre-list li {
   margin: 0;
-}
-
-/* JSが自動挿入するPタグのリセット */
-.genre-list li p {
-  margin: 0;
-  height: 100%;
 }
 
 /* ジャンルボタン (JSのclass指定バグを回避するため、タグ階層で指定) */
@@ -193,8 +198,8 @@ h3::after {
   outline-offset: -6px;
 }
 
-/* 検索結果表示エリア (#kensaku1) - モニター風 */
-#kensaku1 {
+/* 選んでいるジャンル・お知らせ（モニター風） */
+.genre-status {
   max-width: 800px;
   margin: 0 auto 40px;
   padding: 25px;
@@ -218,35 +223,16 @@ h3::after {
   position: relative;
 }
 
-/* ラベル "STATUS" */
-#kensaku1::after {
-  content: "SELECTION STATUS";
-  position: absolute;
-  bottom: -10px;
-  right: 10px;
-  font-size: 0.7rem;
-  color: var(--neon-pink);
-  background: var(--bg-dark);
-  padding: 0 5px;
-  font-family: var(--font-display);
-}
-
-/* 検索実行ボタン周り */
-.genre-button {
-  padding: 0;
+/* 検索ボタンの置き場所 */
+.genre-search-area {
+  width: 100%;
   margin: 0 auto 80px;
   display: flex;
   justify-content: center;
-  list-style: none;
-  width: 100%;
-}
-
-.genre-button a {
-  text-decoration: none;
 }
 
 /* 検索実行ボタン */
-.genre-button .open-button {
+.genre-search-area .open-button {
   min-width: 300px;
   padding: 20px 40px;
   font-size: 1.5rem;
@@ -275,7 +261,7 @@ h3::after {
 }
 
 /* ボタン背景のスライドアニメーション用 */
-.genre-button .open-button::before {
+.genre-search-area .open-button::before {
   content: "";
   position: absolute;
   top: 0;
@@ -288,11 +274,11 @@ h3::after {
   z-index: -1;
 }
 
-.genre-button .open-button:hover::before {
+.genre-search-area .open-button:hover::before {
   transform: translateX(0);
 }
 
-.genre-button .open-button:hover {
+.genre-search-area .open-button:hover {
   color: #000;
   box-shadow:
     0 0 30px var(--neon-blue),
@@ -302,8 +288,24 @@ h3::after {
   transform: scale(1.05);
 }
 
+/* ジャンルを1つも選んでいないときは押せない */
+.genre-search-area .open-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.genre-search-area .open-button:disabled:hover {
+  color: var(--neon-blue);
+  box-shadow: none;
+  transform: none;
+}
+
+.genre-search-area .open-button:disabled:hover::before {
+  transform: translateX(-100%);
+}
+
 /* Active時の沈み込み */
-.genre-button .open-button:active {
+.genre-search-area .open-button:active {
   transform: scale(0.98);
 }
 
@@ -318,7 +320,7 @@ h3::after {
     font-size: 2rem;
   }
 
-  .genre-button .open-button {
+  .genre-search-area .open-button {
     min-width: 200px;
     font-size: 1.2rem;
     padding: 15px 30px;

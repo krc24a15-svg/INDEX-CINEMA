@@ -2,6 +2,9 @@
 // ジャンル
 // =============================================================
 
+import { tmdb } from "../core/tmdb.js";
+import { apiLang, getLang } from "../core/lang.js";
+
 /** TMDB の日本語ジャンル名のうち、不自然な訳を直す */
 const GENRE_NAME_FIXES = {
     "サイエンスフィクション": "SF",
@@ -14,6 +17,17 @@ const GENRE_NAME_FIXES = {
 
 export function genreDisplayName(name) {
     return GENRE_NAME_FIXES[name] || name;
+}
+
+/**
+ * 映画のジャンル一覧（今の言語の名前で、あいうえお順・ABC順）
+ * @returns {Promise<{ id: number, name: string }[]>}
+ */
+export async function fetchMovieGenres() {
+    const data = await tmdb("/genre/movie/list", { language: apiLang() });
+    return data.genres
+        .map(g => ({ id: g.id, name: genreDisplayName(g.name) }))
+        .sort((a, b) => a.name.localeCompare(b.name, getLang()));
 }
 
 /** TMDB の映画ジャンルID（「あなたへのおすすめ」で好みのジャンルを数えるのに使う） */
