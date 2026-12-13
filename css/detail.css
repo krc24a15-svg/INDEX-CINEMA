@@ -1643,34 +1643,33 @@ body {
     background: rgba(0,0,0,0.5);
 }
 
-/* SNS Buttons */
-.sns-share-row {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 15px;
+/* 「この映画をシェアする」ボタン（押すとシェア画面が開く。画面の見た目は css/style.css の .share-dialog） */
+.share-section-title {
+    margin-top: 40px;
 }
-.sns-box-btn {
-    display: flex;
+
+.share-open-btn {
+    display: inline-flex;
     align-items: center;
     gap: 10px;
-    color: #aaa;
-    text-decoration: none;
-    font-size: 0.9rem;
-    padding: 8px 16px;
-    border: 1px solid #444;
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #ddd;
+    border: 1px solid #555;
     border-radius: 4px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
     transition: all 0.3s;
-    background: rgba(255,255,255,0.05);
 }
-.sns-box-btn svg { width: 18px; height: 18px; fill: currentColor; }
-.sns-box-btn span { font-weight: bold; }
 
-.sns-box-btn:hover { background: #fff; color: #000; border-color: #fff; box-shadow: 0 0 15px rgba(255,255,255,0.5); }
-.sns-box-btn.x-btn:hover { color: #000; }
-.sns-box-btn.fb-btn:hover { color: #1877F2; }
-.sns-box-btn.line-btn:hover { color: #06C755; }
-.sns-box-btn.insta-btn:hover { color: #E1306C; }
+.share-open-btn:hover {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+}
 
 /* 予告編エリア (特大) */
 .bottom-trailer-area {

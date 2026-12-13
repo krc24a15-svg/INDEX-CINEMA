@@ -230,6 +230,14 @@ function initSearch() {
     });
 }
 
+/** メニューの「このサイトをシェア」。シェア画面の部品は、押されたときに初めて読み込む（ふだんのページを軽くする） */
+function initShareSite() {
+    document.getElementById("shareSiteBtn")?.addEventListener("click", async () => {
+        const { openShareDialog } = await import("../components/share-dialog.js");
+        openShareDialog({ type: "site", title: "INDEX CINEMA", url: new URL("index.php", location.href).href });
+    });
+}
+
 // ----------------------------------------------------------------
 // 起動
 // ----------------------------------------------------------------
@@ -242,3 +250,4 @@ initMenu();
 initHeaderTools();
 initUserMenu();
 initSearch();
+initShareSite();

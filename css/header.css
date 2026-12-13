@@ -241,28 +241,32 @@
 /* ===== レイアウトの調整 ===== */
 /* SNSリンク・ヘッダーの並び方など */
 
-.sns-links-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 24px;
+/* メニューの一番下の「このサイトをシェア」（押すとシェア画面が開く） */
+.menu-share {
     margin-top: 30px;
-    padding-bottom: 20px;
+    padding: 0 20px 20px;
+    text-align: center;
 }
-.sns-link {
+.menu-share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    background: transparent;
     color: #ccc;
-    font-size: 28px;
-    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
     transition: all 0.3s ease;
 }
-.sns-link:hover {
-    color: #fff;
-    transform: scale(1.1);
+.menu-share-btn:hover {
+    color: var(--neon-blue);
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.3);
 }
-.sns-link i.fa-x-twitter:hover { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.8); }
-.sns-link i.fa-instagram:hover { color: #d62976; text-shadow: 0 0 10px rgba(214,41,118,0.8); }
-.sns-link i.fa-facebook:hover { color: #1877f2; text-shadow: 0 0 10px rgba(24,119,242,0.8); }
-.sns-link i.fa-line:hover { color: #00c300; text-shadow: 0 0 10px rgba(0,195,0,0.8); }
 
 /* 検索ボックスとボタンをくっつけるスタイル */
 .search-container {
