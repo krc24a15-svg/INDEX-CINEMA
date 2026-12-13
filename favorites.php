@@ -1,5 +1,6 @@
 <?php
-$pageTitle = 'お気に入り';
+require_once __DIR__ . '/includes/bootstrap.php'; // t()（言語ごとの文言）を使うため先に読み込む
+$pageTitle = t('menu.favorites');
 $pageCss   = ['search', 'my-list'];
 $pageJs    = ['my-list'];
 $bodyData  = ['list' => 'favorites'];
@@ -10,13 +11,17 @@ require __DIR__ . '/partials/header.php';
 
     <h1 id="pageTitle" data-tag="FAVORITES"><span id="text-pageTitle">❤️ お気に入り映画</span></h1>
 
-    <div id="loginRequiredMessage" style="display:none;">
+    <!-- 下の3つは js/pages/my-list.js が、ログインしているか・登録があるかで1つだけ表示する -->
+    <div id="loginRequiredMessage" class="list-message" hidden>
         <p><span id="text-loginReq">お気に入り機能を利用するにはログインが必要です。</span></p>
-        <button data-href="login_register.php?mode=login" class="btn">LOGIN</button>
+        <!-- ログインしたら、このページに戻ってくる -->
+        <a href="login_register.php?mode=login&amp;redirect=favorites.php" class="btn" id="text-loginBtn">ログイン</a>
     </div>
 
-    <div id="movieList" class="movie-grid"></div>
-    <p id="noFavMessage" style="padding-left: 20px; display:none;"><span id="text-noFav">お気に入りに登録された映画はありません。</span></p>
+    <p id="noFavMessage" class="list-message" hidden><span id="text-noFav">お気に入りに登録された映画はありません。</span></p>
+
+    <div id="movieList" class="movie-grid" hidden></div>
+    <p id="failedMessage" class="list-note" hidden></p>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
 </body>
