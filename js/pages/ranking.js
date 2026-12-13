@@ -19,16 +19,20 @@ const PER_PAGE = 20;
 const MAX_PAGES = 10;
 
 /**
- * TMDB で並べ替えるタブの条件
- *   邦画の定番・洋画の定番 ＝ 元の言語が日本語か／それ以外かで分け、「評価を付けた人の数」が多い順。
- *   評価の数は、公開から長い間たくさんの人に観られてきた作品ほど多くなるので、
- *   「今の注目度」順（公開中の新作が上に来る。ホームの「今話題」で見られる）と違い、
- *   長く愛されている作品が上に来て、順位も日によってほとんど変わらない。
+ * 定番タブの条件
+ *   邦画の定番・洋画の定番 ＝ 元の言語が日本語か／それ以外かで分ける。
+ *   並べ方は「評価の数」と「点数」の両方を使う（weightedScore）。
+ *   TMDB はどちらか一方の順にしか並べられないので、評価の数が多い上位 MAX_PAGES ページ分を
+ *   まとめて取ってから、ここで全体を並べ替えてページに分ける
+ *   （20作品ずつ取ってその中だけ並べ替えると、ページをまたいで順位が逆転するため）。
  */
-const DISCOVER_QUERIES = {
+const CLASSIC_QUERIES = {
     jp_classic: { with_original_language: "ja", sort_by: "vote_count.desc" },
     world_classic: { without_original_language: "ja", sort_by: "vote_count.desc" },
 };
+
+/** 並べ替え済みの定番リスト（タブ・言語ごとに1回だけ作る） */
+const classicCache = new Map();
 
 /**
  * 自前のリストで並べるタブ
@@ -97,11 +101,53 @@ async function loadWorldBoxOffice() {
     return { movies, totalPages: Math.min(data.total_pages, MAX_PAGES) };
 }
 
-async function loadDiscover(type) {
-    const data = await tmdb("/discover/movie", {
-        language: apiLang(), include_adult: "false", page: currentPage, ...DISCOVER_QUERIES[type],
-    });
-    return { movies: withoutAdult(data.results), totalPages: Math.min(data.total_pages, MAX_PAGES) };
+/**
+ * 評価の数と点数を合わせた点数（ベイズ平均。IMDb のトップ250と同じ考え方）
+ *   点数 ＝ (v ÷ (v + m)) × R ＋ (m ÷ (v + m)) × C
+ *     R ＝ その作品の点数、v ＝ その作品の評価の数
+ *     C ＝ 候補全体の平均点、m ＝ 候補の評価の数の真ん中の値（中央値）
+ *   評価が少ない作品ほど点数が全体の平均点 C に引き寄せられる。
+ *   「1人だけが10点を付けた作品」が上に来ず、点数が高くて評価も多い作品が上に来る。
+ */
+function weightedScore(movie, average, minVotes) {
+    const v = movie.vote_count, r = movie.vote_average;
+    return (v / (v + minVotes)) * r + (minVotes / (v + minVotes)) * average;
+}
+
+function median(numbers) {
+    const sorted = [...numbers].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+async function loadClassics(type) {
+    const key = `${type}:${apiLang()}`;
+    if (!classicCache.has(key)) {
+        const pages = await Promise.all(Array.from({ length: MAX_PAGES }, (_, i) => tmdb("/discover/movie", {
+            language: apiLang(), include_adult: "false", page: i + 1, ...CLASSIC_QUERIES[type],
+        })));
+        // 同じ作品がページの境目で2回出ることがあるので、IDで重複を除く。
+        // TMDB の「日本語以外」の指定をすり抜けて『千と千尋の神隠し』が洋画に混ざったので、
+        // 元の言語をここでも確かめる
+        const wantJapanese = type === "jp_classic";
+        const byId = new Map();
+        for (const movie of withoutAdult(pages.flatMap(page => page.results))) {
+            if ((movie.original_language === "ja") === wantJapanese) byId.set(movie.id, movie);
+        }
+        const pool = [...byId.values()];
+
+        const average = pool.reduce((sum, movie) => sum + movie.vote_average, 0) / pool.length;
+        const minVotes = median(pool.map(movie => movie.vote_count));
+        classicCache.set(key, pool
+            .map(movie => ({ movie, score: weightedScore(movie, average, minVotes) }))
+            .sort((a, b) => b.score - a.score)
+            .map(({ movie }) => movie));
+    }
+    const sorted = classicCache.get(key);
+    return {
+        movies: sorted.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE),
+        totalPages: Math.ceil(sorted.length / PER_PAGE),
+    };
 }
 
 async function loadRanking() {
@@ -116,7 +162,7 @@ async function loadRanking() {
             ? await loadWorldBoxOffice()
             : BOX_OFFICE_LISTS[currentType]
                 ? await loadBoxOffice(BOX_OFFICE_LISTS[currentType])
-                : await loadDiscover(currentType);
+                : await loadClassics(currentType);
         el.loading.hidden = true;
 
         if (movies.length === 0) {
@@ -154,7 +200,16 @@ async function loadRanking() {
 function scoreHtml(movie) {
     return movie.custom_revenue
         ? scoreLine(`💰 ${movie.custom_revenue}`, "div")
-        : scoreLine(`⭐ ${Number(movie.vote_average || 0).toFixed(1)}`, "div");
+        : scoreLine(`⭐ ${Number(movie.vote_average || 0).toFixed(1)}${voteCountText(movie)}`, "div");
+}
+
+/** 定番タブは評価の数も順位に使うので、点数の横に件数も出す */
+function voteCountText(movie) {
+    if (!CLASSIC_QUERIES[currentType] || !movie.vote_count) return "";
+    return pickLang({
+        ja: `（${movie.vote_count.toLocaleString("ja-JP")}件）`,
+        en: ` (${movie.vote_count.toLocaleString("en-US")})`,
+    });
 }
 
 /** 公開中・公開予定は自動判定（以前は興行収入リストに手で「公開中」と書いていた） */
