@@ -3,7 +3,7 @@
 // =============================================================
 // 上から「あなたへのおすすめ」「上映中」「今話題」「定番の人気作」「INDEX CINEMA で今週人気」
 // 「公開予定」「高評価」「あなたのお気に入り」「あなたの後で見る」「ニュース」を横スクロールで並べる。
-// 今話題・定番・公開予定・高評価は「邦画｜洋画」のタブで切り替えられる。
+// 上映中・今話題・定番・公開予定・高評価は「邦画｜洋画」のタブで切り替えられる。
 
 import { escapeHtml, safeUrl, setText, shuffle, toIsoDate, yearOf } from "../core/utils.js";
 import { apiLang, pickLang } from "../core/lang.js";
@@ -14,7 +14,7 @@ import { getRecentViews } from "../core/view-history.js";
 import { createMovieCard, metaLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
 import { movieBadgeHtml, NOW_SHOWING_BADGE, UPCOMING_BADGE } from "../components/badge.js";
 import { initIntro } from "../components/poster-background.js";
-import { NOW_SHOWING_TITLES, HOME_NOW_SHOWING_COUNT } from "../data/now-showing.js";
+import { getNowShowing } from "../core/now-showing.js";
 import { FEATURED_POPULAR_TITLES } from "../data/featured.js";
 import { JP_BOX_OFFICE, WORLD_BOX_OFFICE } from "../data/box-office.js";
 import { MOVIE_GENRE_IDS, genreDisplayName } from "../data/genres.js";
@@ -60,7 +60,7 @@ loadNews();
  *   badge : (movie) => バッジHTML
  *   meta  : (movie) => タイトル下のHTML
  */
-async function showRow(containerId, movies, { badge = movieBadgeHtml, meta = () => "" } = {}) {
+async function showRow(containerId, movies, { badge, meta = () => "" } = {}) {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -68,7 +68,8 @@ async function showRow(containerId, movies, { badge = movieBadgeHtml, meta = () 
     const rowMovies = withPoster((movies || []).slice(0, ROW_SIZE));
 
     showCards(container, rowMovies.map(movie =>
-        createMovieCard(movie, { lists, badge: badge(movie), meta: meta(movie) })));
+        // badge を指定しなければ、カードが自動で決める（上映中のデータが後から届いても付け直せる）
+        createMovieCard(movie, { lists, badge: badge ? badge(movie) : undefined, meta: meta(movie) })));
 }
 
 /** 読み込み中 → 表示 → 失敗したらメッセージ、を共通化 */
@@ -87,12 +88,17 @@ async function loadRow(containerId, load, errorText = "読み込みエラーが�
 // 各セクション
 // ----------------------------------------------------------------
 
+/**
+ * 上映中 ＝ 今、日本の映画館で上映中と自動判定した作品（api/now_showing.php）
+ *   公開30日以内はすべて / 31〜90日は注目度の高い上位30作品
+ */
 function loadNowPlaying() {
-    return loadRow("nowPlaying", async () => {
-        const movies = await findMoviesByTitles(NOW_SHOWING_TITLES.slice(0, HOME_NOW_SHOWING_COUNT));
-        // 上映中リストから選んだ作品だけなので、必ず「公開中」
-        await showRow("nowPlaying", movies, { badge: () => NOW_SHOWING_BADGE });
-    }, "エラーが発生しました。");
+    return initTabbedRow("nowPlaying", {
+        desc: origin => homeTexts().nowPlayingDesc(origin),
+        load: async origin => (await getNowShowing())[origin],
+        // 上映中と判定した作品だけなので、必ず「公開中」
+        rowOptions: () => ({ badge: () => NOW_SHOWING_BADGE }),
+    });
 }
 
 // ----------------------------------------------------------------
@@ -486,6 +492,7 @@ function homeTexts() {
         ja: {
             recommend: "🍀 あなたへのおすすめ",
             nowPlaying: "🎥 上映中映画",
+            nowPlayingDesc: origin => `日本の映画館で上映中とみられる${origin === "jp" ? "邦画" : "洋画"}（公開30日以内の作品と、公開90日以内で話題の作品）`,
             popular: "🔥 今話題の映画",
             popularDesc: origin => `日本の映画館で公開から${POPULAR_DAYS}日以内の${origin === "jp" ? "邦画" : "洋画"}を、話題の大きい順に`,
             classics: "👑 定番の人気作",
@@ -506,6 +513,7 @@ function homeTexts() {
         en: {
             recommend: "🍀 Recommended for You",
             nowPlaying: "🎥 Now Showing",
+            nowPlayingDesc: origin => `${origin === "jp" ? "Japanese" : "Non-Japanese"} films likely showing in Japanese theaters (opened within 30 days, or popular within 90 days)`,
             popular: "🔥 Trending Now",
             popularDesc: origin => `${origin === "jp" ? "Japanese" : "Non-Japanese"} films released in Japanese theaters within the last ${POPULAR_DAYS} days, most talked-about first`,
             classics: "👑 All-Time Favorites",

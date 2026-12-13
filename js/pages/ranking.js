@@ -4,12 +4,13 @@
 // タブ：国内人気 / 海外人気 / 歴代日本興収 / 歴代世界興収 / 視聴数順
 // 1ページ目だけ、上位3作品を大きく表示する。
 
-import { setText, escapeHtml } from "../core/utils.js";
+import { setText } from "../core/utils.js";
 import { apiLang, pickLang } from "../core/lang.js";
 import { tmdb, searchMoviesByTitles, withoutAdult } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { createMovieCard, scoreLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
 import { movieBadgeHtml } from "../components/badge.js";
+import { getNowShowing } from "../core/now-showing.js";
 import { renderPagination } from "../components/pagination.js";
 import { JP_BOX_OFFICE, WORLD_BOX_OFFICE } from "../data/box-office.js";
 
@@ -75,7 +76,6 @@ async function loadBoxOffice(list) {
     const movies = pageItems.map((item, i) => ({
         ...(found[i] ?? { id: null, title: item.title, poster_path: null, vote_average: "-" }),
         custom_revenue: item.revenue,
-        badge_text: item.badge,
     }));
     return { movies, totalPages: Math.ceil(list.length / PER_PAGE) };
 }
@@ -107,7 +107,9 @@ async function loadRanking() {
             return;
         }
 
-        const lists = await getUserLists();
+        // 上位3作品はカード部品を使わずに作るので、「公開中」を正しく付けられるよう
+        // 上映中のデータ（自動判定）が届いてから表示する。失敗してもランキングは出す
+        const [lists] = await Promise.all([getUserLists(), getNowShowing().catch(() => null)]);
         if (currentPage === 1) {
             showTop3(movies.slice(0, 3), lists);
             showGrid(movies.slice(3), 4, lists);
@@ -138,8 +140,9 @@ function scoreHtml(movie) {
         : scoreLine(`⭐ ${movie.vote_average}`, "div");
 }
 
+/** 公開中・公開予定は自動判定（以前は興行収入リストに手で「公開中」と書いていた） */
 function badgeHtml(movie) {
-    return movie.badge_text ? `<div class="now-showing-badge">${escapeHtml(movie.badge_text)}</div>` : movieBadgeHtml(movie);
+    return movieBadgeHtml(movie);
 }
 
 function showTop3(movies, lists) {
