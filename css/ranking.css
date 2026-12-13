@@ -57,7 +57,7 @@
     /* 底辺を揃える */
     gap: 20px;
     /* 順位マークと王冠はカードの上にはみ出して置くので、上を広めに空ける */
-    margin: 130px auto 80px;
+    margin: 170px auto 80px;
     max-width: 800px;
     padding: 0 20px;
     position: relative;
@@ -115,10 +115,10 @@
     right: 8px;
 }
 
-/* 順位マーク：ポスターの題字を隠さないよう、ほとんどをカードの上にはみ出させる */
+/* 順位マーク：ポスターの題字や縁を隠さないよう、カードの上にぴったり乗せる（top ＝ マークの高さ分だけ上） */
 .rank-badge-large {
     position: absolute;
-    top: -48px;
+    top: -60px;
     left: 50%;
     transform: translateX(-50%);
     width: 60px;
@@ -141,9 +141,11 @@
     text-shadow: 2px 2px 0 #000;
 }
 
+/* 王冠：上下にふわふわ動いても「1」のマークに当たらない高さに置く */
 .crown-icon {
     position: absolute;
-    top: -122px;
+    top: -150px;
+    line-height: 1;
     left: 50%;
     transform: translateX(-50%) rotate(-10deg);
     font-size: 3rem;
@@ -179,7 +181,7 @@
     width: 80px;
     height: 80px;
     font-size: 2.5rem;
-    top: -68px;
+    top: -80px;
     /* Remove text shadow for gold background */
     text-shadow: none;
     filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.8));
@@ -246,7 +248,7 @@
     /* 表彰台は横並びのまま小さくする（縦に並べると大きなポスター3枚でスクロールが長くなる） */
     .top3-container {
         gap: 8px;
-        margin: 100px auto 40px;
+        margin: 120px auto 40px;
         padding: 0 10px;
     }
 
@@ -267,18 +269,18 @@
         width: 40px;
         height: 40px;
         font-size: 1.2rem;
-        top: -32px;
+        top: -40px;
     }
 
     .rank-1 .rank-badge-large {
         width: 50px;
         height: 50px;
         font-size: 1.6rem;
-        top: -42px;
+        top: -50px;
     }
 
     .crown-icon {
-        top: -82px;
+        top: -92px;
         font-size: 2rem;
     }
 
