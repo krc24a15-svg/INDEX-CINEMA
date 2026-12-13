@@ -967,6 +967,12 @@ body.page-favorites #pageTitle {
   margin: 0 20px;
 }
 
+/* ページのタブは、ホームの段の横に置く小さなタブより大きくする（見出しの下の主役で、小さいと見づらかった） */
+.page-controls .row-tabs button {
+  padding: 10px 28px;
+  font-size: 1.05rem;
+}
+
 /* スマホ：ページの見出しと「邦画｜洋画」タブ */
 @media (max-width: 600px) {
   #pageTitle,
@@ -985,5 +991,11 @@ body.page-favorites #pageTitle {
   .row-tabs button {
     min-height: 40px;
     padding: 8px 18px;
+  }
+
+  .page-controls .row-tabs button {
+    min-height: 44px;
+    padding: 10px 20px;
+    font-size: 1rem;
   }
 }
