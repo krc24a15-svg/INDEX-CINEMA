@@ -3,8 +3,7 @@
 /* 公開予定ページ（upcoming.php）専用 */
 
 /* 公開月で絞り込むボタン（「すべて (62)｜2026年 12月 (8)｜2027年 1月 (18) …」）
-   ボタン1つ1つの見た目は共通の .chip-tab（css/style.css）。ここでは並べ方だけ書く。
-   色は選んでいる方に合わせる（邦画＝青、洋画＝赤。洋画のときは JS が .chips-foreign を付ける） */
+   ボタン1つ1つの見た目は共通の .chip-tab（css/style.css）。ここでは並べ方だけ書く。 */
 .month-tabs {
     display: flex;
     flex-wrap: wrap;

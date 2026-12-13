@@ -662,29 +662,21 @@ ul.providers li {
 }
 
 /* 「邦画｜洋画」のタブ（ホームの段・上映中・ランキング・公開予定で共通）
-   色は邦画＝青、洋画＝赤（洋画のボタンには class="is-foreign" を付ける）。
-   ボタンごとに色が違うので、枠もボタンごとに付け、隣どうしは 1px 重ねて線を1本に見せる */
+   色はサイト共通の青。枠はボタンごとに付け、隣どうしは 1px 重ねて線を1本に見せる */
 .row-tabs {
   display: inline-flex;
 }
 
 .row-tabs button {
-  --tab-color: var(--neon-blue);
-  --tab-tint: rgba(0, 243, 255, 0.15);
   padding: 4px 14px;
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: bold;
-  color: var(--tab-color);
+  color: var(--neon-blue);
   background: transparent;
-  border: 1px solid var(--tab-color);
+  border: 1px solid var(--neon-blue);
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
-}
-
-.row-tabs button.is-foreign {
-  --tab-color: var(--neon-red);
-  --tab-tint: rgba(255, 0, 51, 0.15);
 }
 
 .row-tabs button + button {
@@ -692,12 +684,12 @@ ul.providers li {
 }
 
 .row-tabs button:hover {
-  background: var(--tab-tint);
+  background: rgba(0, 243, 255, 0.15);
 }
 
-/* 選んでいるタブ（文字は黒。赤の上の黒も十分読める明るさの差がある） */
+/* 選んでいるタブ（青で塗って文字を黒にする） */
 .row-tabs button.active {
-  background: var(--tab-color);
+  background: var(--neon-blue);
   color: #000;
 }
 
@@ -708,15 +700,15 @@ ul.providers li {
 
 /* 1つずつ離して並べる四角いボタン（公開予定の月・世界の映画の国）
    形と色は「邦画｜洋画」のタブ（.row-tabs）と同じ。数が多くて1本につなげると折り返しで崩れるので離して並べる。
-   色は親の要素で --chip-color（と薄い色 --chip-tint）を決める。決めなければ邦画の青 */
+   色はタブと同じサイト共通の青 */
 .chip-tab {
   padding: 7px 16px;
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: bold;
-  color: var(--chip-color, var(--neon-blue));
+  color: var(--neon-blue);
   background: transparent;
-  border: 1px solid var(--chip-color, var(--neon-blue));
+  border: 1px solid var(--neon-blue);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -724,7 +716,7 @@ ul.providers li {
 }
 
 .chip-tab:hover {
-  background: var(--chip-tint, rgba(0, 243, 255, 0.15));
+  background: rgba(0, 243, 255, 0.15);
 }
 
 .chip-tab:focus-visible {
@@ -735,14 +727,8 @@ ul.providers li {
 /* 選んでいるボタン（リンクなら aria-current、ボタンなら aria-pressed で示す） */
 .chip-tab[aria-current="page"],
 .chip-tab[aria-pressed="true"] {
-  background: var(--chip-color, var(--neon-blue));
+  background: var(--neon-blue);
   color: #000;
-}
-
-/* 洋画の赤で並べるとき */
-.chips-foreign {
-  --chip-color: var(--neon-red);
-  --chip-tint: rgba(255, 0, 51, 0.15);
 }
 
 @media (max-width: 600px) {

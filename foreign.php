@@ -12,7 +12,7 @@ require __DIR__ . '/partials/header.php';
 
     <!-- 国のボタン（js/pages/foreign.js が作る）。見た目は公開予定の月ボタンと同じ .chip-tab で、洋画の赤 -->
     <div class="page-controls">
-        <div class="country-tabs chips-foreign" id="countryTabs"></div>
+        <div class="country-tabs" id="countryTabs"></div>
     </div>
 
     <div id="loading" class="loading-text" hidden>
@@ -29,7 +29,7 @@ require __DIR__ . '/partials/header.php';
             <h2 class="modal-title" id="text-modalTitle">その他の国から選ぶ</h2>
             <button type="button" id="closeModalBtn" class="close-modal-btn"><span id="text-close">閉じる</span></button>
         </div>
-        <div id="otherCountriesList" class="other-countries-grid chips-foreign"></div>
+        <div id="otherCountriesList" class="other-countries-grid"></div>
     </div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
