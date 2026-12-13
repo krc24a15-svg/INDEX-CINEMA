@@ -19,7 +19,11 @@ if (!$user) {
 }
 ?>
 <?php
-$pageTitle = 'アカウント情報';
+$pageTitle = t('user.profile');
+// 自己紹介が空のときは「ヨロシクネ！」を出す（保存はしないので、あとで書けばそちらが出る）
+$bio = trim($user['bio'] ?? '');
+$bioText = $bio !== '' ? $bio : t('account.bioDefault');
+$joined = $user['created_at'] ? date('Y/m/d', strtotime($user['created_at'])) : '-';
 $pageCss   = ['intro', 'profile'];
 $pageJs    = ['simple-pages'];
 $bodyClass = 'page-profile cyberpunk-bg';
@@ -29,9 +33,11 @@ require __DIR__ . '/partials/header.php';
     <!-- 背景：映画の場面写真が3秒ごとに切り替わる（js/components/poster-background.js） -->
     <div id="poster-slideshow" class="poster-slideshow crossfade"></div>
 
-    <h1 id="pageTitle" class="neon-title" style="margin-top: 100px; padding-left: 20px; position:relative; z-index:10;">ACCOUNT INFO</h1>
+    <h1 id="pageTitle" data-tag="ACCOUNT" class="neon-title account-title"><?= h(t('user.profile')) ?></h1>
 
     <div class="profile-container">
+        <!-- 戻る：プロフィールを開く前に見ていたページへ（js/layout/header.js が行き先を入れる） -->
+        <a href="index.php" class="back-link" data-back-link>← <?= h(t('account.back')) ?></a>
         <div class="profile-header">
             <?php
             // アバター未設定・読み込み失敗のときは、ユーザー番号で決まるロボットを出す（data-fallback は js/layout/header.js が処理）
@@ -41,24 +47,25 @@ require __DIR__ . '/partials/header.php';
             <img src="<?= h($avatar) ?>" alt="Avatar" class="profile-avatar-large" data-fallback="<?= h($fallbackAvatar) ?>">
             
             <div class="profile-names">
-                <h2><?= htmlspecialchars($user['nickname'] ?? 'NO NAME') ?></h2>
-                <p>@<?= htmlspecialchars($user['username']) ?></p>
+                <h2><?= h($user['nickname'] ?? $user['username']) ?></h2>
+                <p>@<?= h($user['username']) ?></p>
             </div>
         </div>
 
         <div class="profile-section">
-            <div class="profile-label">Bio</div>
-            <div class="profile-value"><?= nl2br(htmlspecialchars($user['bio'] ?? 'Not set yet.')) ?></div>
+            <div class="profile-label"><?= h(t('account.bio')) ?></div>
+            <!-- 改行は CSS（white-space: pre-wrap）でそのまま見せる（nl2br も使うと改行が2倍になっていた） -->
+            <div class="profile-value<?= $bio === '' ? ' is-default' : '' ?>"><?= h($bioText) ?></div>
         </div>
 
         <div class="profile-section">
-            <div class="profile-label">Joined Date</div>
-            <div class="profile-value"><?= htmlspecialchars($user['created_at'] ?? 'Unknown') ?></div>
+            <div class="profile-label"><?= h(t('account.joined')) ?></div>
+            <div class="profile-value"><?= h($joined) ?></div>
         </div>
 
         <div class="action-buttons">
-            <a href="profile_edit.php" class="btn-edit">Edit Profile</a>
-            <a href="account_delete.php" class="btn-delete">Delete Account</a>
+            <a href="profile_edit.php" class="btn-edit"><?= h(t('account.edit')) ?></a>
+            <a href="account_delete.php" class="btn-delete"><?= h(t('account.delete')) ?></a>
         </div>
     </div>
 

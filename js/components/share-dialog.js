@@ -11,7 +11,7 @@
 // Esc で閉じる・後ろのページを操作できなくする、といった動きをブラウザが正しく用意してくれる。
 
 import { pickLang } from "../core/lang.js";
-import { SHARE_TEMPLATES } from "../data/share-templates.js";
+import { SHARE_SERVICES, canUseNativeShare, copyText, shareText, shareWithDevice } from "../core/share.js";
 
 const t = pickLang({
     ja: {
@@ -26,29 +26,10 @@ const t = pickLang({
     },
 });
 
-/** 各SNSの投稿画面のURL（文章とリンクを渡す） */
-const SERVICES = [
-    { name: "X", icon: "fa-brands fa-x-twitter", className: "share-x",
-        href: (text, url) => `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}` },
-    { name: "LINE", icon: "fa-brands fa-line", className: "share-line",
-        href: (text, url) => `https://line.me/R/share?text=${encodeURIComponent(`${text}\n${url}`)}` },
-    // Facebook はほかのサイトから文章を渡せない（リンクだけ）
-    { name: "Facebook", icon: "fa-brands fa-facebook", className: "share-facebook",
-        href: (_text, url) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
-];
-
-/** スマホ本体の共有メニューが使えるか（指で操作する画面で、ブラウザが対応しているとき） */
-const canUseNativeShare = () => typeof navigator.share === "function" && matchMedia("(pointer: coarse)").matches;
-
 let dialog = null;
 let parts = null;
 let current = null;
 let opener = null;
-
-/** テンプレートの {title} を題名に置き換える */
-function fillTemplate(type, title) {
-    return pickLang(SHARE_TEMPLATES[type]).replaceAll("{title}", title);
-}
 
 function element(tag, className, text) {
     const el = document.createElement(tag);
@@ -96,7 +77,7 @@ function build() {
     textarea.addEventListener("input", updateLinks);
 
     const buttons = element("div", "share-buttons");
-    const links = SERVICES.map(service => {
+    const links = SHARE_SERVICES.map(service => {
         const a = element("a", `share-btn ${service.className}`);
         a.target = "_blank";
         a.rel = "noopener";
@@ -113,9 +94,11 @@ function build() {
     copy.addEventListener("click", copyLink);
     const more = element("button", "share-btn share-more");
     more.type = "button";
-    more.innerHTML = '<i class="fa-solid fa-share-nodes" aria-hidden="true"></i>';
+    more.innerHTML = '<i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>';
     more.append(element("span", "", t.more));
-    more.addEventListener("click", shareWithDevice);
+    more.addEventListener("click", async () => {
+        if (await shareWithDevice({ title: current.title, text: parts.textarea.value, url: current.url })) dialog.close();
+    });
     buttons.append(copy, more);
 
     const note = element("p", "share-note", t.facebookNote);
@@ -138,30 +121,20 @@ function build() {
 /** 入力欄の文章が変わったら、各SNSのリンクも作り直す */
 function updateLinks() {
     const text = parts.textarea.value;
-    SERVICES.forEach((service, i) => {
+    SHARE_SERVICES.forEach((service, i) => {
         parts.links[i].href = service.href(text, current.url);
     });
 }
 
 async function copyLink() {
-    try {
-        await navigator.clipboard.writeText(current.url);
+    if (await copyText(current.url)) {
         parts.status.textContent = t.copied;
-    } catch {
+    } else {
         parts.status.textContent = t.copyFailed;
         parts.url.focus(); // リンク全体を選んだ状態にする
     }
 }
 
-async function shareWithDevice() {
-    try {
-        await navigator.share({ title: current.title, text: parts.textarea.value, url: current.url });
-        dialog.close();
-    } catch (e) {
-        // 共有メニューを自分で閉じたとき（AbortError）は何も言わない
-        if (e.name !== "AbortError") console.error(e);
-    }
-}
 
 /**
  * @param {object} options
@@ -178,7 +151,7 @@ export function openShareDialog({ type, title, url, image = "" }) {
     if (image) parts.image.src = image;
     parts.title.textContent = title;
     parts.url.value = url;
-    parts.textarea.value = fillTemplate(type, title);
+    parts.textarea.value = shareText(type, title);
     parts.status.textContent = "";
     parts.more.hidden = !canUseNativeShare();
     updateLinks();

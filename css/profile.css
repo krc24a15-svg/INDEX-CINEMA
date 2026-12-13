@@ -63,6 +63,11 @@
     white-space: pre-wrap;
 }
 
+/* 自己紹介が空で「ヨロシクネ！」を出しているとき */
+.profile-value.is-default {
+    color: #94a3b8;
+}
+
 .action-buttons {
     margin-top: 40px;
     display: flex;

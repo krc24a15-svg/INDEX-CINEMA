@@ -4,6 +4,7 @@
 // それぞれ数行なので1ファイルにまとめ、ページにある要素を見て必要なものだけ動かす。
 
 import { postJson } from "../core/api.js";
+import { pickLang } from "../core/lang.js";
 import { initPosterWall, initSlideshow } from "../components/poster-background.js";
 
 initSlideshow();    // #poster-slideshow があるページ（プロフィール・プロフィール編集・ログアウト確認）
@@ -43,18 +44,23 @@ function initAvatarPreview() {
 function initLogoutButton() {
     const btn = document.getElementById("logoutBtn");
     if (!btn) return;
+    const t = pickLang({
+        ja: { busy: "処理中...", failed: "ログアウトに失敗しました" },
+        en: { busy: "Logging out...", failed: "Failed to log out" },
+    });
+    const label = btn.textContent; // 失敗したら元の文字に戻す
     btn.addEventListener("click", async () => {
         btn.disabled = true;
-        btn.textContent = "処理中...";
+        btn.textContent = t.busy;
         try {
             const data = await postJson("api/logout.php");
             if (data.success) {
                 location.href = "index.php";
                 return;
             }
-            alert("ログアウトに失敗しました");
+            alert(t.failed);
             btn.disabled = false;
-            btn.textContent = "はい、ログアウトします";
+            btn.textContent = label;
         } catch (e) {
             console.error(e);
             location.href = "index.php";

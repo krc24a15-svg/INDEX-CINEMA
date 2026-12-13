@@ -1643,32 +1643,75 @@ body {
     background: rgba(0,0,0,0.5);
 }
 
-/* 「この映画をシェアする」ボタン（押すとシェア画面が開く。画面の見た目は css/style.css の .share-dialog） */
+/* シェアのボタン（X・Facebook・LINE・リンクをコピー・スマホだけ「その他のアプリ」） */
 .share-section-title {
     margin-top: 40px;
 }
 
-.share-open-btn {
-    display: inline-flex;
+.sns-share-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.sns-box-btn {
+    display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 24px;
-    background: rgba(255, 255, 255, 0.05);
-    color: #ddd;
-    border: 1px solid #555;
-    border-radius: 4px;
+    color: #aaa;
+    text-decoration: none;
     font-family: inherit;
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: bold;
+    padding: 8px 16px;
+    border: 1px solid #444;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
     cursor: pointer;
     transition: all 0.3s;
 }
 
-.share-open-btn:hover {
-    background: #fff;
-    color: #000;
-    border-color: #fff;
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+.sns-box-btn i {
+    font-size: 1.1rem;
+}
+
+.sns-box-btn:hover { background: #fff; color: #000; border-color: #fff; box-shadow: 0 0 15px rgba(255, 255, 255, 0.5); }
+.sns-box-btn.share-facebook:hover { color: #1877f2; }
+.sns-box-btn.share-line:hover { color: #06c755; }
+
+.sns-box-btn:focus-visible {
+    outline: 2px dashed var(--neon-pink);
+    outline-offset: 2px;
+}
+
+/* 「リンクをコピーしました」 */
+.share-row-status {
+    min-height: 1.4em;
+    margin: 10px 0 0;
+    color: var(--neon-blue);
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    /* スマホは2列にそろえ、指で押しやすい高さにする */
+    .sns-share-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .sns-box-btn {
+        justify-content: center;
+        min-height: 44px;
+        gap: 6px;
+        padding: 8px 6px;
+        white-space: nowrap;
+    }
+
+    .sns-box-btn.share-more {
+        grid-column: 1 / -1;
+    }
 }
 
 /* 予告編エリア (特大) */

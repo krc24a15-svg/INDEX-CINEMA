@@ -230,6 +230,26 @@ function initSearch() {
     });
 }
 
+/**
+ * アカウント関係のページの「戻る」「キャンセル」（data-back-link）の行き先
+ *   アカウント以外のページを開くたびに「最後に見たページ」として覚えておき、そこへ戻す。
+ *   ブラウザの「戻る」（history.back）だと、プロフィールを保存したあとに編集画面へ戻ってしまうため。
+ */
+const ACCOUNT_PAGES = ["profile.php", "profile_edit.php", "account_delete.php", "logout_confirm.php", "login_register.php"];
+const LAST_PAGE_KEY = "lastBrowsingPage";
+
+function initBackLinks() {
+    const page = location.pathname.split("/").pop() || "index.php";
+    if (!ACCOUNT_PAGES.includes(page)) {
+        sessionStorage.setItem(LAST_PAGE_KEY, page + location.search);
+        return;
+    }
+    const last = sessionStorage.getItem(LAST_PAGE_KEY);
+    // 自分のサイトのページ名だけを使う（ほかのサイトの URL や javascript: は入れない）
+    if (!last || !/^[a-z0-9_-]+\.php(\?.*)?$/i.test(last)) return;
+    document.querySelectorAll("[data-back-link]").forEach(a => { a.href = last; });
+}
+
 /** メニューの「このサイトをシェア」。シェア画面の部品は、押されたときに初めて読み込む（ふだんのページを軽くする） */
 function initShareSite() {
     document.getElementById("shareSiteBtn")?.addEventListener("click", async () => {
@@ -251,3 +271,4 @@ initHeaderTools();
 initUserMenu();
 initSearch();
 initShareSite();
+initBackLinks();

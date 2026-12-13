@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_delete'])) {
 }
 ?>
 <?php
-$pageTitle = 'アカウント削除';
+$pageTitle = t('user.delete');
 $pageCss   = ['account_delete'];
 $bodyClass = 'page-account-delete';
 $useHeader = false;
@@ -38,24 +38,21 @@ require __DIR__ . '/partials/head.php';
 
     <div class="delete-container">
         <div class="warning-icon">⚠</div>
-        <h2>DELETE ACCOUNT</h2>
-        <p>
-            本当にアカウントを削除しますか？<br>
-            この操作は取り消せません。<br>
-            ユーザー情報、お気に入り、レビュー履歴など全てのデータが削除されます。
-        </p>
+        <h2><?= h(t('user.delete')) ?></h2>
+        <p class="delete-question"><?= h(t('account.deleteQuestion')) ?></p>
+        <p><?= h(t('account.deleteWarning')) ?></p>
 
         <?php if (isset($error)): ?>
-            <p style="color: red;"><?= h($error) ?></p>
+            <p class="delete-error"><?= h($error) ?></p>
         <?php endif; ?>
 
-        <form method="POST">
+        <!-- 間違えて押さないよう、キャンセルを先（左）に、同じ大きさで置く -->
+        <form method="POST" class="delete-buttons">
             <?= csrf_field() ?>
             <input type="hidden" name="confirm_delete" value="1">
-            <button type="submit" class="btn-confirm">YES, DELETE IT</button>
+            <a href="profile.php" class="btn-cancel"><?= h(t('account.cancel')) ?></a>
+            <button type="submit" class="btn-confirm"><?= h(t('account.deleteYes')) ?></button>
         </form>
-        <br>
-        <a href="profile.php" class="btn-cancel">Cancel & Return</a>
     </div>
 
 </body>

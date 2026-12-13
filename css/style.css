@@ -149,6 +149,34 @@ a {
   text-align: center;
 }
 
+/* アカウント関係のページの見出し（背景の写真より手前に出す） */
+.account-title {
+  margin-top: 100px;
+  padding-left: 20px;
+  position: relative;
+  z-index: 10;
+}
+
+/* アカウント関係のページの「← 戻る」 */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  margin-bottom: 20px;
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  font-weight: bold;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.back-link:hover {
+  color: var(--neon-blue);
+  border-color: var(--neon-blue);
+}
+
 /* 「読み込み中...」 */
 .loading-text {
   text-align: center;
