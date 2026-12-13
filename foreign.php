@@ -1,5 +1,6 @@
 <?php
-$pageTitle = '海外映画';
+require_once __DIR__ . '/includes/bootstrap.php'; // t()（言語ごとの文言）を使うため先に読み込む
+$pageTitle = t('title.foreign');
 $pageCss   = ['search', 'foreign'];
 $pageJs    = ['foreign'];
 $bodyClass = 'page-foreign cyberpunk-bg';
@@ -7,36 +8,29 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" data-tag="WORLD CINEMA" class="neon-title" style="margin-top: 80px; text-align: center; padding-left: 0; display:block;">🌍 <span id="text-pageTitle">世界の映画を探す</span></h1>
+    <h1 id="pageTitle" data-tag="WORLD CINEMA" class="neon-title page-title-center">🌍 <span id="text-pageTitle"><?= h(t('title.foreign')) ?></span></h1>
 
-    <!-- 1段目：主要国ボタン -->
-    <div class="country-tabs">
-        <button class="country-btn active" data-iso="US" data-name="アメリカ">🇺🇸 <span id="country-US">アメリカ</span></button>
-        <button class="country-btn" data-iso="GB" data-name="イギリス">🇬🇧 <span id="country-GB">イギリス</span></button>
-        <button class="country-btn" data-iso="FR" data-name="フランス">🇫🇷 <span id="country-FR">フランス</span></button>
-        <button class="country-btn" data-iso="DE" data-name="ドイツ">🇩🇪 <span id="country-DE">ドイツ</span></button>
-        <button class="country-btn" data-iso="IT" data-name="イタリア">🇮🇹 <span id="country-IT">イタリア</span></button>
-        <button class="country-btn" data-iso="KR" data-name="韓国">🇰🇷 <span id="country-KR">韓国</span></button>
-        <button class="country-btn" id="otherCountryBtn">🌐 <span id="country-other">その他</span></button>
+    <!-- 国のボタン（js/pages/foreign.js が作る）。見た目は公開予定の月ボタンと同じ .chip-tab で、洋画の赤 -->
+    <div class="page-controls">
+        <div class="country-tabs chips-foreign" id="countryTabs"></div>
     </div>
 
-    <div style="text-align:center; color:#fff; margin-bottom: 20px;">
-        <span id="label-current">現在表示中:</span> <span id="currentCountryName" style="color:#0ff; font-weight:bold; font-size:1.2rem;">アメリカ</span>
+    <div id="loading" class="loading-text" hidden>
+        <span id="text-loading"><?= h(t('loading')) ?></span>
     </div>
 
-    <div id="loading" style="display:none; text-align:center; color:#fff; margin-top:50px;">読み込み中...</div>
     <div id="movieList" class="movie-grid"></div>
     <div id="pagination" class="pagination"></div>
 
-    <!-- その他の国モーダル -->
-    <div id="countryModal" class="country-modal">
+    <!-- 「その他」の国を選ぶ画面 -->
+    <div id="modalOverlay" class="modal-overlay" hidden></div>
+    <div id="countryModal" class="country-modal" role="dialog" aria-modal="true" aria-labelledby="text-modalTitle" hidden>
         <div class="modal-header">
-            <h2 class="modal-title"><span id="text-modalTitle">その他の国から選ぶ</span></h2>
-            <button id="closeModalBtn" class="close-modal-btn"><span id="text-close">閉じる</span></button>
+            <h2 class="modal-title" id="text-modalTitle">その他の国から選ぶ</h2>
+            <button type="button" id="closeModalBtn" class="close-modal-btn"><span id="text-close">閉じる</span></button>
         </div>
-        <div id="otherCountriesList" class="other-countries-grid"></div>
+        <div id="otherCountriesList" class="other-countries-grid chips-foreign"></div>
     </div>
-    <div id="modalOverlay" class="modal-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1999; display:none;"></div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
 </body>

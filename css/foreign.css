@@ -1,128 +1,107 @@
 @charset "UTF-8";
 
-/* foreign.css */
+/* 世界の映画（foreign.php）専用 */
 
-/* ページタイトル */
-.neon-title {
-    margin-top: 100px;
-    padding-left: 20px;
-    font-size: 2.5rem;
-    color: #fff;
-    text-shadow: 0 0 10px #0ff;
-}
-
-/* 国ボタンエリア */
+/* 国のボタン。ボタン1つ1つの見た目は共通の .chip-tab（css/style.css）、色は .chips-foreign で洋画の赤 */
 .country-tabs {
     display: flex;
-    justify-content: center;
-    gap: 15px;
     flex-wrap: wrap;
-    max-width: 1000px;
-    margin: 40px auto;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
     padding: 0 20px;
 }
 
-.country-btn {
-    background: rgba(0, 0, 0, 0.5);
-    border: 2px solid #333;
+/* カードの「英語」「韓国語」など元の言語 */
+.movie-lang {
+    margin: 0 0 5px;
     color: #aaa;
-    padding: 12px 25px;
-    font-size: 1.1rem;
-    border-radius: 30px;
-    cursor: pointer;
-    transition: all 0.3s;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    font-size: 0.8rem;
 }
 
-.country-btn:hover {
-    border-color: #0ff;
-    color: #fff;
-    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+/* ---------- 「その他」の国を選ぶ画面 ---------- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1999;
 }
 
-.country-btn.active {
-    background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(0, 255, 255, 0));
-    border-color: #0ff;
-    color: #0ff;
-    text-shadow: 0 0 8px #0ff;
-    box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
-}
-
-/* 「その他」選択モーダル */
 .country-modal {
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%) scale(0.9);
+    transform: translate(-50%, -50%);
     width: 90%;
     max-width: 800px;
-    background: rgba(10, 16, 30, 0.95);
-    backdrop-filter: blur(15px);
-    border: 1px solid var(--neon-blue);
-    border-radius: 12px;
-    box-shadow: 0 0 50px rgba(0, 243, 255, 0.2);
-    z-index: 2000;
-    padding: 30px;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s;
     max-height: 80vh;
     overflow-y: auto;
+    padding: 30px;
+    background: rgba(10, 16, 30, 0.95);
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--neon-red);
+    border-radius: 12px;
+    box-shadow: 0 0 50px rgba(255, 0, 51, 0.2);
+    z-index: 2000;
 }
 
-.country-modal.active {
-    opacity: 1;
-    visibility: visible;
-    transform: translate(-50%, -50%) scale(1);
+/* display を指定しているので、hidden のときは明示的に隠す */
+.modal-overlay[hidden],
+.country-modal[hidden] {
+    display: none;
 }
 
 .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     margin-bottom: 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .modal-title {
+    margin: 0;
     font-size: 1.5rem;
     color: #fff;
 }
 
+/* 指で押しやすい大きさにする（以前は小さくて押しにくかった） */
 .close-modal-btn {
+    min-height: 40px;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: #ccc;
     background: transparent;
     border: 1px solid #666;
-    color: #ccc;
-    padding: 5px 15px;
-    cursor: pointer;
     border-radius: 4px;
+    cursor: pointer;
+}
+
+.close-modal-btn:hover,
+.close-modal-btn:focus-visible {
+    color: #fff;
+    border-color: #fff;
 }
 
 .other-countries-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 15px;
+    gap: 10px;
 }
 
-.other-country-item {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #ddd;
-    padding: 10px;
-    text-align: center;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: 0.2s;
-}
+@media (max-width: 600px) {
+    .country-modal {
+        padding: 20px;
+    }
 
-.other-country-item:hover {
-    background: var(--neon-blue);
-    color: #000;
-    box-shadow: 0 0 10px var(--neon-blue);
-}
+    .modal-title {
+        font-size: 1.2rem;
+    }
 
-/* 映画リスト (style.cssの共通クラスを使用するため削除) */
+    .other-countries-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

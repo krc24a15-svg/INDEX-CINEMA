@@ -189,6 +189,16 @@ a {
   }
 }
 
+/* スマホでは2列（1列だとポスターが画面いっぱいに大きくなり、一覧として見づらい）。
+   以前は上映中など一部のページのCSS（watch_guide.css）にだけ書いていて、世界の映画などは1列だった */
+@media (max-width: 480px) {
+  .movie-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    padding: 20px 12px;
+  }
+}
+
 /* Cyberpunk Movie Card Styling (Provided Design) */
 .movie-card {
   position: relative;
@@ -694,6 +704,51 @@ ul.providers li {
 .row-tabs button:focus-visible {
   outline: 2px dashed var(--neon-pink);
   outline-offset: 2px;
+}
+
+/* 1つずつ離して並べる四角いボタン（公開予定の月・世界の映画の国）
+   形と色は「邦画｜洋画」のタブ（.row-tabs）と同じ。数が多くて1本につなげると折り返しで崩れるので離して並べる。
+   色は親の要素で --chip-color（と薄い色 --chip-tint）を決める。決めなければ邦画の青 */
+.chip-tab {
+  padding: 7px 16px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: var(--chip-color, var(--neon-blue));
+  background: transparent;
+  border: 1px solid var(--chip-color, var(--neon-blue));
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.chip-tab:hover {
+  background: var(--chip-tint, rgba(0, 243, 255, 0.15));
+}
+
+.chip-tab:focus-visible {
+  outline: 2px dashed var(--neon-pink);
+  outline-offset: 2px;
+}
+
+/* 選んでいるボタン（リンクなら aria-current、ボタンなら aria-pressed で示す） */
+.chip-tab[aria-current="page"],
+.chip-tab[aria-pressed="true"] {
+  background: var(--chip-color, var(--neon-blue));
+  color: #000;
+}
+
+/* 洋画の赤で並べるとき */
+.chips-foreign {
+  --chip-color: var(--neon-red);
+  --chip-tint: rgba(255, 0, 51, 0.15);
+}
+
+@media (max-width: 600px) {
+  .chip-tab {
+    padding: 10px 14px;
+  }
 }
 
 /* 写真がふわっと切り替わるスライドショー（共通）

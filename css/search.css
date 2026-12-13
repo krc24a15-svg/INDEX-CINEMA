@@ -13,12 +13,10 @@ body {
 
 /* ヘッダー等は style.css を使用 */
 
-/* ===== 映画一覧グリッド (search固有の調整があれば記述) ===== */
+/* ===== 映画一覧グリッド =====
+   並べ方（PCは5列・スマホは2列）は共通の css/style.css の .movie-grid。
+   ここで並べ方を書き直していたため、このCSSを読み込むページ（検索・世界の映画など）だけスマホで1列になっていた */
 .movie-grid {
-    padding: 30px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 25px;
     min-height: 50vh;
 }
 
