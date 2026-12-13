@@ -30,17 +30,56 @@ p {
     line-height: 1.6;
 }
 
+.delete-question {
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.delete-error {
+    color: #ff6b6b;
+}
+
+/* キャンセルと削除は同じ大きさで横に並べる（キャンセルが左） */
+.delete-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+}
+
+.btn-cancel,
+.btn-confirm {
+    flex: 1;
+    max-width: 200px;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-cancel {
+    background: transparent;
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.btn-cancel:hover {
+    background: #fff;
+    color: #000;
+}
+
 .btn-confirm {
     background: var(--neon-red);
     color: #fff;
-    border: none;
-    padding: 12px 30px;
-    font-size: 1rem;
-    font-weight: bold;
-    cursor: pointer;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: 0.3s;
+    border: 2px solid var(--neon-red);
     box-shadow: 0 0 10px var(--neon-red);
 }
 
@@ -50,10 +89,15 @@ p {
     box-shadow: 0 0 20px var(--neon-red), 0 0 40px var(--neon-red);
 }
 
-.btn-cancel {
-    display: inline-block;
-    margin-top: 20px;
-    color: #94a3b8;
-    font-size: 0.9rem;
-    text-decoration: underline;
+.btn-cancel:focus-visible,
+.btn-confirm:focus-visible {
+    outline: 2px dashed #fff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .delete-container {
+        margin: 100px 12px;
+        padding: 30px 20px;
+    }
 }

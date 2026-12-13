@@ -71,7 +71,7 @@ $isEn = $lang === 'en';
     <!-- 押すとシェア画面が開く（js/layout/header.js → js/components/share-dialog.js） -->
     <div class="menu-share">
         <button type="button" id="shareSiteBtn" class="menu-share-btn">
-            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> <?= h(t('menu.share')) ?>
+            <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> <?= h(t('menu.share')) ?>
         </button>
     </div>
 </nav>

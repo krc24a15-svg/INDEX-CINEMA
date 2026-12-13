@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <?php
-$pageTitle = 'アカウント編集';
+$pageTitle = t('user.edit');
 $pageCss   = ['intro', 'profile_edit'];
 $pageJs    = ['simple-pages'];
 $bodyClass = 'page-profile-edit cyberpunk-bg';
@@ -73,13 +73,16 @@ require __DIR__ . '/partials/header.php';
     <!-- 背景：映画の場面写真が3秒ごとに切り替わる（js/components/poster-background.js） -->
     <div id="poster-slideshow" class="poster-slideshow crossfade"></div>
 
-    <h1 id="pageTitle" class="neon-title" style="margin-top: 100px; padding-left: 20px; position:relative; z-index:10;">EDIT PROFILE</h1>
+    <h1 id="pageTitle" data-tag="EDIT PROFILE" class="neon-title account-title"><?= h(t('user.edit')) ?></h1>
 
     <div class="edit-container">
+        <?php if (!empty($user['nickname'])): ?>
+            <a href="profile.php" class="back-link">← <?= h(t('account.back')) ?></a>
+        <?php endif; ?>
         <?php if (empty($user['nickname'])): ?>
             <div class="welcome-msg">
-                <h3>Welcome, <?= h($user['username']) ?>!</h3>
-                <p>まずはプロフィールを設定してください。</p>
+                <h3><?= h(sprintf(t('account.welcome'), $user['username'])) ?></h3>
+                <p><?= h(t('account.firstSetup')) ?></p>
             </div>
         <?php endif; ?>
 
@@ -96,29 +99,29 @@ require __DIR__ . '/partials/header.php';
         <form method="POST" enctype="multipart/form-data">
             <?= csrf_field() ?>
             <div class="form-group">
-                <label>AVATAR IMAGE</label>
+                <label><?= h(t('account.avatar')) ?></label>
                 <img src="<?= h(avatar_url($user['avatar_path'], $user['user_id'])) ?>" alt="Current Avatar" class="avatar-preview" id="avatarPreview" data-fallback="<?= h(default_avatar($user['user_id'])) ?>">
                 <div class="file-input-wrapper">
                     <label class="file-input-label">
                         <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
-                        画像を選択 (またはドラッグ＆ドロップ)
+                        <?= h(t('account.chooseImage')) ?>
                         <input type="file" name="avatar" class="file-input-hidden" accept="image/*">
                     </label>
-                    <div id="fileNameDisplay" class="file-name-display">ファイルが選択されていません</div>
+                    <div id="fileNameDisplay" class="file-name-display"><?= h(t('account.noFile')) ?></div>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>NICKNAME (表示名)</label>
-                <input type="text" name="nickname" value="<?= h($user['nickname'] ?? '') ?>" placeholder="表示名を入力してください">
+                <label for="nickname"><?= h(t('account.nickname')) ?></label>
+                <input type="text" id="nickname" name="nickname" value="<?= h($user['nickname'] ?? '') ?>" placeholder="<?= h(t('account.nicknamePlaceholder')) ?>">
             </div>
 
             <div class="form-group">
-                <label>BIO (自己紹介)</label>
-                <textarea name="bio" placeholder="自己紹介を入力してください"><?= h($user['bio'] ?? '') ?></textarea>
+                <label for="bio"><?= h(t('account.bio')) ?></label>
+                <textarea id="bio" name="bio" placeholder="<?= h(t('account.bioPlaceholder')) ?>"><?= h($user['bio'] ?? '') ?></textarea>
             </div>
 
-            <button type="submit" class="btn-save">SAVE CHANGES</button>
+            <button type="submit" class="btn-save"><?= h(t('account.save')) ?></button>
         </form>
     </div>
 

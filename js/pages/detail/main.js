@@ -12,10 +12,10 @@ import { enableMarqueeClicks, photoMarqueeHtml } from "../../components/photo-ma
 import { startCrossfade } from "../../components/crossfade.js";
 import { detailTexts } from "./texts.js";
 import { distinctImages } from "../../core/image-fingerprint.js";
-import { detailHtml, photoCandidates } from "./view.js";
+import { detailHtml, movieShareUrl, photoCandidates } from "./view.js";
 import { initListButton } from "./list-buttons.js";
 import { initReviews } from "./reviews.js";
-import { openShareDialog } from "../../components/share-dialog.js";
+import { canUseNativeShare, copyText, shareText, shareWithDevice } from "../../core/share.js";
 
 /** 「映画を見る」ポップアップの各配信サイトの検索URL */
 const STREAMING_SEARCH = {
@@ -91,13 +91,19 @@ function showDetail(data) {
     initListButton("watchLater", detail.id, t);
     initReviews(detail.id, t);
     initWatchPopup(detail.title);
-    document.getElementById("shareMovieBtn").addEventListener("click", () => openShareDialog({
-        type: "movie",
-        title: detail.title,
-        // 今のURLではなく、映画ごとに決まった形のURLを渡す（余計なパラメータが付いていても同じ形になる）
-        url: new URL(`detail.php?id=${detail.id}`, location.href).href,
-        image: detail.poster_path ? imageUrl(detail.poster_path, "w92") : "",
-    }));
+    initShareButtons(detail, t);
+}
+
+/** シェアの「リンクをコピー」「その他のアプリ（スマホだけ）」 */
+function initShareButtons(detail, t) {
+    const url = movieShareUrl(detail.id);
+    const status = document.getElementById("shareStatus");
+    document.getElementById("shareCopyBtn").addEventListener("click", async () => {
+        status.textContent = (await copyText(url)) ? t.linkCopied : t.copyFailed;
+    });
+    const more = document.getElementById("shareMoreBtn");
+    more.hidden = !canUseNativeShare();
+    more.addEventListener("click", () => shareWithDevice({ title: detail.title, text: shareText("movie", detail.title), url }));
 }
 
 /**

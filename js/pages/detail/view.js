@@ -6,6 +6,32 @@ import { escapeHtml } from "../../core/utils.js";
 import { isEnglish } from "../../core/lang.js";
 import { imageUrl } from "../../core/tmdb.js";
 import { genreDisplayName } from "../../data/genres.js";
+import { SHARE_SERVICES, shareText } from "../../core/share.js";
+
+/**
+ * シェアのボタン（X・Facebook・LINE は押すとすぐ投稿画面が開く。文章はテンプレートから作る）
+ * 「リンクをコピー」「その他のアプリ（スマホだけ）」の動きは main.js が付ける
+ */
+export function movieShareUrl(movieId) {
+    // 今のURLではなく、映画ごとに決まった形のURLにする（余計なパラメータが付いていても同じ形になる）
+    return new URL(`detail.php?id=${movieId}`, location.href).href;
+}
+
+function shareButtons(detail, t) {
+    const url = movieShareUrl(detail.id);
+    const text = shareText("movie", detail.title);
+    const links = SHARE_SERVICES.map(s => `
+        <a href="${escapeHtml(s.href(text, url))}" target="_blank" rel="noopener" class="sns-box-btn ${s.className}">
+            <i class="${s.icon}" aria-hidden="true"></i> <span>${s.name}</span>
+        </a>`).join("");
+    return `${links}
+        <button type="button" id="shareCopyBtn" class="sns-box-btn share-copy">
+            <i class="fa-solid fa-link" aria-hidden="true"></i> <span>${t.copyLink}</span>
+        </button>
+        <button type="button" id="shareMoreBtn" class="sns-box-btn share-more" hidden>
+            <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> <span>${t.moreApps}</span>
+        </button>`;
+}
 
 const MAIN_STAFF_JOBS = ["Director", "Screenplay", "Writer", "Original Music Composer", "Music"];
 
@@ -165,10 +191,8 @@ export function detailHtml({ detail, credits, trailer }, t) {
                 <div class="company-logo-grid">${companiesHtml}</div>
 
                 <h2 class="section-title-bar share-section-title">${t.share}</h2>
-                <!-- 押すとシェア画面が開く（main.js → js/components/share-dialog.js） -->
-                <button type="button" id="shareMovieBtn" class="share-open-btn">
-                    <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> ${t.shareButton}
-                </button>
+                <div class="sns-share-row">${shareButtons(detail, t)}</div>
+                <p id="shareStatus" class="share-row-status" role="status"></p>
             </div>
         </div>
     </div>`;

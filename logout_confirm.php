@@ -1,5 +1,6 @@
 <?php
-$pageTitle = 'ログアウト確認';
+require_once __DIR__ . '/includes/bootstrap.php'; // t()（言語ごとの文言）を使うため先に読み込む
+$pageTitle = t('user.logout');
 $pageCss   = ['intro', 'logout_confirm'];
 $pageJs    = ['simple-pages'];
 $bodyClass = 'cyberpunk-bg';
@@ -10,11 +11,12 @@ require __DIR__ . '/partials/header.php';
     <div id="poster-slideshow" class="poster-slideshow crossfade"></div>
 
     <div class="confirm-box">
-        <h2>LOGOUT CONFIRMATION</h2>
-        <p>本当にログアウトしますか？</p>
+        <h2><?= h(t('user.logout')) ?></h2>
+        <p><?= h(t('account.logoutQuestion')) ?></p>
         <div class="btn-group">
-            <button id="logoutBtn" class="btn btn-yes">はい、ログアウトします</button>
-            <a href="javascript:history.back()" class="btn btn-cancel">キャンセル</a>
+            <button type="button" id="logoutBtn" class="btn btn-yes"><?= h(t('account.logoutYes')) ?></button>
+            <!-- キャンセル：開く前に見ていたページへ（js/layout/header.js が行き先を入れる） -->
+            <a href="index.php" class="btn btn-cancel" data-back-link><?= h(t('account.cancel')) ?></a>
         </div>
     </div>
 
