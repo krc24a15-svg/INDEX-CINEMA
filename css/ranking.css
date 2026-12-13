@@ -56,35 +56,69 @@
     align-items: flex-end;
     /* 底辺を揃える */
     gap: 20px;
-    margin: 60px auto 80px;
+    /* 順位マークと王冠はカードの上にはみ出して置くので、上を広めに空ける */
+    margin: 130px auto 80px;
     max-width: 800px;
     padding: 0 20px;
     position: relative;
 }
 
-/* トップ3カード共通 */
+/* トップ3カード共通
+   枠は「順位の色で塗った板（::before）の上に、2px 内側へ黒いカードを重ねる」ことで描く。
+   カード本体を clip-path で切ると、上にはみ出した順位マークまで切れてしまうため、
+   切り抜くのは枠用の板だけにしている。枠の色は順位ごとに --rank-color で決める */
 .top-card-wrapper {
+    --rank-color: #0ff;
     position: relative;
     text-align: center;
     transition: transform 0.3s;
     cursor: pointer;
+    padding: 2px;
+    display: flex;
+    flex-direction: column;
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--rank-color) 45%, transparent));
 }
 
-/* トップ3の画像：角を斜めに切った形。枠線の色は順位ごとに下で指定する */
+.top-card-wrapper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--rank-color);
+    /* 左上と右下の角を斜めに切る */
+    clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+}
+
+.top-card-wrapper:hover {
+    transform: translateY(-5px);
+}
+
+/* 枠の板より手前に出す */
+.top-card-wrapper .movie-poster-wrapper,
+.top-card-wrapper .movie-info {
+    position: relative;
+}
+
+/* 内側も同じ形に切る（外側より少し小さくして、斜めの部分にも枠が見えるようにする） */
+.top-card-wrapper .movie-poster-wrapper {
+    clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%, 0 18px);
+}
+
 .top-card-wrapper img {
     width: 100%;
-    border-radius: 12px;
-    border: 2px solid transparent;
-    clip-path: polygon(10% 0, 100% 0, 100% 90%, 90% 100%, 0 100%, 0 10%);
-    /* clip-path で box-shadow は切れて見えないので、影は filter で付ける */
-    box-shadow: none;
-    filter: drop-shadow(0 0 15px rgba(0, 255, 255, 0.3));
+    display: block;
 }
 
-/* 順位バッジ */
+/* 公開中・公開予定バッジは、真ん中の順位マークと重ならないよう少し下げる */
+.top-card-wrapper .now-showing-badge,
+.top-card-wrapper .upcoming-badge {
+    top: 18px;
+    right: 8px;
+}
+
+/* 順位マーク：ポスターの題字を隠さないよう、ほとんどをカードの上にはみ出させる */
 .rank-badge-large {
     position: absolute;
-    top: -20px;
+    top: -48px;
     left: 50%;
     transform: translateX(-50%);
     width: 60px;
@@ -109,7 +143,7 @@
 
 .crown-icon {
     position: absolute;
-    top: -60px;
+    top: -122px;
     left: 50%;
     transform: translateX(-50%) rotate(-10deg);
     font-size: 3rem;
@@ -132,14 +166,11 @@
 
 /* 1位 */
 .rank-1 {
+    --rank-color: #ffd700;
     order: 2;
     /* 真ん中 */
     width: 280px;
     z-index: 3;
-}
-
-.rank-1 img {
-    border-color: #ffd700;
 }
 
 .rank-1 .rank-badge-large {
@@ -148,7 +179,7 @@
     width: 80px;
     height: 80px;
     font-size: 2.5rem;
-    top: -40px;
+    top: -68px;
     /* Remove text shadow for gold background */
     text-shadow: none;
     filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.8));
@@ -156,14 +187,11 @@
 
 /* 2位 */
 .rank-2 {
+    --rank-color: #c0c0c0;
     order: 1;
     /* 左 */
     width: 200px;
     z-index: 2;
-}
-
-.rank-2 img {
-    border-color: #c0c0c0;
 }
 
 .rank-2 .rank-badge-large {
@@ -174,14 +202,11 @@
 
 /* 3位 */
 .rank-3 {
+    --rank-color: #cd7f32;
     order: 3;
     /* 右 */
     width: 200px;
     z-index: 2;
-}
-
-.rank-3 img {
-    border-color: #cd7f32;
 }
 
 .rank-3 .rank-badge-large {
@@ -221,7 +246,7 @@
     /* 表彰台は横並びのまま小さくする（縦に並べると大きなポスター3枚でスクロールが長くなる） */
     .top3-container {
         gap: 8px;
-        margin: 70px auto 40px;
+        margin: 100px auto 40px;
         padding: 0 10px;
     }
 
@@ -242,18 +267,18 @@
         width: 40px;
         height: 40px;
         font-size: 1.2rem;
-        top: -14px;
+        top: -32px;
     }
 
     .rank-1 .rank-badge-large {
         width: 50px;
         height: 50px;
         font-size: 1.6rem;
-        top: -24px;
+        top: -42px;
     }
 
     .crown-icon {
-        top: -58px;
+        top: -82px;
         font-size: 2rem;
     }
 

@@ -408,7 +408,8 @@ a {
 }
 
 /* Favorite Heart on Poster */
-.movie-card.is-favorite .movie-poster-wrapper::after {
+.movie-card.is-favorite .movie-poster-wrapper::after,
+.top-card-wrapper.is-favorite .movie-poster-wrapper::after {
   content: "❤";
   position: absolute;
   bottom: 5px;
@@ -423,7 +424,8 @@ a {
 }
 
 /* Watch Later Styling (Balanced Neon Bookmark) */
-.movie-card.is-watch-later .movie-poster-wrapper::before {
+.movie-card.is-watch-later .movie-poster-wrapper::before,
+.top-card-wrapper.is-watch-later .movie-poster-wrapper::before {
   content: "";
   position: absolute;
   bottom: 5px;
@@ -437,12 +439,6 @@ a {
   z-index: 30;
   pointer-events: none;
   filter: drop-shadow(0 0 4px var(--neon-cyan));
-}
-
-/* Ranking Top3 Favorite Style */
-.top-card-wrapper.is-favorite img {
-  border-color: var(--neon-pink) !important;
-  box-shadow: 0 0 20px var(--neon-pink) !important;
 }
 
 /* =========================================
@@ -815,9 +811,7 @@ body.page-favorites #pageTitle {
 }
 
 /* Favorite Styling (Black/Dark Border) */
-.movie-card.is-favorite,
-.top-card-wrapper.is-favorite,
-.top-card-wrapper.is-favorite img {
+.movie-card.is-favorite {
   border-color: #000 !important;
   box-shadow: none !important;
   /* ensure border is visible if background allows, maybe slightly lighter or just black as requested */
