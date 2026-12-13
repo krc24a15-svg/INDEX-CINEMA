@@ -2,15 +2,18 @@
 
 /* 公開予定ページ（upcoming.php）専用 */
 
-/* 公開月で絞り込むボタン（「すべて」「12月 (8)」「2027年1月 (5)」…） */
+/* 公開月で絞り込むボタン（「すべて (62)｜2026年 12月 (8)｜2027年 1月 (18) …」）
+   色と四角い形は「邦画｜洋画」のタブ（.row-tabs）にそろえる。
+   月の数が多く1本につなげると折り返したときに崩れるので、1つずつ離して並べる */
 .month-tabs {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
+    align-items: center;
+    /* 縦のすき間 8px、年のまとまり同士の横のすき間 18px */
+    gap: 8px 18px;
     width: 100%;
     max-width: 1000px;
-    margin: -20px auto 32px;
     padding: 0 20px;
 }
 
@@ -20,29 +23,46 @@
 }
 
 .month-tab {
-    padding: 6px 14px;
-    border: 1px solid #444;
-    border-radius: 16px;
-    color: #aaa;
+    padding: 4px 12px;
+    border: 1px solid var(--neon-blue);
+    color: var(--neon-blue);
     font-size: 0.85rem;
+    font-weight: bold;
     text-decoration: none;
     white-space: nowrap;
-    transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
 
-.month-tab:hover,
+.month-tab:hover {
+    background: rgba(0, 243, 255, 0.15);
+}
+
 .month-tab:focus-visible {
-    border-color: #ffd700;
-    color: #fff;
+    outline: 2px dashed var(--neon-pink);
+    outline-offset: 2px;
 }
 
-/* 選んでいる月（公開予定バッジと同じ黄色） */
+/* 選んでいる月 */
 .month-tab[aria-current="page"] {
-    border-color: #ffd700;
-    background: rgba(255, 215, 0, 0.15);
-    color: #ffd700;
+    background: var(--neon-blue);
+    color: #000;
+}
+
+/* 年のまとまり（見出し＋その年の月）。まとまりの中の月は 6px ずつ空ける */
+.month-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+/* 年の見出し（押せない） */
+.month-year {
+    margin-right: 2px;
+    color: #aaa;
+    font-size: 0.8rem;
     font-weight: bold;
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.35);
+    white-space: nowrap;
 }
 
 /* スマホ：折り返すと何段にもなるので、1行にして横にスクロールさせる */
@@ -52,7 +72,6 @@
         justify-content: flex-start;
         overflow-x: auto;
         scrollbar-width: none;
-        margin: -24px auto 20px;
         padding: 4px 12px;
     }
 
@@ -60,7 +79,17 @@
         display: none;
     }
 
-    .month-tab {
+    .month-group {
+        flex-wrap: nowrap;
+    }
+
+    .month-tab,
+    .month-year,
+    .month-group {
         flex: none;
+    }
+
+    .month-tab {
+        padding: 8px 12px;
     }
 }

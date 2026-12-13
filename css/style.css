@@ -948,8 +948,12 @@ body.page-favorites #pageTitle {
 
 }
 
-/* 上映中ページ：邦画・洋画のタブと説明を中央に */
-.now-playing-controls {
+/* ページの見出しの下のタブ（ホームと同じ「邦画｜洋画」の形）と説明を中央に
+   使う場所：上映中・ランキング・公開予定 */
+.page-controls {
+  /* 親（body）は中身に合わせて広がる並べ方なので、幅を決めないと
+     スマホで月のボタンが全部入る幅まで広がり、ページが横にはみ出す */
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -959,7 +963,7 @@ body.page-favorites #pageTitle {
   text-align: center;
 }
 
-.now-playing-controls .row-desc {
+.page-controls .row-desc {
   margin: 0 20px;
 }
 

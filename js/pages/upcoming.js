@@ -31,16 +31,15 @@ const t = pickLang({
         pageTitle: "公開予定の映画", loading: "読み込み中...", tabJP: "邦画", tabWorld: "洋画",
         empty: "公開予定の映画は見つかりませんでした。", error: "読み込みに失敗しました。",
         all: "すべて", monthsLabel: "公開月で絞り込む",
-        month: (year, mon, withYear) => withYear ? `${year}年${mon}月` : `${mon}月`,
+        year: year => `${year}年`,
+        month: (year, mon) => `${mon}月`,
     },
     en: {
         pageTitle: "Upcoming Movies", loading: "Loading...", tabJP: "Japanese", tabWorld: "International",
         empty: "No upcoming movies found.", error: "Failed to load.",
         all: "All", monthsLabel: "Filter by release month",
-        month: (year, mon, withYear) => {
-            const name = new Date(year, mon - 1, 1).toLocaleString("en-US", { month: "short" });
-            return withYear ? `${name} ${year}` : name;
-        },
+        year: year => String(year),
+        month: (year, mon) => new Date(year, mon - 1, 1).toLocaleString("en-US", { month: "short" }),
     },
 });
 
@@ -49,8 +48,10 @@ updatePageText();
 loadUpcoming();
 
 function initRegionSwitch() {
-    document.querySelectorAll(".sub-tab-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.region === region);
+    document.querySelectorAll("#regionTabs button[data-region]").forEach(btn => {
+        const selected = btn.dataset.region === region;
+        btn.classList.toggle("active", selected);
+        btn.setAttribute("aria-selected", String(selected));
         btn.addEventListener("click", () => {
             location.href = `?region=${btn.dataset.region}&page=1`;
         });
@@ -117,13 +118,13 @@ function countByMonth(movies) {
 }
 
 /**
- * 「すべて」「12月 (8)」「2027年1月 (5)」… のボタンを出す
- *   作品がある月だけ出す。年はカレンダーと同じく、年が変わった最初の月にだけ付ける
- *   （今年の月には付けない）。普通のリンクなので、戻るボタンでも前の月に戻れる
+ * 「すべて (62)｜2026年 12月 (8)｜2027年 1月 (18) 2月 (17) …」のボタンを出す
+ *   作品がある月だけ出す。年ごとに、押せない小さな見出し（2026年）を挟む。
+ *   以前は年が変わった最初の月にだけ「2027年1月」と付けていたが、
+ *   最後の「12月」が来年の12月だと分かりにくかった。
+ *   ボタンは普通のリンクなので、戻るボタンでも前の月に戻れる
  */
 function showMonthTabs(movies) {
-    const thisYear = new Date().getFullYear();
-    let lastYear = thisYear;
     const tab = (label, href, active) => {
         const a = document.createElement("a");
         a.className = "month-tab";
@@ -132,15 +133,31 @@ function showMonthTabs(movies) {
         if (active) a.setAttribute("aria-current", "page");
         return a;
     };
+    // 年ごとに「見出し＋その年の月」を1つのまとまりにする。
+    // 折り返すときはまとまりごと次の行へ行くので、月だけが年の見出しから離れない
+    const yearGroup = year => {
+        const group = document.createElement("span");
+        group.className = "month-group";
+        const label = document.createElement("span");
+        label.className = "month-year";
+        label.textContent = t.year(year);
+        group.append(label);
+        return group;
+    };
 
-    const tabs = [tab(`${t.all} (${movies.length})`, pageUrl({ month: null }), !month)];
+    const items = [tab(`${t.all} (${movies.length})`, pageUrl({ month: null }), !month)];
+    let group = null;
     for (const [key, count] of countByMonth(movies)) {
         const [year, mon] = key.split("-").map(Number);
-        tabs.push(tab(`${t.month(year, mon, year !== lastYear)} (${count})`, pageUrl({ month: key }), key === month));
-        lastYear = year;
+        if (group?.dataset.year !== String(year)) {
+            group = yearGroup(year);
+            group.dataset.year = String(year);
+            items.push(group);
+        }
+        group.append(tab(`${t.month(year, mon)} (${count})`, pageUrl({ month: key }), key === month));
     }
     monthTabs.setAttribute("aria-label", t.monthsLabel);
-    monthTabs.replaceChildren(...tabs);
+    monthTabs.replaceChildren(...items);
     monthTabs.hidden = false;
     // スマホでは横にスクロールするので、選んでいる月が見える位置まで動かす
     monthTabs.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });

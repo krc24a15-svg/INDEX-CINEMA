@@ -11,43 +11,7 @@
     text-shadow: 0 0 10px #0ff;
 }
 
-/* タブ切り替えエリア */
-.ranking-tabs {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin: 40px auto;
-    flex-wrap: wrap;
-    max-width: 1000px;
-    padding: 0 10px;
-}
-
-.ranking-tab {
-    background: rgba(0, 0, 0, 0.5);
-    border: 2px solid #333;
-    color: #aaa;
-    padding: 12px 24px;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border-radius: 30px;
-    /* 丸みを帯びさせる */
-    font-weight: bold;
-}
-
-.ranking-tab:hover {
-    border-color: #0ff;
-    color: #fff;
-    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
-}
-
-.ranking-tab.active {
-    background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(0, 255, 255, 0));
-    border-color: #0ff;
-    color: #0ff;
-    text-shadow: 0 0 8px #0ff;
-    box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
-}
+/* タブの形はホームと同じ .row-tabs（css/style.css）。ここではスマホで 2×2 にする分だけ書く */
 
 /* トップ3エリア（表彰台） */
 .top3-container {
@@ -279,19 +243,22 @@
         font-size: 2rem;
     }
 
-    /* タブは 2×2 に並べる */
+    /* タブは4つあり1列に入らないので 2×2 に並べる。
+       ボタンの間の線は「すき間 1px から下の水色が見える」ことで描く（左の線だけだと2段目の左端に線が出ない） */
     .ranking-tabs {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        margin: 24px auto;
-        padding: 0 12px;
+        gap: 1px;
+        background: var(--neon-blue);
     }
 
-    .ranking-tab {
-        padding: 10px 8px;
-        font-size: 0.85rem;
+    .ranking-tabs button {
+        background: #050a14;
         white-space: nowrap;
+    }
+
+    .ranking-tabs button + button {
+        border-left: none;
     }
 
     /* 4位から下は2列 */
