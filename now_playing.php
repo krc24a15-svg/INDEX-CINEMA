@@ -11,7 +11,7 @@ require __DIR__ . '/partials/header.php';
     <h1 id="pageTitle" data-tag="NOW SHOWING" class="neon-title page-title-center">🎬 <span id="text-pageTitle"><?= h(t('title.nowPlaying')) ?></span></h1>
 
     <!-- 邦画・洋画の切り替えと、上映中の決め方の説明（js/pages/now-playing.js） -->
-    <div class="now-playing-controls">
+    <div class="page-controls">
         <div class="row-tabs" role="tablist" id="originTabs">
             <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
             <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>

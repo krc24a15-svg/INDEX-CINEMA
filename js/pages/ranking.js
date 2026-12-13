@@ -84,11 +84,13 @@ updatePageText();
 loadRanking();
 
 function initTabs() {
-    const tabs = document.querySelectorAll(".ranking-tab");
+    const tabs = document.querySelectorAll("#rankingTabs button[data-type]");
     tabs.forEach(tab => {
         tab.addEventListener("click", () => {
-            tabs.forEach(t => t.classList.remove("active"));
-            tab.classList.add("active");
+            tabs.forEach(other => {
+                other.classList.toggle("active", other === tab);
+                other.setAttribute("aria-selected", String(other === tab));
+            });
             currentType = tab.dataset.type;
             currentPage = 1;
             loadRanking();
