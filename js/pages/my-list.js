@@ -9,7 +9,7 @@ import { apiLang, pickLang } from "../core/lang.js";
 import { tmdb } from "../core/tmdb.js";
 import { getJson } from "../core/api.js";
 import { getUserLists } from "../core/user-lists.js";
-import { createMovieCard, metaLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
+import { createMovieCard, metaLine, showCards, showMessage } from "../components/movie-card.js";
 
 const PAGES = {
     favorites: {
@@ -31,19 +31,29 @@ const PAGES = {
 };
 
 const COMMON_TEXTS = {
-    ja: { loading: "読み込み中...", releaseDate: "公開日", readError: "読み込みエラーが発生しました。" },
-    en: { loading: "Loading...", releaseDate: "Release Date", readError: "Failed to load movies." },
+    ja: {
+        login: "ログイン", loading: "読み込み中...", releaseDate: "公開日", noDate: "未定",
+        readError: "読み込みエラーが発生しました。",
+        failed: count => `${count}本の映画は、情報を読み込めなかったため表示していません。`,
+    },
+    en: {
+        login: "Login", loading: "Loading...", releaseDate: "Release Date", noDate: "TBA",
+        readError: "Failed to load movies.",
+        failed: count => `${count} movie(s) could not be loaded and are not shown.`,
+    },
 };
 
 const page = PAGES[document.body.dataset.list];
 const container = document.getElementById("movieList");
 const emptyMessage = document.getElementById("noFavMessage");
 const loginMessage = document.getElementById("loginRequiredMessage");
+const failedMessage = document.getElementById("failedMessage");
 
 if (page && container) {
     const t = { ...pickLang(COMMON_TEXTS), ...pickLang(page.texts) };
     setText("text-pageTitle", t.pageTitle);
     setText("text-loginReq", t.loginReq);
+    setText("text-loginBtn", t.login);
     setText("text-noFav", t.empty);
     loadList(t);
 }
@@ -52,34 +62,43 @@ async function loadList(t) {
     try {
         const data = await getJson(page.api);
         if (!data.logged_in) {
-            loginMessage.style.display = "block";
+            loginMessage.hidden = false;
             return;
         }
 
         const ids = data[page.key].map(Number);
         if (ids.length === 0) {
-            emptyMessage.style.display = "block";
+            emptyMessage.hidden = false;
             return;
         }
 
+        container.hidden = false;
         showMessage(container, t.loading, "color:#fff;");
         const [details, lists] = await Promise.all([
+            // 1本読み込めなくても、ほかの映画は表示する（読み込めなかった映画は null になる）
             Promise.all(ids.map(id => tmdb(`/movie/${id}`, { language: apiLang() }).catch(() => null))),
             getUserLists(),
         ]);
-        const movies = withPoster(details.filter(m => m?.id));
+        // 自分で登録した映画なので、ポスターがなくても出す（画像は「ポスターなし」の絵になる）
+        const movies = details.filter(m => m?.id);
+        const failed = ids.length - movies.length;
+        if (failed > 0) {
+            failedMessage.textContent = t.failed(failed);
+            failedMessage.hidden = false;
+        }
+        // 全部読み込めなかったときは、上のお知らせだけを出す（登録はあるので「ありません」とは言わない）
         if (movies.length === 0) {
-            container.innerHTML = "";
-            emptyMessage.style.display = "block";
+            container.hidden = true;
             return;
         }
 
         showCards(container, movies.map(movie => createMovieCard(movie, {
             lists,
-            meta: metaLine(`${t.releaseDate}: ${movie.release_date}`),
+            meta: metaLine(`${t.releaseDate}: ${movie.release_date || t.noDate}`),
         })));
     } catch (error) {
         console.error(error);
-        showMessage(container, t.readError, "");
+        container.hidden = false;
+        showMessage(container, t.readError, "color:#fff;");
     }
 }
