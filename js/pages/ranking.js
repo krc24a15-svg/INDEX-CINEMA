@@ -47,10 +47,15 @@ function pageCount(total) {
  *   TMDB はどちらか一方の順にしか並べられないので、評価の数が多い上位 MAX_PAGES ページ分を
  *   まとめて取ってから、ここで全体を並べ替えてページに分ける
  *   （20作品ずつ取ってその中だけ並べ替えると、ページをまたいで順位が逆転するため）。
+ *   対象は MASTERPIECE_FROM_YEAR 年以降に公開された作品だけ。条件がないと七人の侍・生きるなど
+ *   昔の名作が多く並び、今の人が観たい作品のランキングになりにくかった。
+ *   （歴代日本興収・歴代世界興収は「歴代」の記録なので、年の条件は付けない）
  */
+const MASTERPIECE_FROM_YEAR = 1995;
+const MASTERPIECE_BASE = { "primary_release_date.gte": `${MASTERPIECE_FROM_YEAR}-01-01`, sort_by: "vote_count.desc" };
 const MASTERPIECE_QUERIES = {
-    jp_masterpiece: { with_original_language: "ja", sort_by: "vote_count.desc" },
-    world_masterpiece: { without_original_language: "ja", sort_by: "vote_count.desc" },
+    jp_masterpiece: { ...MASTERPIECE_BASE, with_original_language: "ja" },
+    world_masterpiece: { ...MASTERPIECE_BASE, without_original_language: "ja" },
 };
 
 /** 並べ替え済みの名作リスト（タブ・言語ごとに1回だけ作る） */
