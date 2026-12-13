@@ -147,6 +147,7 @@ a {
    ========================================= */
 /* スマホ・タブレット向け（自動調整） */
 .movie-grid {
+  width: 100%; /* 親の幅に合わせる（決めないと、カードが全部入る幅まで広がる） */
   padding: 30px;
   display: grid;
 
@@ -944,4 +945,25 @@ body.page-favorites #pageTitle {
 
 .now-playing-controls .row-desc {
   margin: 0 20px;
+}
+
+/* スマホ：ページの見出しと「邦画｜洋画」タブ */
+@media (max-width: 600px) {
+  #pageTitle,
+  .neon-title {
+    font-size: 1.8rem;
+  }
+
+  /* 飾りの「// SYSTEM ONLINE」は見出しの下の行に（横に並べると折り返して「//」だけ残っていた） */
+  #pageTitle::after {
+    display: block;
+    margin: 6px 0 0;
+    font-size: 0.75rem;
+  }
+
+  /* 指で押しやすい高さにする */
+  .row-tabs button {
+    min-height: 40px;
+    padding: 8px 18px;
+  }
 }

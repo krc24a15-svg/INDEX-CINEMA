@@ -9,9 +9,11 @@ $isEn = $lang === 'en';
     <div class="header-left">
         <button id="menuButton" class="menu-button">☰</button>
     </div>
-    <h1 class="logo" data-href="index.php">INDEXCINEMA</h1>
+    <!-- ロゴはトップへのリンク（h1 は各ページの見出しに使うので、ここでは使わない） -->
+    <a class="logo" href="index.php">INDEXCINEMA</a>
 
-    <div class="header-center">
+    <!-- 検索・カテゴリ・言語。スマホでは隠しておき、🔍 ボタンで開く（css/header.css） -->
+    <div class="header-center" id="headerTools">
         <!-- 検索 -->
         <div class="search-container">
             <input type="text" id="searchInput" placeholder="<?= h(t('search.placeholder')) ?>" class="search-input" autocomplete="off">
@@ -29,13 +31,14 @@ $isEn = $lang === 'en';
     </div>
 
     <div class="header-right">
+        <button type="button" id="headerToolsToggle" class="header-tools-toggle" aria-controls="headerTools" aria-expanded="false" aria-label="<?= h(t('search.toolsToggle')) ?>"><i class="fa-solid fa-magnifying-glass"></i></button>
 <?php if ($currentUser): ?>
 <?php
     $displayName = $currentUser['nickname'] ?: $currentUser['username'];
     $avatar = avatar_url($currentUser['avatar_path'], $currentUser['user_id']);
 ?>
         <div class="user-menu-container" id="userMenuContainer">
-            <button class="user-menu-btn">
+            <button class="user-menu-btn" aria-label="<?= h($displayName) ?>">
                 <img src="<?= h($avatar) ?>" class="header-avatar" alt="" data-fallback="<?= h(default_avatar($currentUser['user_id'])) ?>">
                 <span class="header-username"><?= h($displayName) ?></span>
             </button>
@@ -48,7 +51,7 @@ $isEn = $lang === 'en';
             </div>
         </div>
 <?php else: ?>
-        <a href="login_register.php" class="login-btn"><span class="user-icon">👤</span><?= h(t('login')) ?></a>
+        <a href="login_register.php" class="login-btn" aria-label="<?= h(t('login')) ?>"><span class="user-icon">👤</span><span class="login-text"><?= h(t('login')) ?></span></a>
 <?php endif; ?>
     </div>
 </header>

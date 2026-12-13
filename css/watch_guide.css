@@ -60,6 +60,9 @@
 
 /* 映画カード調整 */
 #movieList {
+    /* 親（body）は中身を中央にそろえる並べ方なので、幅を決めないと
+       「カードが全部入る幅」（最大1250px）まで広がり、スマホでページが横に押し広げられていた */
+    width: 100%;
     display: grid;
     /* スマホ・タブレット向け（自動調整） */
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -117,3 +120,12 @@
 }
 
 /* スマホ対応 */
+
+/* スマホ：1列だとポスターが画面いっぱいになりスクロールが長いので、2列にする */
+@media (max-width: 480px) {
+    #movieList {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        padding: 0 12px;
+    }
+}
