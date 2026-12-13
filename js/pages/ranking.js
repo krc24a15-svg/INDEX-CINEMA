@@ -15,8 +15,30 @@ import { renderPagination } from "../components/pagination.js";
 import { JP_BOX_OFFICE } from "../data/box-office.js";
 
 const PER_PAGE = 20;
-/** TMDB から取るタブで、何ページ（1ページ20作品）まで見せるか */
+/** TMDB から取るのは、TMDB の何ページ分（1ページ20作品）までか（＝上位200作品） */
 const MAX_PAGES = 10;
+const TMDB_PAGE_SIZE = 20;
+
+/**
+ * 1ページ目だけは 23 作品にする
+ *   1ページ目は上位3作品を表彰台に出すので、下のカードが 17 枚だと
+ *   5列の画面で最後の段が 2 枚だけになり、並びが中途半端に見えていた。
+ *   3 ＋ 20 にすると下のカードが 5列×4段・2列×10段にそろう
+ */
+const TOP3 = 3;
+const FIRST_PAGE_SIZE = TOP3 + PER_PAGE;
+
+/** そのページに出すのは、全体の何番目から何番目までか（start は含み、end は含まない） */
+function pageRange(page) {
+    if (page === 1) return { start: 0, end: FIRST_PAGE_SIZE };
+    const start = FIRST_PAGE_SIZE + (page - 2) * PER_PAGE;
+    return { start, end: start + PER_PAGE };
+}
+
+/** 全部で何作品あるとき、何ページになるか */
+function pageCount(total) {
+    return total <= FIRST_PAGE_SIZE ? 1 : 1 + Math.ceil((total - FIRST_PAGE_SIZE) / PER_PAGE);
+}
 
 /**
  * 名作タブの条件
@@ -71,13 +93,14 @@ function initTabs() {
 
 /** 興行収入リストのタイトルを TMDB の映画情報に変える（見つからなくても順位は残す） */
 async function loadBoxOffice(list) {
-    const pageItems = list.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+    const { start, end } = pageRange(currentPage);
+    const pageItems = list.slice(start, end);
     const found = await searchMoviesByTitles(pageItems.map(item => item.title));
     const movies = pageItems.map((item, i) => ({
         ...(found[i] ?? { id: null, title: item.title, poster_path: null, vote_average: "-" }),
         custom_revenue: item.revenue,
     }));
-    return { movies, totalPages: Math.ceil(list.length / PER_PAGE) };
+    return { movies, totalPages: pageCount(list.length) };
 }
 
 /**
@@ -85,12 +108,25 @@ async function loadBoxOffice(list) {
  *   以前は手で書いたリストだったが、新しい大ヒット作が入らず古くなっていた
  *   （2026年の『スパイダーマン：ブランド・ニュー・デイ』が載っていなかった）。
  *   並べ替えの結果には金額が入っていないので、金額は各作品の詳細からまとめて取る（サーバーが1日保存する）
+ *   TMDB は20作品ずつ返すが、このページの区切り（1ページ目は23作品）とずれるので、
+ *   必要な範囲にかかる TMDB のページ（多くて2ページ）を取ってから切り出す
  */
 async function loadWorldBoxOffice() {
-    const data = await tmdb("/discover/movie", {
-        language: apiLang(), include_adult: "false", page: currentPage, sort_by: "revenue.desc",
-    });
-    const details = await getMovieDetails(withoutAdult(data.results).map(movie => movie.id));
+    // ほかのタブと同じく上位200作品（TMDB の MAX_PAGES ページ分）までにする
+    const limit = MAX_PAGES * TMDB_PAGE_SIZE;
+    const range = pageRange(currentPage);
+    const start = range.start;
+    const end = Math.min(range.end, limit);
+    const firstTmdbPage = Math.floor(start / TMDB_PAGE_SIZE) + 1;
+    const lastTmdbPage = Math.floor((end - 1) / TMDB_PAGE_SIZE) + 1;
+    const pages = await Promise.all(
+        Array.from({ length: lastTmdbPage - firstTmdbPage + 1 }, (_, i) => tmdb("/discover/movie", {
+            language: apiLang(), include_adult: "false", page: firstTmdbPage + i, sort_by: "revenue.desc",
+        })),
+    );
+    const offset = (firstTmdbPage - 1) * TMDB_PAGE_SIZE;
+    const pageItems = pages.flatMap(page => page.results).slice(start - offset, end - offset);
+    const details = await getMovieDetails(withoutAdult(pageItems).map(movie => movie.id));
     const movies = details.filter(movie => movie?.revenue > 0).map(movie => ({
         ...movie,
         custom_revenue: pickLang({
@@ -98,7 +134,8 @@ async function loadWorldBoxOffice() {
             en: `${Math.round(movie.revenue / 1e6).toLocaleString("en-US")}M`,
         }),
     }));
-    return { movies, totalPages: Math.min(data.total_pages, MAX_PAGES) };
+    const total = Math.min(pages[0].total_results, limit);
+    return { movies, totalPages: pageCount(total) };
 }
 
 /**
@@ -144,10 +181,8 @@ async function loadMasterpieces(type) {
             .map(({ movie }) => movie));
     }
     const sorted = masterpieceCache.get(key);
-    return {
-        movies: sorted.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE),
-        totalPages: Math.ceil(sorted.length / PER_PAGE),
-    };
+    const { start, end } = pageRange(currentPage);
+    return { movies: sorted.slice(start, end), totalPages: pageCount(sorted.length) };
 }
 
 async function loadRanking() {
@@ -174,10 +209,10 @@ async function loadRanking() {
         // 上映中のデータ（自動判定）が届いてから表示する。失敗してもランキングは出す
         const [lists] = await Promise.all([getUserLists(), getNowShowing().catch(() => null)]);
         if (currentPage === 1) {
-            showTop3(movies.slice(0, 3), lists);
-            showGrid(movies.slice(3), 4, lists);
+            showTop3(movies.slice(0, TOP3), lists);
+            showGrid(movies.slice(TOP3), TOP3 + 1, lists);
         } else {
-            showGrid(movies, (currentPage - 1) * PER_PAGE + 1, lists);
+            showGrid(movies, pageRange(currentPage).start + 1, lists);
         }
 
         renderPagination(el.pagination, {
