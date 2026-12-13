@@ -1,36 +1,50 @@
 // =============================================================
 // 「公開中」「公開予定」バッジ
 // =============================================================
+// 公開中かどうかは、サーバーが自動で判定した上映中の映画（js/core/now-showing.js）の
+// 「映画の番号（ID）」で決める。
+// 以前は手作りのタイトル一覧と文字で比べていたため、
+// 「ズートピア2」が上映中だと前作の「ズートピア」まで公開中になる取り違えがあった。
 
-import { NOW_SHOWING_TITLES } from "../data/now-showing.js";
+import { getNowShowing } from "../core/now-showing.js";
 
 export const NOW_SHOWING_BADGE = '<div class="now-showing-badge">公開中</div>';
 export const UPCOMING_BADGE = '<div class="upcoming-badge">公開予定</div>';
 
-/** 再上映を表す言葉（「パプリカ 4Kリマスター版」の「4Kリマスター版」の部分） */
-const RE_RELEASE_WORDS = /リマスター|リバイバル|再上映|復刻|特別上映|4K|IMAX/;
+/** 上映中の映画ID（届くまでは空） */
+let nowShowingIds = new Set();
 
-/**
- * 上映中リストに載っている作品か（タイトルの部分一致）
- *   映画のタイトルが、リストのタイトルを含む → 上映中（「劇場版 チェンソーマン レゼ篇」と「チェンソーマン レゼ篇」など）
- *   リストのタイトルが、映画のタイトルを含む → 余った部分が再上映の言葉のときだけ上映中
- *     「パプリカ 4Kリマスター版」→ パプリカは上映中
- *     「ズートピア2」→ 余りは「2」なので、前作の「ズートピア」は上映中にしない
- *   ※ 文字で比べる限り取り違えは残る。管理者ページで TMDB の映画番号（ID）で登録する形にすれば解消する
- */
+// ページを開いたらすぐ読み込み始める。
+// 届く前に表示されたカードには、届いた時点でバッジを付け直す。
+getNowShowing()
+    .then(data => {
+        nowShowingIds = data.ids;
+        addMissingBadges();
+    })
+    .catch(e => console.warn("Now showing load error", e));
+
+/** バッジを自動で決めたカード（data-auto-badge）のうち、上映中なのにバッジがないものに付ける */
+function addMissingBadges() {
+    document.querySelectorAll("[data-auto-badge][data-id]").forEach(card => {
+        if (card.querySelector(".now-showing-badge, .upcoming-badge")) return;
+        if (nowShowingIds.has(Number(card.dataset.id))) {
+            card.insertAdjacentHTML("afterbegin", NOW_SHOWING_BADGE);
+        }
+    });
+}
+
+/** 今、日本の映画館で上映中の作品か */
 export function isNowShowing(movie) {
-    return NOW_SHOWING_TITLES.some(title =>
-        movie.title.includes(title)
-        || (title.includes(movie.title) && RE_RELEASE_WORDS.test(title.replace(movie.title, ""))));
+    return nowShowingIds.has(movie.id);
 }
 
 /**
  * 公開日が未来 → 公開予定
- * 上映中リストにある → 公開中
+ * 上映中 → 公開中
  * どちらでもない → バッジなし
  */
 export function movieBadgeHtml(movie) {
-    if (!movie.release_date) return "";
+    if (!movie.release_date) return isNowShowing(movie) ? NOW_SHOWING_BADGE : "";
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);

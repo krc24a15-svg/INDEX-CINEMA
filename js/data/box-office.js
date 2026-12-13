@@ -2,7 +2,7 @@
 // 歴代興行収入ランキング（日本・世界）
 // =============================================================
 // ランキングページと、トップの「あなたへのおすすめ」（閲覧履歴がないとき）で使う。
-// badge を付けた作品は、ランキングで「公開中」などのラベルが出る。
+// 「公開中」のラベルは自動判定（api/now_showing.php）で付くので、ここには書かない。
 
 export const JP_BOX_OFFICE = [
     { rank: 1, title: "劇場版「鬼滅の刃」無限列車編", revenue: "407.5億円" },
@@ -14,7 +14,7 @@ export const JP_BOX_OFFICE = [
     { rank: 7, title: "もののけ姫", revenue: "214.6億円" },
     { rank: 8, title: "ONE PIECE FILM RED", revenue: "203.4億円" },
     { rank: 9, title: "ハリー・ポッターと賢者の石", revenue: "203.0億円" },
-    { rank: 10, title: "国宝", revenue: "197.6億円", badge: "公開中" },
+    { rank: 10, title: "国宝", revenue: "197.6億円" },
     { rank: 11, title: "ハウルの動く城", revenue: "196.0億円" },
     { rank: 12, title: "踊る大捜査線 THE MOVIE 2 レインボーブリッジを封鎖せよ！", revenue: "173.5億円" },
     { rank: 13, title: "ハリー・ポッターと秘密の部屋", revenue: "173.0億円" },
@@ -25,7 +25,7 @@ export const JP_BOX_OFFICE = [
     { rank: 18, title: "すずめの戸締まり", revenue: "149.4億円" },
     { rank: 19, title: "名探偵コナン 隻眼の残像", revenue: "147.4億円" },
     { rank: 20, title: "天気の子", revenue: "142.3億円" },
-    { rank: 21, title: "ズートピア2", revenue: "140.8億円", badge: "公開中" },
+    { rank: 21, title: "ズートピア2", revenue: "140.8億円" },
     { rank: 22, title: "ザ・スーパーマリオブラザーズ・ムービー", revenue: "140.2億円" },
     { rank: 23, title: "劇場版 呪術廻戦 0", revenue: "138.9億円" },
     { rank: 24, title: "名探偵コナン 黒鉄の魚影", revenue: "138.8億円" },
@@ -51,7 +51,7 @@ export const JP_BOX_OFFICE = [
     { rank: 44, title: "パイレーツ・オブ・カリビアン/ワールド・エンド", revenue: "109.0億円" },
     { rank: 45, title: "トイ・ストーリー3", revenue: "108.0億円" },
     { rank: 46, title: "インデペンデンス・デイ", revenue: "106.5億円" },
-    { rank: 47, title: "劇場版 チェンソーマン レゼ篇", revenue: "105.1億円", badge: "公開中" },
+    { rank: 47, title: "劇場版 チェンソーマン レゼ篇", revenue: "105.1億円" },
     { rank: 48, title: "ロード・オブ・ザ・リング/王の帰還", revenue: "103.2億円" },
     { rank: 49, title: "シン・エヴァンゲリオン劇場版𝄇", revenue: "102.8億円" },
     { rank: 50, title: "踊る大捜査線 THE MOVIE", revenue: "101.0億円" },
@@ -224,7 +224,7 @@ export const WORLD_BOX_OFFICE = [
     { rank: 14, title: "トップガン マーヴェリック", revenue: "14.89億ドル (2,233.1億円)" },
     { rank: 15, title: "アナと雪の女王2", revenue: "14.54億ドル (2,180.5億円)" },
     { rank: 16, title: "バービー", revenue: "14.47億ドル (2,170.7億円)" },
-    { rank: 17, title: "アバター：ファイヤー・アンド・アッシュ", revenue: "14.16億ドル (2,124.2億円)", badge: "公開中" },
+    { rank: 17, title: "アバター：ファイヤー・アンド・アッシュ", revenue: "14.16億ドル (2,124.2億円)" },
     { rank: 18, title: "アベンジャーズ／エイジ・オブ・ウルトロン", revenue: "14.05億ドル (2,108.1億円)" },
     { rank: 19, title: "ザ・スーパーマリオブラザーズ・ムービー", revenue: "13.62億ドル (2,043.0億円)" },
     { rank: 20, title: "ブラックパンサー", revenue: "13.50億ドル (2,024.9億円)" },

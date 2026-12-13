@@ -930,3 +930,18 @@ body.page-favorites #pageTitle {
   }
 
 }
+
+/* 上映中ページ：邦画・洋画のタブと説明を中央に */
+.now-playing-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 24px;
+  max-width: 900px;
+  text-align: center;
+}
+
+.now-playing-controls .row-desc {
+  margin: 0 20px;
+}

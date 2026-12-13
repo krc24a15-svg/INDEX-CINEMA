@@ -46,8 +46,16 @@ require __DIR__ . '/partials/header.php';
         
     </section>
 
+    <!-- 上映中：TMDB の日本の劇場公開日から自動判定（api/now_showing.php） -->
     <section class="row">
-        <h2 id="heading-now-playing">🎥 上映中映画</h2>
+        <div class="row-head">
+            <h2 id="heading-now-playing">🎥 上映中映画</h2>
+            <div class="row-tabs" role="tablist" data-row="nowPlaying">
+                <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
+                <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
+            </div>
+        </div>
+        <p class="row-desc" id="desc-nowPlaying"></p>
         <div id="nowPlaying" class="row-movies"></div>
     </section>
 

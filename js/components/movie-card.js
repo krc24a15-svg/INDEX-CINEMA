@@ -25,7 +25,7 @@ export function scoreLine(text, tag = "p") {
  * @param {object} options
  *   lists      : { favorites, watchLater }  カードに印を付けるための映画ID一覧
  *   rank       : 左上の順位（なければ出さない）
- *   badge      : バッジのHTML（省略すると公開日と上映中リストから自動で決める）
+ *   badge      : バッジのHTML（省略すると公開日と上映中の自動判定から決める）
  *   meta       : タイトルの下に入れるHTML（metaLine / scoreLine で作る）
  *   posterSize : ポスター画像のサイズ
  *   className  : カード全体のクラス
@@ -35,7 +35,7 @@ export function scoreLine(text, tag = "p") {
 export function createMovieCard(movie, {
     lists = { favorites: [], watchLater: [] },
     rank = null,
-    badge = movieBadgeHtml(movie),
+    badge = undefined,
     meta = "",
     posterSize = "w300",
     className = "movie-card",
@@ -45,6 +45,12 @@ export function createMovieCard(movie, {
     const card = document.createElement("div");
     card.className = className;
     if (movie.id) card.dataset.id = movie.id;
+    // バッジを指定されなかったカードは自動で決める。
+    // 上映中のデータが後から届いたときにバッジを付け直せるよう、印（data-auto-badge）を付けておく
+    if (badge === undefined) {
+        badge = movieBadgeHtml(movie);
+        card.dataset.autoBadge = "";
+    }
     if (lists.favorites.includes(movie.id)) card.classList.add("is-favorite");
     if (lists.watchLater.includes(movie.id)) card.classList.add("is-watch-later");
 
