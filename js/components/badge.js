@@ -7,9 +7,11 @@
 // 「ズートピア2」が上映中だと前作の「ズートピア」まで公開中になる取り違えがあった。
 
 import { getNowShowing } from "../core/now-showing.js";
+import { pickLang } from "../core/lang.js";
 
-export const NOW_SHOWING_BADGE = '<div class="now-showing-badge">公開中</div>';
-export const UPCOMING_BADGE = '<div class="upcoming-badge">公開予定</div>';
+// 言語はページを開いている間は変わらない（切り替えると再読み込みする）ので、最初に1回だけ決める
+export const NOW_SHOWING_BADGE = `<div class="now-showing-badge">${pickLang({ ja: "公開中", en: "Now Showing" })}</div>`;
+export const UPCOMING_BADGE = `<div class="upcoming-badge">${pickLang({ ja: "公開予定", en: "Coming Soon" })}</div>`;
 
 /** 上映中の映画ID（届くまでは空） */
 let nowShowingIds = new Set();
