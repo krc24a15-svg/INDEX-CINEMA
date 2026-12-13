@@ -21,6 +21,8 @@
  */
 :root {
   --neon-blue: #00f3ff;
+  /* 洋画のタブの赤（邦画は --neon-blue）。退会ページ（account_delete.css）の赤もこれを使う */
+  --neon-red: #ff0033;
   --neon-cyan: #00bcd4;
   --neon-indigo: #536dfe;
   --neon-purple: #7c4dff;
@@ -649,34 +651,43 @@ ul.providers li {
   gap: 8px 16px;
 }
 
+/* 「邦画｜洋画」のタブ（ホームの段・上映中・ランキング・公開予定で共通）
+   色は邦画＝青、洋画＝赤（洋画のボタンには class="is-foreign" を付ける）。
+   ボタンごとに色が違うので、枠もボタンごとに付け、隣どうしは 1px 重ねて線を1本に見せる */
 .row-tabs {
   display: inline-flex;
-  border: 1px solid var(--neon-blue);
 }
 
 .row-tabs button {
+  --tab-color: var(--neon-blue);
+  --tab-tint: rgba(0, 243, 255, 0.15);
   padding: 4px 14px;
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: bold;
-  color: var(--neon-blue);
+  color: var(--tab-color);
   background: transparent;
-  border: none;
+  border: 1px solid var(--tab-color);
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
 
+.row-tabs button.is-foreign {
+  --tab-color: var(--neon-red);
+  --tab-tint: rgba(255, 0, 51, 0.15);
+}
+
 .row-tabs button + button {
-  border-left: 1px solid var(--neon-blue);
+  margin-left: -1px;
 }
 
 .row-tabs button:hover {
-  background: rgba(0, 243, 255, 0.15);
+  background: var(--tab-tint);
 }
 
-/* 選んでいるタブ */
+/* 選んでいるタブ（文字は黒。赤の上の黒も十分読める明るさの差がある） */
 .row-tabs button.active {
-  background: var(--neon-blue);
+  background: var(--tab-color);
   color: #000;
 }
 

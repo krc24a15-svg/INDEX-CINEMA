@@ -243,22 +243,20 @@
         font-size: 2rem;
     }
 
-    /* タブは4つあり1列に入らないので 2×2 に並べる。
-       ボタンの間の線は「すき間 1px から下の水色が見える」ことで描く（左の線だけだと2段目の左端に線が出ない） */
+    /* タブは4つあり1列に入らないので 2×2 に並べる（左の列が邦画・日本＝青、右の列が洋画・世界＝赤）。
+       ボタンはそれぞれ自分の色の枠を持つので、少しすき間を空けて並べる */
     .ranking-tabs {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 1px;
-        background: var(--neon-blue);
+        gap: 6px;
     }
 
     .ranking-tabs button {
-        background: #050a14;
         white-space: nowrap;
     }
 
     .ranking-tabs button + button {
-        border-left: none;
+        margin-left: 0;
     }
 
     /* 4位から下は2列 */

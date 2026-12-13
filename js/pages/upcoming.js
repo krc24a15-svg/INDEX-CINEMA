@@ -157,6 +157,7 @@ function showMonthTabs(movies) {
         group.append(tab(`${t.month(year, mon)} (${count})`, pageUrl({ month: key }), key === month));
     }
     monthTabs.setAttribute("aria-label", t.monthsLabel);
+    monthTabs.classList.toggle("is-foreign", region === "world"); // 洋画のときは赤
     monthTabs.replaceChildren(...items);
     monthTabs.hidden = false;
     // スマホでは横にスクロールするので、選んでいる月が見える位置まで動かす
