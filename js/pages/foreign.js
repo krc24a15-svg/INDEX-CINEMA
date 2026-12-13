@@ -12,6 +12,9 @@ import { renderPagination } from "../components/pagination.js";
 
 /** 人気順で見せるのは何ページ（1ページ20作品）までか（ほかのページと同じく上位200作品） */
 const MAX_PAGES = 10;
+const PAGE_SIZE = 20;
+/** 国ごとに取ってきた映画（国コード → 映画の一覧）。ページを移るたびに取り直さない */
+const countryCache = new Map();
 
 /**
  * ボタンで並べる国。国名は言語に合わせてブラウザの機能（Intl.DisplayNames）で出す。
@@ -149,30 +152,61 @@ function saveStateToUrl() {
     history.replaceState(null, "", `?${new URLSearchParams({ country: currentIso, page: currentPage })}`);
 }
 
+/**
+ * その国の映画を人気順でまとめて取ってくる（国ごとに1回だけ）。
+ * 人気の順位は少しずつ動き続けるので、ページを押すたびに1ページずつ取ると、
+ * 境目の映画が次のページにもう一度出てしまう。全ページを同時に取り、同じ映画は1本にしてから手元で分ける。
+ */
+function fetchCountry(iso) {
+    if (!countryCache.has(iso)) {
+        const params = {
+            language: apiLang(), sort_by: "popularity.desc", include_adult: "false",
+            with_origin_country: iso,
+        };
+        const request = (async () => {
+            // 1ページ目でページ数を知ってから、残りを同時に取る
+            const first = await tmdb("/discover/movie", { ...params, page: 1 });
+            const lastPage = Math.min(first.total_pages, MAX_PAGES);
+            const rest = await Promise.all(
+                Array.from({ length: lastPage - 1 }, (_, i) => tmdb("/discover/movie", { ...params, page: i + 2 }))
+            );
+            const seen = new Set();
+            return withoutAdult([first, ...rest].flatMap(data => data.results))
+                .filter(movie => !seen.has(movie.id) && seen.add(movie.id));
+        })();
+        // 失敗したときは覚えておかない（次に選んだときにもう一度取りにいく）
+        request.catch(() => countryCache.delete(iso));
+        countryCache.set(iso, request);
+    }
+    return countryCache.get(iso);
+}
+
 async function loadMovies() {
-    saveStateToUrl();
     container.innerHTML = "";
     document.getElementById("pagination").innerHTML = "";
     loading.hidden = false;
-    const iso = currentIso, page = currentPage;
+    const iso = currentIso;
 
     try {
-        const data = await tmdb("/discover/movie", {
-            language: apiLang(), page, sort_by: "popularity.desc", include_adult: "false",
-            with_origin_country: iso,
-        });
-        // 読み込み中に別の国・ページが選ばれたら、古い結果は表示しない
-        if (iso !== currentIso || page !== currentPage) return;
+        const all = await fetchCountry(iso);
+        // 読み込み中に別の国が選ばれたら、古い結果は表示しない
+        if (iso !== currentIso) return;
         loading.hidden = true;
 
-        const movies = withoutAdult(data.results);
+        const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+        currentPage = Math.min(currentPage, totalPages); // URL のページ番号が大きすぎるときは最後のページにする
+        const page = currentPage;
+        saveStateToUrl();
+
+        const movies = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
         if (movies.length === 0) {
             showMessage(container, t.empty, "color:#fff; text-align:center; width:100%;");
             return;
         }
 
         const lists = await getUserLists();
-        const startRank = (page - 1) * 20 + 1;
+        if (iso !== currentIso || page !== currentPage) return;
+        const startRank = (page - 1) * PAGE_SIZE + 1;
         showCards(container, movies.map((movie, index) => createMovieCard(movie, {
             lists,
             rank: startRank + index,
@@ -182,7 +216,7 @@ async function loadMovies() {
 
         renderPagination(document.getElementById("pagination"), {
             current: page,
-            total: Math.min(data.total_pages, MAX_PAGES),
+            total: totalPages,
             onSelect: next => {
                 currentPage = next;
                 loadMovies();
