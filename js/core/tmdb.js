@@ -80,6 +80,18 @@ export async function searchMoviesByTitles(titles, language = "ja-JP") {
     return results.flat();
 }
 
+/**
+ * 映画の番号（ID）の一覧から、それぞれの詳しい情報をまとめて取る（順番・数は ids と同じ。取れなければ null）
+ * 1件ずつ取るとブラウザの「同時に6件まで」で順番待ちになるので、サーバー（api/movie_details.php）にまとめて頼む。
+ */
+export async function getMovieDetails(ids, language = apiLang()) {
+    const query = new URLSearchParams({ language });
+    ids.forEach(id => query.append("ids[]", id));
+    const res = await fetch(`api/movie_details.php?${query}`);
+    if (!res.ok) throw new Error(`movie_details: ${res.status}`);
+    return (await res.json()).movies;
+}
+
 /** 複数タイトルをまとめて検索（見つからなかったものは除く。順番は元のまま） */
 export async function findMoviesByTitles(titles, language = "ja-JP") {
     return (await searchMoviesByTitles(titles, language)).filter(Boolean);

@@ -6,13 +6,13 @@
 
 import { setText } from "../core/utils.js";
 import { apiLang, pickLang } from "../core/lang.js";
-import { tmdb, searchMoviesByTitles, withoutAdult } from "../core/tmdb.js";
+import { tmdb, searchMoviesByTitles, getMovieDetails, withoutAdult } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { createMovieCard, scoreLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
 import { movieBadgeHtml } from "../components/badge.js";
 import { getNowShowing } from "../core/now-showing.js";
 import { renderPagination } from "../components/pagination.js";
-import { JP_BOX_OFFICE, WORLD_BOX_OFFICE } from "../data/box-office.js";
+import { JP_BOX_OFFICE } from "../data/box-office.js";
 
 const PER_PAGE = 20;
 
@@ -23,11 +23,16 @@ const DISCOVER_QUERIES = {
     view_count: { sort_by: "vote_count.desc" },
 };
 
-/** 自前のリストで並べるタブ */
+/**
+ * 自前のリストで並べるタブ
+ *   日本の興行収入は TMDB にない（TMDB が持っているのは世界の合計だけ）ので、手で管理する
+ */
 const BOX_OFFICE_LISTS = {
     jp_box: JP_BOX_OFFICE,
-    world_box: WORLD_BOX_OFFICE,
 };
+
+/** 歴代世界興収は TMDB の興行収入の順で自動。上位何ページ（1ページ20作品）まで見せるか */
+const WORLD_BOX_MAX_PAGES = 10;
 
 let currentType = "jp_pop";
 let currentPage = 1;
@@ -80,6 +85,27 @@ async function loadBoxOffice(list) {
     return { movies, totalPages: Math.ceil(list.length / PER_PAGE) };
 }
 
+/**
+ * 歴代世界興収 ＝ TMDB の世界の興行収入が多い順（自動）
+ *   以前は手で書いたリストだったが、新しい大ヒット作が入らず古くなっていた
+ *   （2026年の『スパイダーマン：ブランド・ニュー・デイ』が載っていなかった）。
+ *   並べ替えの結果には金額が入っていないので、金額は各作品の詳細からまとめて取る（サーバーが1日保存する）
+ */
+async function loadWorldBoxOffice() {
+    const data = await tmdb("/discover/movie", {
+        language: apiLang(), include_adult: "false", page: currentPage, sort_by: "revenue.desc",
+    });
+    const details = await getMovieDetails(withoutAdult(data.results).map(movie => movie.id));
+    const movies = details.filter(movie => movie?.revenue > 0).map(movie => ({
+        ...movie,
+        custom_revenue: pickLang({
+            ja: `${(movie.revenue / 1e8).toFixed(2)}億ドル`,
+            en: `${Math.round(movie.revenue / 1e6).toLocaleString("en-US")}M`,
+        }),
+    }));
+    return { movies, totalPages: Math.min(data.total_pages, WORLD_BOX_MAX_PAGES) };
+}
+
 async function loadDiscover(type) {
     const data = await tmdb("/discover/movie", {
         language: apiLang(), include_adult: "false", page: currentPage, ...DISCOVER_QUERIES[type],
@@ -97,9 +123,11 @@ async function loadRanking() {
     el.pagination.innerHTML = "";
 
     try {
-        const { movies, totalPages } = BOX_OFFICE_LISTS[currentType]
-            ? await loadBoxOffice(BOX_OFFICE_LISTS[currentType])
-            : await loadDiscover(currentType);
+        const { movies, totalPages } = currentType === "world_box"
+            ? await loadWorldBoxOffice()
+            : BOX_OFFICE_LISTS[currentType]
+                ? await loadBoxOffice(BOX_OFFICE_LISTS[currentType])
+                : await loadDiscover(currentType);
         el.loading.style.display = "none";
 
         if (movies.length === 0) {
