@@ -8,7 +8,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" class="neon-title page-title-center">🆕 <span id="text-pageTitle"><?= h(t('title.upcoming')) ?></span></h1>
+    <h1 id="pageTitle" data-tag="COMING SOON" class="neon-title page-title-center">🆕 <span id="text-pageTitle"><?= h(t('title.upcoming')) ?></span></h1>
     <!-- 邦画（元の言語が日本語）・洋画の切り替え。ホームの「邦画｜洋画」タブと同じ分け方 -->
     <div class="sub-tabs-container">
        <button class="sub-tab-btn active" data-region="jp">🗾 <span id="tab-jp">邦画</span></button>

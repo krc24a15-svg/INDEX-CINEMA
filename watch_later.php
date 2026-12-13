@@ -8,7 +8,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle"><span id="text-pageTitle">⭐ 後で見る映画</span></h1>
+    <h1 id="pageTitle" data-tag="WATCH LATER"><span id="text-pageTitle">⭐ 後で見る映画</span></h1>
 
     <div id="loginRequiredMessage" style="display:none;">
         <p><span id="text-loginReq">後で見る機能を利用するにはログインが必要です。</span></p>

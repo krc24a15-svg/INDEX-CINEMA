@@ -7,7 +7,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" style="margin-top: 80px; padding-left: 20px;">検索結果</h1>
+    <h1 id="pageTitle" data-tag="SEARCH" style="margin-top: 80px; padding-left: 20px;">検索結果</h1>
 
     <!-- 検索結果一覧 -->
     <div id="searchResults" class="movie-grid"></div>
