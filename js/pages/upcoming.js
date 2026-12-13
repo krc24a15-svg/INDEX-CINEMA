@@ -127,7 +127,7 @@ function countByMonth(movies) {
 function showMonthTabs(movies) {
     const tab = (label, href, active) => {
         const a = document.createElement("a");
-        a.className = "month-tab";
+        a.className = "chip-tab";
         a.href = href;
         a.textContent = label;
         if (active) a.setAttribute("aria-current", "page");
@@ -157,7 +157,7 @@ function showMonthTabs(movies) {
         group.append(tab(`${t.month(year, mon)} (${count})`, pageUrl({ month: key }), key === month));
     }
     monthTabs.setAttribute("aria-label", t.monthsLabel);
-    monthTabs.classList.toggle("is-foreign", region === "world"); // 洋画のときは赤
+    monthTabs.classList.toggle("chips-foreign", region === "world"); // 洋画のときは赤
     monthTabs.replaceChildren(...items);
     monthTabs.hidden = false;
     // スマホでは横にスクロールするので、選んでいる月が見える位置まで動かす

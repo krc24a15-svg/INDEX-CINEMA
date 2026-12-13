@@ -31,6 +31,7 @@ const TEXTS = [
         'title.nowPlaying'   => '上映中の映画',
         'title.upcoming'     => '公開予定の映画',
         'title.year'         => '公開年別映画',
+        'title.foreign'      => '世界の映画を探す',
         'loading'            => '読み込み中...',
     ],
     'en' => [
@@ -59,6 +60,7 @@ const TEXTS = [
         'title.nowPlaying'   => 'Now Playing',
         'title.upcoming'     => 'Upcoming Movies',
         'title.year'         => 'Movies by Year',
+        'title.foreign'      => 'Explore World Cinema',
         'loading'            => 'Loading...',
     ],
 ];

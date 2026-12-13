@@ -3,12 +3,9 @@
 /* 公開予定ページ（upcoming.php）専用 */
 
 /* 公開月で絞り込むボタン（「すべて (62)｜2026年 12月 (8)｜2027年 1月 (18) …」）
-   色と四角い形は「邦画｜洋画」のタブ（.row-tabs）にそろえる。
-   色は選んでいる方に合わせる（邦画＝青、洋画＝赤。洋画のときは JS が .is-foreign を付ける）。
-   月の数が多く1本につなげると折り返したときに崩れるので、1つずつ離して並べる */
+   ボタン1つ1つの見た目は共通の .chip-tab（css/style.css）。ここでは並べ方だけ書く。
+   色は選んでいる方に合わせる（邦画＝青、洋画＝赤。洋画のときは JS が .chips-foreign を付ける） */
 .month-tabs {
-    --month-color: var(--neon-blue);
-    --month-tint: rgba(0, 243, 255, 0.15);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -20,40 +17,9 @@
     padding: 0 20px;
 }
 
-.month-tabs.is-foreign {
-    --month-color: var(--neon-red);
-    --month-tint: rgba(255, 0, 51, 0.15);
-}
-
 /* display: flex を指定しているので、hidden（読み込み中）のときは明示的に隠す */
 .month-tabs[hidden] {
     display: none;
-}
-
-.month-tab {
-    padding: 7px 16px;
-    border: 1px solid var(--month-color);
-    color: var(--month-color);
-    font-size: 0.95rem;
-    font-weight: bold;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background 0.2s, color 0.2s;
-}
-
-.month-tab:hover {
-    background: var(--month-tint);
-}
-
-.month-tab:focus-visible {
-    outline: 2px dashed var(--neon-pink);
-    outline-offset: 2px;
-}
-
-/* 選んでいる月 */
-.month-tab[aria-current="page"] {
-    background: var(--month-color);
-    color: #000;
 }
 
 /* 年のまとまり（見出し＋その年の月）。まとまりの中の月は 6px ずつ空ける */
@@ -91,13 +57,9 @@
         flex-wrap: nowrap;
     }
 
-    .month-tab,
+    .chip-tab,
     .month-year,
     .month-group {
         flex: none;
-    }
-
-    .month-tab {
-        padding: 10px 14px;
     }
 }
