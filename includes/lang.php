@@ -29,6 +29,7 @@ const TEXTS = [
         'footer.contact'     => 'お問い合わせ',
         'footer.tmdb'        => '映画の情報と画像は TMDB から提供されています。',
         'title.nowPlaying'   => '上映中の映画',
+        'title.upcoming'     => '公開予定の映画',
         'loading'            => '読み込み中...',
     ],
     'en' => [
@@ -55,6 +56,7 @@ const TEXTS = [
         'footer.contact'     => 'Contact Us',
         'footer.tmdb'        => 'Movie data and images are provided by TMDB.',
         'title.nowPlaying'   => 'Now Playing',
+        'title.upcoming'     => 'Upcoming Movies',
         'loading'            => 'Loading...',
     ],
 ];
