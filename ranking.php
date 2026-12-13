@@ -11,8 +11,8 @@ require __DIR__ . '/partials/header.php';
     <h1 id="pageTitle" class="neon-title page-title-center">🏆 <span id="text-pageTitle"><?= h(t('menu.ranking')) ?></span></h1>
 
     <div class="ranking-tabs">
-        <button type="button" class="ranking-tab active" data-type="jp_pop">🗾 <span id="tab-jp-pop">邦画の人気</span></button>
-        <button type="button" class="ranking-tab" data-type="world_pop">🌎 <span id="tab-world-pop">洋画の人気</span></button>
+        <button type="button" class="ranking-tab active" data-type="jp_classic">🗾 <span id="tab-jp-classic">邦画の定番</span></button>
+        <button type="button" class="ranking-tab" data-type="world_classic">🌎 <span id="tab-world-classic">洋画の定番</span></button>
         <button type="button" class="ranking-tab" data-type="jp_box">💰 <span id="tab-jp-box">歴代日本興収</span></button>
         <button type="button" class="ranking-tab" data-type="world_box">💰 <span id="tab-world-box">歴代世界興収</span></button>
     </div>

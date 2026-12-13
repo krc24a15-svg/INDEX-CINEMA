@@ -1,7 +1,7 @@
 // =============================================================
 // ランキングページ（ranking.php）
 // =============================================================
-// タブ：邦画の人気 / 洋画の人気 / 歴代日本興収 / 歴代世界興収
+// タブ：邦画の定番 / 洋画の定番 / 歴代日本興収 / 歴代世界興収
 // 1ページ目だけ、上位3作品を大きく表示する。
 
 import { setText } from "../core/utils.js";
@@ -20,14 +20,14 @@ const MAX_PAGES = 10;
 
 /**
  * TMDB で並べ替えるタブの条件
- *   邦画の人気・洋画の人気 ＝ 元の言語が日本語か／それ以外かで分け、TMDB の「今の注目度」順。
- *   以前の「国内人気」は20作品ずつ取ってから、その中だけを独自の点数で並べ替えていたため、
- *   2ページ目の作品のほうが点数が高い（順位が逆転する）ことがあった。
- *   評価の数がほとんどない作品は除く（20件以上）。
+ *   邦画の定番・洋画の定番 ＝ 元の言語が日本語か／それ以外かで分け、「評価を付けた人の数」が多い順。
+ *   評価の数は、公開から長い間たくさんの人に観られてきた作品ほど多くなるので、
+ *   「今の注目度」順（公開中の新作が上に来る。ホームの「今話題」で見られる）と違い、
+ *   長く愛されている作品が上に来て、順位も日によってほとんど変わらない。
  */
 const DISCOVER_QUERIES = {
-    jp_pop: { with_original_language: "ja", sort_by: "popularity.desc", "vote_count.gte": 20 },
-    world_pop: { without_original_language: "ja", sort_by: "popularity.desc", "vote_count.gte": 20 },
+    jp_classic: { with_original_language: "ja", sort_by: "vote_count.desc" },
+    world_classic: { without_original_language: "ja", sort_by: "vote_count.desc" },
 };
 
 /**
@@ -38,7 +38,7 @@ const BOX_OFFICE_LISTS = {
     jp_box: JP_BOX_OFFICE,
 };
 
-let currentType = "jp_pop";
+let currentType = "jp_classic";
 let currentPage = 1;
 
 const el = {
@@ -190,17 +190,17 @@ function showGrid(movies, startRank, lists) {
 function updatePageText() {
     const t = pickLang({
         ja: {
-            pageTitle: "映画ランキング", tabJpPop: "邦画の人気", tabWorldPop: "洋画の人気", tabJpBox: "歴代日本興収",
+            pageTitle: "映画ランキング", tabJpClassic: "邦画の定番", tabWorldClassic: "洋画の定番", tabJpBox: "歴代日本興収",
             tabWorldBox: "歴代世界興収", loading: "読み込み中...",
         },
         en: {
-            pageTitle: "Movie Ranking", tabJpPop: "Popular Japanese", tabWorldPop: "Popular International", tabJpBox: "JP Box Office",
+            pageTitle: "Movie Ranking", tabJpClassic: "Japanese Classics", tabWorldClassic: "International Classics", tabJpBox: "JP Box Office",
             tabWorldBox: "World Box Office", loading: "Loading...",
         },
     });
     setText("text-pageTitle", t.pageTitle);
-    setText("tab-jp-pop", t.tabJpPop);
-    setText("tab-world-pop", t.tabWorldPop);
+    setText("tab-jp-classic", t.tabJpClassic);
+    setText("tab-world-classic", t.tabWorldClassic);
     setText("tab-jp-box", t.tabJpBox);
     setText("tab-world-box", t.tabWorldBox);
     setText("text-loading", t.loading);
