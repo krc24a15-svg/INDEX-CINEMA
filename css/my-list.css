@@ -74,10 +74,101 @@ h1#pageTitle {
     transform: scale(1.05);
 }
 
+/* 「全12本」 */
+.list-count {
+    text-align: center;
+    color: #a0aec0;
+    margin: -20px 0 0;
+}
+
+/* 「もっと見る」（40本ずつ表示する） */
+.load-more-area {
+    text-align: center;
+    margin: 0 0 60px;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+/* カードの左上の「✕ 外す」（右上は「公開中」のバッジが出るので左上に置く） */
+.list-remove-btn {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 3;
+    padding: 6px 10px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.list-remove-btn:hover {
+    color: var(--list-color);
+    border-color: var(--list-color);
+}
+
+/* 外したカード：暗くして「外しました／元に戻す」を重ねる */
+.list-removed-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.8);
+    cursor: default;
+}
+
+.list-removed-cover p {
+    margin: 0;
+    color: #cbd5e1;
+    font-weight: bold;
+}
+
+.list-undo-btn {
+    padding: 10px 22px;
+    background: transparent;
+    color: var(--list-color);
+    border: 2px solid var(--list-color);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.list-undo-btn:hover {
+    background: var(--list-color);
+    color: #000;
+}
+
+.list-remove-btn:focus-visible,
+.list-undo-btn:focus-visible,
+.btn:focus-visible {
+    outline: 2px dashed #fff;
+    outline-offset: 2px;
+}
+
 @media (max-width: 768px) {
     h1#pageTitle {
         font-size: 1.8rem;
         margin: 30px 0;
+    }
+
+    /* 指で押しやすい大きさにする */
+    .list-remove-btn {
+        padding: 10px 12px;
     }
 
     .list-message {

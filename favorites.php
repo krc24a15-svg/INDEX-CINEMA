@@ -20,8 +20,13 @@ require __DIR__ . '/partials/header.php';
 
     <p id="noFavMessage" class="list-message" hidden><span id="text-noFav">お気に入りに登録された映画はありません。</span></p>
 
+    <p id="listCount" class="list-count" hidden></p>
     <div id="movieList" class="movie-grid" hidden></div>
     <p id="failedMessage" class="list-note" hidden></p>
+    <!-- 登録が多い人でも一度に読み込みすぎないよう、40本ずつ表示する -->
+    <div class="load-more-area">
+        <button type="button" id="loadMoreBtn" class="btn" hidden>もっと見る</button>
+    </div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
 </body>
