@@ -49,6 +49,13 @@
   box-sizing: border-box;
 }
 
+/* hidden（隠す印）の付いた要素は、何があっても隠す。
+   ブラウザの「hidden なら隠す」は弱い指定なので、.btn { display: inline-block } などがあると負けて表示されてしまう
+   （お気に入りで、40本以下でも「もっと見る」が出ていた）。important で必ず勝たせる */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   padding-top: 64px;
