@@ -428,6 +428,34 @@ body.page-theaters {
     transition: 0.2s;
 }
 
+/* 「映画館の名前を押すと公式ページが開きます」「読み込み中...」など */
+.area-modal-note {
+    margin: 0 0 20px;
+    color: #cbd5e1;
+}
+
+/* 一覧にない映画館を Google マップで探すリンク */
+.area-maps-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    color: var(--neon-blue);
+    border: 1px solid var(--neon-blue);
+    border-radius: 4px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.area-maps-link:hover {
+    background: rgba(0, 243, 255, 0.15);
+}
+
+.area-maps-link:focus-visible {
+    outline: 2px dashed var(--neon-pink);
+    outline-offset: 2px;
+}
+
 .area-link:hover {
     background: rgba(0, 243, 255, 0.2);
     border-color: var(--neon-blue);
@@ -487,4 +515,9 @@ body.page-theaters {
     .marquee-item {
         width: 260px;
     }
+}
+
+/* 映画館の一覧：チェーンごとのまとまりの間を少し空ける */
+.area-section .area-row-content {
+    margin-bottom: 10px;
 }

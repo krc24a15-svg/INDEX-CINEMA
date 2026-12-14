@@ -15,6 +15,7 @@ import { pickLang } from "../../core/lang.js";
 import { toIsoDate } from "../../core/utils.js";
 import { getNowShowing } from "../../core/now-showing.js";
 import { formatDate, japanReleaseDate } from "./view.js";
+import { savedPrefecture, theatersUrl } from "../../core/theater-pref.js";
 
 /** サービス名（TMDB の provider_name）→ そのサービスの検索ページ（上から順に調べる） */
 const SEARCH_PAGES = [
@@ -77,10 +78,15 @@ function serviceLink(href, name, logoPath) {
     return a;
 }
 
-/** 映画館のページへのボタン */
-function theaterButton(label) {
+/**
+ * 映画館のページへのボタン
+ *   前に映画館のページで都道府県を選んでいれば、その都道府県の映画館の一覧を開いた状態で開く
+ */
+function theaterButton(t, label) {
+    const pref = savedPrefecture();
     const a = element("a", "watch-theater-btn");
-    a.href = "theaters.php";
+    a.href = theatersUrl(pref);
+    if (pref) label = t.theatersIn(pref);
     a.innerHTML = '<i class="fa-solid fa-location-dot" aria-hidden="true"></i> ';
     a.append(label);
     return a;
@@ -152,7 +158,7 @@ export async function initWatchDialog(detail, t) {
     if (releaseDate && releaseDate > toIsoDate(new Date())) {
         body.append(element("p", "watch-status", t.comingSoon(formatDate(releaseDate))));
         body.append(element("p", "watch-empty", t.comingSoonNote));
-        body.append(theaterButton(t.theaterPage));
+        body.append(theaterButton(t, t.theaterPage));
         return;
     }
 
@@ -162,7 +168,7 @@ export async function initWatchDialog(detail, t) {
     // 上映中：映画館を一番上に。配信もある映画（再上映など）はその下に
     if (await isInTheaters(detail.id)) {
         body.append(element("p", "watch-status", t.inTheaters));
-        body.append(theaterButton(t.findTheater));
+        body.append(theaterButton(t, t.findTheater));
         if (groups.length > 0) {
             body.append(element("h3", "watch-section-title", t.streamingToo));
             appendGroups(body, groups);
