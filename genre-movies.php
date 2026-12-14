@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php'; // t()（言語ごとの文言）を使うため先に読み込む
 $pageTitle = t('title.genreMovies');
-$pageCss   = ['search', 'genre-movies'];
+$pageCss   = ['search'];
 $pageJs    = ['genre-movies'];
 $bodyClass = 'page-genre-movies cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
