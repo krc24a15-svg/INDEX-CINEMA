@@ -201,119 +201,6 @@ body {
 
 }
 
-/* ポップアップ */
-#watchPopup {
-  display: none;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(10, 16, 30, 0.95);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  padding: 40px 30px;
-  border: 1px solid var(--neon-blue);
-  border-radius: 12px;
-  box-shadow: 0 0 50px rgba(0, 243, 255, 0.2);
-  width: 90%;
-  max-width: 550px;
-  z-index: 2000;
-  text-align: center;
-}
-
-#watchPopup h2 {
-  color: #fff;
-  margin-bottom: 20px;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-}
-
-#watchPopup ul {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-}
-
-#watchPopup ul li {
-  margin: 0;
-}
-
-#watchPopup a {
-  display: block;
-  padding: 12px;
-  background: #1e293b;
-  color: #fff;
-  text-decoration: none;
-  border-radius: 6px;
-  transition: 0.3s;
-  border: 1px solid transparent;
-}
-
-#watchPopup a:hover {
-  transform: translateX(5px);
-  border-color: #fff;
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
-}
-
-/* 配信サイトごとのホバー色 */
-#watchPopup a#netflixLink:hover {
-  color: #e50914;
-  border-color: #e50914;
-  box-shadow: 0 0 15px rgba(229, 9, 20, 0.4);
-}
-
-#watchPopup a#primeLink:hover {
-  color: #00a8e1;
-  border-color: #00a8e1;
-  box-shadow: 0 0 15px rgba(0, 168, 225, 0.4);
-}
-
-#watchPopup a#huluLink:hover {
-  color: #1ce783;
-  border-color: #1ce783;
-  box-shadow: 0 0 15px rgba(28, 231, 131, 0.4);
-}
-
-#watchPopup a#unextLink:hover {
-  color: #fafafb;
-  border-color: #deecf8;
-  box-shadow: 0 0 15px rgba(251, 251, 252, 0.4);
-}
-
-#watchPopup a#disneyLink:hover {
-  color: #113ccf;
-  border-color: #113ccf;
-  box-shadow: 0 0 15px rgba(17, 60, 207, 0.4);
-}
-
-#watchPopup a#fodLink:hover {
-  color: #ff0000;
-  border-color: #ff0000;
-  box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
-}
-
-#watchPopup a#dAnimeLink:hover {
-  color: #ef7913;
-  border-color: #ef7913;
-  box-shadow: 0 0 15px rgba(239, 121, 19, 0.4);
-}
-
-/* 閉じるボタン */
-#closePopup {
-  margin-top: 20px;
-  padding: 8px 20px;
-  background: transparent;
-  color: #94a3b8;
-  border: 1px solid #475569;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-#closePopup:hover {
-  color: #fff;
-  border-color: #fff;
-}
 
 /* フッター (common.jsの共通フッターを使用するため、独自のスタイルは削除) */
 /* 必要ならここに共通フッターの微調整のみ記述 */
@@ -873,6 +760,8 @@ body {
 .review-date {
   color: #888;
   font-size: 0.8rem;
+  margin-left: auto;
+  margin-right: 30px;
 }
 
 .review-rating-row {
@@ -1570,36 +1459,36 @@ body {
     max-width: 1400px;
     margin-left: auto; margin-right: auto;
 }
-.other-staff-lines {
+/* 役職ごとに1行（「プロデューサー　A、B、ほか2名」） */
+.staff-groups {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 15px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 10px 20px;
+    margin: 0;
 }
-.staff-grid-item {
-    background: rgba(255,255,255,0.03);
+.staff-group {
+    display: flex;
+    gap: 14px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.03);
     border-left: 2px solid #555;
-    padding: 8px 12px;
-    transition: all 0.3s;
-    position: relative;
-    overflow: hidden;
-}
-/* ホバー時のフラッシュエフェクト */
-.staff-grid-item:hover {
-    background: rgba(255,255,255,0.08);
-    border-left-color: var(--neon-cyan);
-    box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.1);
 }
 .staff-role {
-    font-size: 0.75rem;
-    color: #888;
-    margin-bottom: 2px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    flex: 0 0 8.5em;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    font-weight: bold;
 }
-.staff-name {
+.staff-names {
+    margin: 0;
     font-size: 0.95rem;
     font-weight: bold;
     color: #ddd;
+}
+.staff-more {
+    color: #94a3b8;
+    font-weight: normal;
+    font-size: 0.85rem;
 }
 
 /* 制作会社 */
@@ -1731,4 +1620,163 @@ body {
 .trailer-wrapper-large iframe {
     width: 100%;
     height: 100%;
+}
+
+/* =========================================
+   詳細ページの本文・あらすじ・おすすめ・映画を見る・感想のお知らせ
+   ========================================= */
+.detail-body {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 20px;
+}
+
+/* 「日本語のあらすじがないため、英語のあらすじを表示しています」 */
+.overview-note {
+    margin: -20px 0 30px;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+/* 読み込めなかったときのお知らせ */
+.detail-error {
+    padding: 60px 20px;
+    text-align: center;
+    color: #cbd5e1;
+}
+
+/* この映画が好きな人におすすめ（横にスクロール） */
+.recommend-area {
+    margin-bottom: 60px;
+}
+.recommend-row {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 10px 2px 20px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--neon-blue) #0f1623;
+}
+.recommend-row .movie-card {
+    flex: 0 0 160px;
+}
+
+/* 「この映画を見る」の画面（枠はシェア画面と同じ .share-dialog） */
+.watch-group-title {
+    margin: 18px 0 8px;
+    color: var(--neon-blue);
+    font-size: 0.95rem;
+}
+.watch-group-title:first-child {
+    margin-top: 0;
+}
+.watch-services {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+.watch-service {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: 0.2s;
+}
+.watch-service:hover {
+    border-color: var(--neon-blue);
+    background: rgba(0, 243, 255, 0.12);
+}
+.watch-service:focus-visible {
+    outline: 2px dashed var(--neon-pink);
+    outline-offset: 2px;
+}
+.watch-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+.watch-empty {
+    margin: 0 0 12px;
+    color: #cbd5e1;
+}
+
+/* 感想のお知らせ（「投稿しました」「ログインが必要です」など） */
+.review-status {
+    min-height: 1.4em;
+    margin: 0 0 10px;
+    padding: 0 20px; /* 上の「感想を書く」の行と左右の余白をそろえる */
+    color: var(--neon-blue);
+    font-weight: bold;
+}
+.review-form-message {
+    min-height: 1.4em;
+    margin: 10px 0 0;
+    color: #ff6b6b;
+    font-weight: bold;
+}
+.review-login-btn {
+    padding: 6px 14px;
+    background: transparent;
+    color: var(--neon-blue);
+    border: 1px solid var(--neon-blue);
+    border-radius: 4px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+.review-login-btn:hover {
+    background: var(--neon-blue);
+    color: #000;
+}
+
+/* スマホ */
+@media (max-width: 600px) {
+    /* 題名が「ダークナイ／ト」のように1文字だけ折り返さない大きさに */
+    .detail-title-text {
+        font-size: 1.9rem;
+    }
+
+    /* 「映画を見る」が2行に折れて大きくなりすぎないように */
+    #dynamicWatchButton {
+        display: block;
+        width: 100%;
+        font-size: 1.3rem;
+        padding: 16px 20px;
+        white-space: nowrap;
+    }
+
+    /* 上の写真の下の流れる写真は低くして、題名までの空きを詰める */
+    .detail-marquee-slot,
+    .detail-marquee-slot .photo-marquee-full,
+    .detail-marquee-slot .marquee-item {
+        height: 110px;
+        min-height: 110px;
+    }
+    .detail-marquee-slot {
+        margin-bottom: 20px;
+    }
+
+    .staff-group {
+        flex-direction: column;
+        gap: 2px;
+    }
+    .staff-role {
+        flex-basis: auto;
+    }
+    .staff-groups {
+        grid-template-columns: 1fr;
+    }
+
+    .recommend-row .movie-card {
+        flex-basis: 130px;
+    }
 }

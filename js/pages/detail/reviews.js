@@ -8,6 +8,7 @@
 //   #reviewModal       : 投稿・編集のフォーム
 //   #deleteConfirmModal: 削除の確認
 // ボタンには onclick を書かず、data-action を付けて1か所でクリックを受け取る。
+// お知らせ（「投稿しました」「ログインが必要です」など）は alert ではなく、画面の中に出す。
 
 import { escapeHtml, goToLogin } from "../../core/utils.js";
 import { getLang } from "../../core/lang.js";
@@ -36,6 +37,32 @@ export function initReviews(id, texts) {
     });
     // 自分のレビューの「︙」メニューは、外側をクリックしたら閉じる
     document.addEventListener("click", closeAllMenus);
+    // Esc で、いちばん手前の画面を閉じる
+    document.addEventListener("keydown", e => {
+        if (e.key !== "Escape") return;
+        if (document.getElementById("deleteConfirmModal").classList.contains("active")) closeDeleteModal();
+        else if (document.getElementById("reviewModal").classList.contains("active")) closeReviewModal();
+        else document.getElementById("reviewsListPopup").classList.remove("active");
+    });
+}
+
+/** 感想の一覧の上にお知らせを出す。login: true なら「ログインする」ボタンも付ける */
+function showListStatus(text, { login = false } = {}) {
+    const status = document.getElementById("reviewsListStatus");
+    status.textContent = text;
+    if (login) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "review-login-btn";
+        button.textContent = t.loginLink;
+        button.addEventListener("click", goToLogin);
+        status.append(" ", button);
+    }
+}
+
+/** 投稿・編集の画面の中にお知らせを出す（入力のまちがい・失敗） */
+function showFormMessage(text) {
+    document.getElementById("reviewFormMessage").textContent = text;
 }
 
 // ----------------------------------------------------------------
@@ -48,11 +75,12 @@ function createListPopup() {
             <div class="review-popup-content">
                 <div class="review-popup-header">
                     <h2>${t.reviewsTitle} <span id="reviewCount" class="count-badge">0</span></h2>
-                    <button class="review-popup-close" id="closeReviewsList">×</button>
+                    <button type="button" class="review-popup-close" id="closeReviewsList" aria-label="${t.close}">×</button>
                 </div>
                 <div class="review-popup-actions">
-                    <button id="writeReviewBtn" class="btn-write-review">${t.writeReview}</button>
+                    <button type="button" id="writeReviewBtn" class="btn-write-review">${t.writeReview}</button>
                 </div>
+                <p id="reviewsListStatus" class="review-status" role="status"></p>
                 <div id="reviewsList" class="reviews-list-scroll">
                     <p class="no-reviews">${t.loading}</p>
                 </div>
@@ -103,7 +131,7 @@ function reviewHtml(review, currentUserId) {
                 <div class="review-header">
                     <img src="${escapeHtml(avatar)}" data-fallback="${escapeHtml(review.default_avatar)}" alt="User" class="review-avatar-small">
                     <span class="review-author">${escapeHtml(userName)}</span>
-                    <span class="review-date" style="margin-left: auto; margin-right: 30px;">${date}</span>
+                    <span class="review-date">${date}</span>
                 </div>
                 <div class="review-rating-row">
                     <span class="review-stars">${stars}</span>
@@ -161,7 +189,8 @@ async function vote(btn, reviewId, type) {
     try {
         const data = await postJson("api/toggle_vote.php", { review_id: reviewId, vote_type: type });
         if (!data.success) {
-            if (data.message === "ログインが必要です" && confirm(t.voteLoginConfirm)) goToLogin();
+            if (data.message === "ログインが必要です") showListStatus(t.reviewLoginNeeded, { login: true });
+            else showListStatus(`${t.error}: ${data.message}`);
             return;
         }
         goodBtn.querySelector(".count").textContent = data.good_count;
@@ -170,6 +199,7 @@ async function vote(btn, reviewId, type) {
         badBtn.classList.toggle("active", data.my_vote === "bad");
     } catch (e) {
         console.error("Vote error", e);
+        showListStatus(t.commError);
     }
 }
 
@@ -195,6 +225,7 @@ function createReviewModal() {
                         <textarea id="reviewContent" class="cyber-textarea" placeholder="${t.commentPlace}"></textarea>
                     </div>
                 </div>
+                <p id="reviewFormMessage" class="review-form-message" role="alert"></p>
                 <div class="modal-footer">
                     <button class="btn-cancel" id="closeReviewModal">${t.cancel}</button>
                     <button class="btn-submit" id="submitReviewBtn">${t.update}</button>
@@ -233,6 +264,7 @@ function openReviewModal({ title, reviewId = "", rating = 0, content = "" }) {
     document.getElementById("reviewRating").value = rating;
     document.getElementById("reviewContent").value = content;
     paintStars(rating);
+    showFormMessage("");
     const modal = document.getElementById("reviewModal");
     modal.querySelector(".modal-header h2").textContent = title;
     modal.classList.add("active");
@@ -247,13 +279,14 @@ async function openNewReview() {
         // ログインしているかの確認も兼ねる
         const data = await getJson(`api/get_user_review.php?movie_id=${movieId}`);
         if (!data.logged_in) {
-            if (confirm(t.voteLoginConfirm)) goToLogin();
+            showListStatus(t.reviewLoginNeeded, { login: true });
             return;
         }
+        showListStatus("");
         openReviewModal({ title: t.reviewTitle });
     } catch (e) {
         console.error(e);
-        alert("エラーが発生しました");
+        showListStatus(t.commError);
     }
 }
 
@@ -268,8 +301,8 @@ async function submitReview() {
     const content = document.getElementById("reviewContent").value;
     const editId = document.getElementById("editReviewId").value;
 
-    if (rating === 0) return alert(t.ratingReq);
-    if (!content.trim()) return alert(t.commentReq);
+    if (rating === 0) return showFormMessage(t.ratingReq);
+    if (!content.trim()) return showFormMessage(t.commentReq);
 
     const [url, body] = editId
         ? ["api/update_review.php", { review_id: editId, rating, content }]
@@ -277,13 +310,13 @@ async function submitReview() {
 
     try {
         const data = await postJson(url, body);
-        if (!data.success) return alert(`${t.error}: ${data.message}`);
-        alert(editId ? t.updateSuccess : t.postSuccess);
+        if (!data.success) return showFormMessage(`${t.error}: ${data.message}`);
         closeReviewModal();
+        showListStatus(editId ? t.updateSuccess : t.postSuccess);
         loadReviews();
     } catch (e) {
         console.error(e);
-        alert(t.commError);
+        showFormMessage(t.commError);
     }
 }
 
@@ -326,10 +359,14 @@ async function deleteReview() {
     if (!id) return;
     try {
         const data = await postJson("api/delete_review.php", { review_id: id });
-        if (data.success) loadReviews();
-        else alert("削除失敗: " + data.message);
+        if (data.success) {
+            showListStatus(t.deleted);
+            loadReviews();
+        } else {
+            showListStatus(`${t.deleteFailed} ${data.message || ""}`);
+        }
     } catch (e) {
         console.error(e);
-        alert("通信エラー");
+        showListStatus(t.commError);
     }
 }

@@ -1,5 +1,5 @@
 <?php
-$pageTitle = '映画詳細';
+$pageTitle = '映画詳細'; // 映画の情報を読み込んだら、js/pages/detail/main.js が映画の題名に変える
 $pageCss   = ['detail'];
 $pageJs    = ['detail/main'];
 require __DIR__ . '/partials/head.php';
@@ -8,23 +8,18 @@ require __DIR__ . '/partials/header.php';
 
   <div id="movie-detail" class="movie-detail-container"></div>
 
-  <!-- ▼ ポップアップ（最初は非表示） -->
-  <div id="watchPopup" class="popup">
-    <h2><span id="text-searchStream">配信サイトで検索</span></h2>
-    <ul class="stream-list">
-      <li><a id="netflixLink" target="_blank"><span id="text-netflix">Netflixで探す</span></a></li>
-      <li><a id="primeLink" target="_blank"><span id="text-amazon">Prime Videoで探す</span></a></li>
-      <li><a id="huluLink" target="_blank"><span id="text-hulu">Huluで探す</span></a></li>
-      <li><a id="unextLink" target="_blank"><span id="text-unext">U-NEXTで探す</span></a></li>
-      <li><a id="disneyLink" target="_blank"><span id="text-disney">Disney+で探す</span></a></li>
-      <li><a id="fodLink" target="_blank"><span id="text-fod">FODプレミアムで探す</span></a></li>
-      <li><a id="dAnimeLink" target="_blank"><span id="text-danime">dアニメストアで探す</span></a></li>
-    </ul>
-    <button id="closePopup"><span id="text-closePopup">閉じる</span></button>
-  </div>
-
-  <!-- フッター -->
-
+  <!-- 「映画を見る」を押すと開く画面：日本で見られる配信サービス（js/pages/detail/watch.js が中身を入れる）
+       枠の見た目はシェア画面（.share-dialog、css/style.css）と同じ -->
+  <dialog id="watchDialog" class="share-dialog watch-dialog" aria-labelledby="watchDialogTitle">
+    <div class="share-dialog-inner">
+      <div class="share-head">
+        <h2 id="watchDialogTitle"></h2>
+        <button type="button" id="closeWatch" class="share-close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <div id="watchBody"></div>
+      <p id="watchNote" class="share-note"></p>
+    </div>
+  </dialog>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
 </body>
