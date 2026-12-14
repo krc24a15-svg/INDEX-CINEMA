@@ -3,9 +3,10 @@
 // =============================================================
 
 import { escapeHtml } from "../../core/utils.js";
-import { isEnglish } from "../../core/lang.js";
+import { getLang, isEnglish } from "../../core/lang.js";
 import { imageUrl } from "../../core/tmdb.js";
 import { genreDisplayName } from "../../data/genres.js";
+import { CREW_JOBS } from "../../data/crew-jobs.js";
 import { SHARE_SERVICES, shareText } from "../../core/share.js";
 import { genreMoviesUrl } from "../genre-url.js";
 
@@ -43,7 +44,7 @@ const MAIN_STAFF_JOBS = ["Director", "Screenplay", "Writer", "Original Music Com
  */
 function youtubeEmbed(key) {
     const src = `https://www.youtube.com/embed/${encodeURIComponent(key)}`;
-    return `<iframe src="${src}" title="Trailer" loading="lazy" frameborder="0" allowfullscreen></iframe>`;
+    return `<iframe src="${src}" title="Trailer" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 }
 
 /**
@@ -63,31 +64,97 @@ export function photoCandidates(detail, images) {
     return [...new Set(paths)];
 }
 
+/**
+ * 日本の劇場公開日（"2008-08-09"）。なければ null
+ *   TMDB の国ごとの公開日（release_dates）から選ぶ。
+ *   東京での先行上映（note に「Tokyo」など）は除き、ふつうの劇場公開（type 3）のいちばん早い日にする。
+ *   劇場公開がなければ、限定公開（type 2）。
+ */
+export function japanReleaseDate(detail) {
+    const jp = detail.release_dates?.results?.find(r => r.iso_3166_1 === "JP")?.release_dates || [];
+    const earliest = list => list.map(r => r.release_date.slice(0, 10)).sort()[0] ?? null;
+    return earliest(jp.filter(r => r.type === 3 && !r.note))
+        ?? earliest(jp.filter(r => r.type === 3))
+        ?? earliest(jp.filter(r => r.type === 2));
+}
+
+/** "2008-08-09" → 「2008年8月9日」/「August 9, 2008」 */
+function formatDate(dateText) {
+    const [y, m, d] = (dateText || "").split("-").map(Number);
+    if (!y || !m || !d) return null;
+    return new Intl.DateTimeFormat(isEnglish() ? "en-US" : "ja-JP", { year: "numeric", month: "long", day: "numeric" })
+        .format(new Date(y, m - 1, d));
+}
+
 function specs(detail, t) {
-    const en = isEnglish();
+    const lang = getLang();
     const runtime = detail.runtime
-        ? `${Math.floor(detail.runtime / 60)}${en ? "h " : "時間"}${String(detail.runtime % 60).padStart(2, "0")}${en ? "m" : "分"}`
-        : "00:00";
-    const date = new Date(detail.release_date);
-    const release = !isNaN(date) ? `${date.getMonth() + 1}${en ? "/" : "月"}${date.getDate()}${en ? "" : "日"}` : detail.release_date;
-    const year = detail.release_date ? detail.release_date.split("-")[0] + (en ? "" : "年") : t.unknown;
-    const money = amount => amount ? `$${(amount / 1000000).toFixed(0)}M` : t.unknown;
+        ? (isEnglish()
+            ? `${Math.floor(detail.runtime / 60)}h ${detail.runtime % 60}m`
+            : `${Math.floor(detail.runtime / 60)}時間${String(detail.runtime % 60).padStart(2, "0")}分`)
+        : t.unknown;
+    // 日本の公開日があればそれを、なければ世界で最初の公開日を出す
+    const jpDate = japanReleaseDate(detail);
+    const release = formatDate(jpDate || detail.release_date) || t.unknown;
+    // 国名は国コード（GB など）から、今の言語の名前にする（TMDB の name は英語のため）
+    const regionNames = new Intl.DisplayNames([lang], { type: "region" });
+    const countries = (detail.production_countries || []).slice(0, 3)
+        .map(c => { try { return regionNames.of(c.iso_3166_1); } catch { return c.name; } })
+        .join(isEnglish() ? ", " : "・") || t.unknown;
+    // $185M・$1B のように短く
+    const money = amount => amount
+        ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(amount)
+        : t.unknown;
 
     return [
         [t.runtime, runtime],
-        [t.release, release],
-        [t.year, year],
-        [t.country, detail.production_countries?.[0]?.name || t.defaultCountry],
+        [jpDate ? t.releaseJp : t.release, release],
+        [t.country, countries],
         [t.budget, money(detail.budget)],
         [t.revenue, money(detail.revenue)],
     ];
 }
 
+/** 役職（英語）→ 表示する名前・並び順 */
+const JOB_ORDER = new Map(CREW_JOBS.map(([job], i) => [job, i]));
+const JOB_NAMES_JA = new Map(CREW_JOBS);
+const MAX_STAFF_GROUPS = 12;
+const MAX_NAMES_PER_JOB = 4;
+
 /**
- * @param {object} data { detail, credits, trailer }（場面写真は main.js が別に入れる）
+ * スタッフを役職ごとにまとめる（「プロデューサー：A、B、ほか2名」）
+ *   監督・脚本・音楽は上に大きく出すので除く。同じ人が同じ役職で2回入っていても1回にする。
+ */
+function staffGroupsHtml(crew, t) {
+    const groups = new Map();
+    for (const c of crew) {
+        if (MAIN_STAFF_JOBS.includes(c.job)) continue;
+        if (!groups.has(c.job)) groups.set(c.job, []);
+        const names = groups.get(c.job);
+        if (!names.includes(c.name)) names.push(c.name);
+    }
+    const rank = job => JOB_ORDER.get(job) ?? CREW_JOBS.length;
+    return [...groups.entries()]
+        .sort(([a, x], [b, y]) => rank(a) - rank(b) || y.length - x.length)
+        .slice(0, MAX_STAFF_GROUPS)
+        .map(([job, names]) => {
+            const label = isEnglish() ? job : (JOB_NAMES_JA.get(job) ?? job);
+            const shown = names.slice(0, MAX_NAMES_PER_JOB).join(isEnglish() ? ", " : "、");
+            const rest = names.length - MAX_NAMES_PER_JOB;
+            return `
+            <div class="staff-group">
+                <dt class="staff-role">${escapeHtml(label)}</dt>
+                <dd class="staff-names">${escapeHtml(shown)}${rest > 0 ? ` <span class="staff-more">${escapeHtml(t.others(rest))}</span>` : ""}</dd>
+            </div>`;
+        }).join("");
+}
+
+/**
+ * @param {object} data { detail, credits, trailer, englishOverview }（場面写真・おすすめは main.js が別に入れる）
+ *   englishOverview: 日本語のあらすじがないときに出す英語のあらすじ（なければ空）
  * @param {object} t    detailTexts()
  */
-export function detailHtml({ detail, credits, trailer }, t) {
+export function detailHtml({ detail, credits, trailer, englishOverview = "" }, t) {
     const genreTags = (detail.genres || []).map(g => {
         const name = genreDisplayName(g.name);
         return `<a href="${genreMoviesUrl([g.id])}" class="genre-tag-simple">${escapeHtml(name)}</a>`;
@@ -101,17 +168,14 @@ export function detailHtml({ detail, credits, trailer }, t) {
         </div>`).join("");
 
     const director = credits.crew.find(c => c.job === "Director")?.name || t.noInfo;
-    const writers = credits.crew.filter(c => ["Screenplay", "Writer"].includes(c.job)).map(c => c.name).slice(0, 2).join(", ") || t.noInfo;
+    // 同じ人が「脚本」と「Writer」の両方に入っていることがあるので、名前の重なりを除く
+    const writers = [...new Set(credits.crew.filter(c => ["Screenplay", "Writer"].includes(c.job)).map(c => c.name))].slice(0, 2).join(", ") || t.noInfo;
     const music = credits.crew.find(c => ["Original Music Composer", "Music"].includes(c.job))?.name || t.noInfo;
 
-    const staffHtml = credits.crew
-        .filter(c => !MAIN_STAFF_JOBS.includes(c.job))
-        .slice(0, 24)
-        .map(c => `
-            <div class="staff-grid-item">
-                <div class="staff-role">${escapeHtml(c.job)}</div>
-                <div class="staff-name">${escapeHtml(c.name)}</div>
-            </div>`).join("");
+    const staffHtml = staffGroupsHtml(credits.crew, t);
+    // あらすじ：日本語がなければ英語を、それもなければ「ありません」
+    const overview = detail.overview || englishOverview;
+    const overviewNote = !detail.overview && englishOverview ? `<p class="overview-note">${t.englishOnly}</p>` : "";
 
     const companiesHtml = detail.production_companies
         ? detail.production_companies.map(comp => comp.logo_path
@@ -129,7 +193,7 @@ export function detailHtml({ detail, credits, trailer }, t) {
         <!-- 流れる写真。見た目が同じ写真を除いてから main.js が中身を入れる（高さは先に確保してガタつかせない） -->
         <div id="detailMarquee" class="detail-marquee-slot"></div>
 
-        <div style="max-width: 1200px; margin: 0 auto; padding-top: 20px;">
+        <div class="detail-body">
             <div class="detail-main-header">
                 <h1 class="detail-title-text">${escapeHtml(detail.title)}</h1>
                 <div class="detail-meta-row">
@@ -142,8 +206,10 @@ export function detailHtml({ detail, credits, trailer }, t) {
             <div class="detail-content-cols">
                 <div class="content-left">
                     <h2 class="section-title-bar">${t.overview}</h2>
-                    <p class="overview-text-p">${escapeHtml(detail.overview || t.noOverview)}</p>
-                    <button id="dynamicWatchButton" class="watch-btn-simple">${t.watch}</button>
+                    <p class="overview-text-p">${escapeHtml(overview || t.noOverview)}</p>
+                    ${overviewNote}
+                    <!-- 押すと「この映画を見る」画面（配信サービスの一覧）が開く。main.js -->
+                    <button type="button" id="dynamicWatchButton" class="watch-btn-simple">${t.watch}</button>
                 </div>
 
                 <div class="content-right">
@@ -184,7 +250,7 @@ export function detailHtml({ detail, credits, trailer }, t) {
 
             <div class="other-staff-area">
                 <h2 class="section-title-bar">${t.staff}</h2>
-                <div class="other-staff-lines">${staffHtml}</div>
+                <dl class="staff-groups">${staffHtml}</dl>
             </div>
 
             <div class="prod-company-area">
@@ -195,6 +261,12 @@ export function detailHtml({ detail, credits, trailer }, t) {
                 <div class="sns-share-row">${shareButtons(detail, t)}</div>
                 <p id="shareStatus" class="share-row-status" role="status"></p>
             </div>
+
+            <!-- おすすめの映画（TMDB のおすすめ）。main.js がカードを入れる。1本もなければ出さない -->
+            <section id="recommendSection" class="recommend-area" hidden>
+                <h2 class="section-title-bar">${t.recommendations}</h2>
+                <div id="recommendRow" class="recommend-row"></div>
+            </section>
         </div>
     </div>`;
 }

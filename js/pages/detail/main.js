@@ -3,7 +3,7 @@
 // =============================================================
 // 1. TMDB から映画の情報・出演者・予告編・画像を取ってくる
 // 2. view.js でHTMLを作って表示する
-// 3. ボタン（お気に入り・後で見る・配信サイト）と感想を動かす
+// 3. ボタン（お気に入り・後で見る・映画を見る・シェア）と感想を動かす
 
 import { apiLang } from "../../core/lang.js";
 import { tmdb, imageUrl } from "../../core/tmdb.js";
@@ -16,28 +16,38 @@ import { detailHtml, movieShareUrl, photoCandidates } from "./view.js";
 import { initListButton } from "./list-buttons.js";
 import { initReviews } from "./reviews.js";
 import { canUseNativeShare, copyText, shareText, shareWithDevice } from "../../core/share.js";
-
-/** 「映画を見る」ポップアップの各配信サイトの検索URL */
-const STREAMING_SEARCH = {
-    netflixLink: q => `https://www.netflix.com/search?q=${q}`,
-    primeLink: q => `https://www.amazon.co.jp/s?k=${q}&i=instant-video`,
-    huluLink: q => `https://www.hulu.jp/search?q=${q}`,
-    unextLink: q => `https://video.unext.jp/freeword?query=${q}`,
-    disneyLink: q => `https://www.google.com/search?q=${q}+Disney%2B`,
-    fodLink: q => `https://fod.fujitv.co.jp/search/?keyword=${q}`,
-    dAnimeLink: q => `https://animestore.docomo.ne.jp/animestore/model_search?searchKey=${q}`,
-};
+import { initWatchDialog } from "./watch.js";
+import { getUserLists } from "../../core/user-lists.js";
+import { createMovieCard, withPoster } from "../../components/movie-card.js";
 
 const HERO_MAX_SLIDES = 10;   // 上の枠で切り替える写真の数
 const MARQUEE_MAX_PHOTOS = 15; // 流れる写真の数（表示が小さいので15種類あれば十分）
+const MAX_RECOMMENDATIONS = 12; // おすすめの映画の数
+
+/**
+ * 映画の情報と一緒に「ついでに」取ってくるもの（1回の問い合わせで済む）
+ *   release_dates   : 国ごとの公開日（日本の公開日を出す）
+ *   watch/providers : 配信サービス（「映画を見る」の画面）
+ *   recommendations : おすすめの映画
+ */
+const APPEND = "release_dates,watch/providers,recommendations";
 
 const container = document.getElementById("movie-detail");
+const t = detailTexts();
+
+/** 読み込めなかったときなどのお知らせ（文字として入れる） */
+function showError(text) {
+    const p = document.createElement("p");
+    p.className = "detail-error";
+    p.textContent = text;
+    container.replaceChildren(p);
+}
 const movieId = Number(new URLSearchParams(location.search).get("id"));
 
 if (!container) {
     // 詳細ページ以外で読み込まれた
 } else if (!Number.isInteger(movieId) || movieId <= 0) {
-    container.innerHTML = "<p>映画IDがありません。</p>";
+    showError(t.noId);
 } else {
     recordView(movieId); // 「あなたへのおすすめ」用
     loadMovieDetail();
@@ -67,21 +77,25 @@ async function loadMovieDetail() {
     try {
         const language = apiLang();
         const [detail, credits, trailer, images] = await Promise.all([
-            tmdb(`/movie/${movieId}`, { language }),
+            tmdb(`/movie/${movieId}`, { language, append_to_response: APPEND }),
             optional(tmdb(`/movie/${movieId}/credits`, { language }), { cast: [], crew: [] }, "Credits"),
             optional(findTrailer(), null, "Video"),
             optional(tmdb(`/movie/${movieId}/images`), { backdrops: [] }, "Images"),
         ]);
-        showDetail({ detail, credits, trailer, images });
+        // 日本語のあらすじがない映画は、英語のあらすじを取ってくる（取れなくても困らない）
+        const englishOverview = !detail.overview && language !== "en-US"
+            ? (await optional(tmdb(`/movie/${movieId}`, { language: "en-US" }), {}, "English overview")).overview || ""
+            : "";
+        showDetail({ detail, credits, trailer, images, englishOverview });
     } catch (e) {
         console.error("Load Detail Error:", e);
-        container.innerHTML = "<p>情報の読み込みに失敗しました。</p>";
+        showError(t.loadError);
     }
 }
 
 function showDetail(data) {
     const { detail } = data;
-    const t = detailTexts();
+    document.title = `${detail.title} | INDEX CINEMA`; // タブがたくさん開いていても見分けられるように
     container.innerHTML = detailHtml(data, t);
     enableMarqueeClicks(container);
     showPhotos(detail, data.images);
@@ -90,8 +104,18 @@ function showDetail(data) {
     initListButton("favorite", detail.id, t);
     initListButton("watchLater", detail.id, t);
     initReviews(detail.id, t);
-    initWatchPopup(detail.title);
+    initWatchDialog(detail, t);
     initShareButtons(detail, t);
+    showRecommendations(detail);
+}
+
+/** 「この映画が好きな人におすすめ」（TMDB のおすすめ。ポスターのない映画は除く） */
+async function showRecommendations(detail) {
+    const movies = withPoster(detail.recommendations?.results).slice(0, MAX_RECOMMENDATIONS);
+    if (movies.length === 0) return;
+    const lists = await getUserLists();
+    document.getElementById("recommendRow").replaceChildren(...movies.map(movie => createMovieCard(movie, { lists })));
+    document.getElementById("recommendSection").hidden = false;
 }
 
 /** シェアの「リンクをコピー」「その他のアプリ（スマホだけ）」 */
@@ -145,19 +169,3 @@ function setBackground(detail) {
     overlay.style.backgroundImage = `url(${imageUrl(bg, "w1280")})`;
 }
 
-/** 「映画を見る」→ 配信サイトで探すポップアップ */
-function initWatchPopup(title) {
-    const popup = document.getElementById("watchPopup");
-    if (!popup) return;
-
-    const q = encodeURIComponent(title);
-    for (const [id, url] of Object.entries(STREAMING_SEARCH)) {
-        const link = document.getElementById(id);
-        if (link) {
-            link.href = url(q);
-            link.rel = "noopener";
-        }
-    }
-    document.getElementById("dynamicWatchButton")?.addEventListener("click", () => { popup.style.display = "block"; });
-    document.getElementById("closePopup")?.addEventListener("click", () => { popup.style.display = "none"; });
-}
