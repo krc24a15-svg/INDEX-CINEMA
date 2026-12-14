@@ -135,4 +135,26 @@ CREATE TABLE IF NOT EXISTS `view_history` (
     REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ------------------------------------------------------------
+-- 9. 映画館 (theaters)
+--    映画館のページ・詳細ページの「映画を見る」で、都道府県ごとに映画館の公式ページを案内する。
+--    主なチェーンの映画館は、公式サイトの劇場一覧から集める（tools/collect-theaters.js）。
+--    データベースへは tools/import-theaters.php で入れる。
+--    source: collected = チェーンの一覧から集めたもの / manual = 管理者画面で手で足したもの（ミニシアターなど）
+--    is_active: 0 = 閉館などで表示しない（消さずに残しておく）
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `theaters` (
+  `theater_id` int(11)      NOT NULL AUTO_INCREMENT,
+  `name`       varchar(100) NOT NULL,
+  `chain`      varchar(50)  DEFAULT NULL,             -- TOHOシネマズ など（ミニシアターは NULL）
+  `prefecture` varchar(10)  NOT NULL,                 -- 東京都 など
+  `url`        varchar(255) NOT NULL,                 -- 公式ページ
+  `source`     enum('collected','manual') NOT NULL DEFAULT 'manual',
+  `is_active`  tinyint(1)   NOT NULL DEFAULT 1,
+  `updated_at` timestamp    NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`theater_id`),
+  UNIQUE KEY `uq_theaters_url` (`url`),
+  KEY `idx_theaters_prefecture` (`prefecture`, `is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 SET FOREIGN_KEY_CHECKS = 1;

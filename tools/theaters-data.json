@@ -1,0 +1,1739 @@
+{
+  "collectedAt": "2026-12-14",
+  "theaters": [
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ すすきの",
+      "prefecture": "北海道",
+      "url": "https://www.tohotheater.jp/net/schedule/089/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ江別",
+      "prefecture": "北海道",
+      "url": "https://theater.aeoncinema.com/theaters/ebetsu/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ小樽",
+      "prefecture": "北海道",
+      "url": "https://theater.aeoncinema.com/theaters/otaru/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ北見",
+      "prefecture": "北海道",
+      "url": "https://theater.aeoncinema.com/theaters/kitami/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ旭川駅前",
+      "prefecture": "北海道",
+      "url": "https://theater.aeoncinema.com/theaters/asahikawa/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ釧路",
+      "prefecture": "北海道",
+      "url": "https://theater.aeoncinema.com/theaters/kushiro/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン苫小牧",
+      "prefecture": "北海道",
+      "url": "https://www.cinemasunshine.co.jp/theater/tomakomai/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ札幌",
+      "prefecture": "北海道",
+      "url": "https://www.unitedcinemas.jp/sapporo/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ旭川",
+      "prefecture": "北海道",
+      "url": "https://www.unitedcinemas.jp/asahikawa/index.html"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ おいらせ下田",
+      "prefecture": "青森県",
+      "url": "https://www.tohotheater.jp/net/schedule/049/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ弘前",
+      "prefecture": "青森県",
+      "url": "https://theater.aeoncinema.com/theaters/hirosaki/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ新青森",
+      "prefecture": "青森県",
+      "url": "https://theater.aeoncinema.com/theaters/shinaomori/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ江釣子",
+      "prefecture": "岩手県",
+      "url": "https://theater.aeoncinema.com/theaters/ezuriko/"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ富谷",
+      "prefecture": "宮城県",
+      "url": "https://109cinemas.net/tomiya/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX仙台",
+      "prefecture": "宮城県",
+      "url": "https://www.smt-cinema.com/site/sendai/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 仙台",
+      "prefecture": "宮城県",
+      "url": "https://www.tohotheater.jp/net/schedule/078/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ名取",
+      "prefecture": "宮城県",
+      "url": "https://theater.aeoncinema.com/theaters/natori/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ新利府",
+      "prefecture": "宮城県",
+      "url": "https://theater.aeoncinema.com/theaters/rifu/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ石巻",
+      "prefecture": "宮城県",
+      "url": "https://theater.aeoncinema.com/theaters/ishinomaki/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマフォルテ宮城大河原",
+      "prefecture": "宮城県",
+      "url": "https://www.unitedcinemas.jp/ogawara/index.html"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 秋田",
+      "prefecture": "秋田県",
+      "url": "https://www.tohotheater.jp/net/schedule/050/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ大曲",
+      "prefecture": "秋田県",
+      "url": "https://theater.aeoncinema.com/theaters/oomagari/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ天童",
+      "prefecture": "山形県",
+      "url": "https://theater.aeoncinema.com/theaters/tendo/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ米沢",
+      "prefecture": "山形県",
+      "url": "https://theater.aeoncinema.com/theaters/yonezawa/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ三川",
+      "prefecture": "山形県",
+      "url": "https://theater.aeoncinema.com/theaters/mikawa/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ福島",
+      "prefecture": "福島県",
+      "url": "https://theater.aeoncinema.com/theaters/fukushima/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIXつくば",
+      "prefecture": "茨城県",
+      "url": "https://www.smt-cinema.com/site/tsukuba/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ ひたちなか",
+      "prefecture": "茨城県",
+      "url": "https://www.tohotheater.jp/net/schedule/024/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 水戸内原",
+      "prefecture": "茨城県",
+      "url": "https://www.tohotheater.jp/net/schedule/025/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ下妻",
+      "prefecture": "茨城県",
+      "url": "https://theater.aeoncinema.com/theaters/shimotsuma/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ守谷",
+      "prefecture": "茨城県",
+      "url": "https://theater.aeoncinema.com/theaters/moriya/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン土浦",
+      "prefecture": "茨城県",
+      "url": "https://www.cinemasunshine.co.jp/theater/tsuchiura/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ水戸",
+      "prefecture": "茨城県",
+      "url": "https://www.unitedcinemas.jp/mito/index.html"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ佐野",
+      "prefecture": "栃木県",
+      "url": "https://109cinemas.net/sano/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX宇都宮",
+      "prefecture": "栃木県",
+      "url": "https://www.smt-cinema.com/site/utsunomiya/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 宇都宮",
+      "prefecture": "栃木県",
+      "url": "https://www.tohotheater.jp/net/schedule/015/TNPI2000J01.do"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマアシコタウンあしかが",
+      "prefecture": "栃木県",
+      "url": "https://www.unitedcinemas.jp/ashikaga/index.html"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX伊勢崎",
+      "prefecture": "群馬県",
+      "url": "https://www.smt-cinema.com/site/isesaki/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ太田",
+      "prefecture": "群馬県",
+      "url": "https://theater.aeoncinema.com/theaters/oota/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ高崎",
+      "prefecture": "群馬県",
+      "url": "https://theater.aeoncinema.com/theaters/takasaki/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ前橋",
+      "prefecture": "群馬県",
+      "url": "https://www.unitedcinemas.jp/maebashi/index.html"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ菖蒲",
+      "prefecture": "埼玉県",
+      "url": "https://109cinemas.net/shobu/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIXさいたま",
+      "prefecture": "埼玉県",
+      "url": "https://www.smt-cinema.com/site/saitama/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX川口",
+      "prefecture": "埼玉県",
+      "url": "https://www.smt-cinema.com/site/kawaguchi/"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ エミテラス所沢",
+      "prefecture": "埼玉県",
+      "url": "https://tjoy.jp/t-joy_emiterrace_tokorozawa"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "こうのすシネマ",
+      "prefecture": "埼玉県",
+      "url": "https://tjoy.jp/kounosu-cinema"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ ららぽーと富士見",
+      "prefecture": "埼玉県",
+      "url": "https://www.tohotheater.jp/net/schedule/075/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ大井",
+      "prefecture": "埼玉県",
+      "url": "https://theater.aeoncinema.com/theaters/ohi/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ大宮",
+      "prefecture": "埼玉県",
+      "url": "https://theater.aeoncinema.com/theaters/ohmiya/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ熊谷",
+      "prefecture": "埼玉県",
+      "url": "https://theater.aeoncinema.com/theaters/kumagaya/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ浦和美園",
+      "prefecture": "埼玉県",
+      "url": "https://theater.aeoncinema.com/theaters/urawa/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ羽生",
+      "prefecture": "埼玉県",
+      "url": "https://theater.aeoncinema.com/theaters/hanyu/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ越谷レイクタウン",
+      "prefecture": "埼玉県",
+      "url": "https://theater.aeoncinema.com/theaters/koshigaya/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ春日部",
+      "prefecture": "埼玉県",
+      "url": "https://theater.aeoncinema.com/theaters/kasukabe/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ川口",
+      "prefecture": "埼玉県",
+      "url": "https://theater.aeoncinema.com/theaters/kawaguchi/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン三郷",
+      "prefecture": "埼玉県",
+      "url": "https://www.cinemasunshine.co.jp/theater/misato/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ浦和",
+      "prefecture": "埼玉県",
+      "url": "https://www.unitedcinemas.jp/urawa/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマウニクス南古谷",
+      "prefecture": "埼玉県",
+      "url": "https://www.unitedcinemas.jp/minamifuruya/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマウニクス秩父",
+      "prefecture": "埼玉県",
+      "url": "https://www.unitedcinemas.jp/chichibu/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ春日部",
+      "prefecture": "埼玉県",
+      "url": "https://www.unitedcinemas.jp/kasukabe/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ入間",
+      "prefecture": "埼玉県",
+      "url": "https://www.unitedcinemas.jp/iruma/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ新座",
+      "prefecture": "埼玉県",
+      "url": "https://www.unitedcinemas.jp/niza/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ幸手",
+      "prefecture": "埼玉県",
+      "url": "https://www.unitedcinemas.jp/satte/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマわかば",
+      "prefecture": "埼玉県",
+      "url": "https://www.unitedcinemas.jp/wakaba/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマウニクス上里",
+      "prefecture": "埼玉県",
+      "url": "https://www.unitedcinemas.jp/kamisato/index.html"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX柏の葉",
+      "prefecture": "千葉県",
+      "url": "https://www.smt-cinema.com/site/kashiwanoha/"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ蘇我",
+      "prefecture": "千葉県",
+      "url": "https://tjoy.jp/t-joy_soga"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ ららぽーと船橋",
+      "prefecture": "千葉県",
+      "url": "https://www.tohotheater.jp/net/schedule/018/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 市川コルトンプラザ",
+      "prefecture": "千葉県",
+      "url": "https://www.tohotheater.jp/net/schedule/003/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 柏",
+      "prefecture": "千葉県",
+      "url": "https://www.tohotheater.jp/net/schedule/077/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 八千代緑が丘",
+      "prefecture": "千葉県",
+      "url": "https://www.tohotheater.jp/net/schedule/028/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 流山おおたかの森",
+      "prefecture": "千葉県",
+      "url": "https://www.tohotheater.jp/net/schedule/035/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 市原",
+      "prefecture": "千葉県",
+      "url": "https://www.tohotheater.jp/net/schedule/071/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ市川妙典",
+      "prefecture": "千葉県",
+      "url": "https://theater.aeoncinema.com/theaters/ichikawa/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ津田沼South",
+      "prefecture": "千葉県",
+      "url": "https://theater.aeoncinema.com/theaters/tsudanumasouth/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ幕張新都心",
+      "prefecture": "千葉県",
+      "url": "https://theater.aeoncinema.com/theaters/makuhari/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ千葉ニュータウン",
+      "prefecture": "千葉県",
+      "url": "https://theater.aeoncinema.com/theaters/chiba/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ銚子",
+      "prefecture": "千葉県",
+      "url": "https://theater.aeoncinema.com/theaters/choshi/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャインユーカリが丘",
+      "prefecture": "千葉県",
+      "url": "https://www.cinemasunshine.co.jp/theater/yukarigaoka/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ幕張",
+      "prefecture": "千葉県",
+      "url": "https://www.unitedcinemas.jp/makuhari/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマテラスモール松戸",
+      "prefecture": "千葉県",
+      "url": "https://www.unitedcinemas.jp/matsudo/index.html"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズプレミアム新宿",
+      "prefecture": "東京都",
+      "url": "https://109cinemas.net/premiumshinjuku/"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ木場",
+      "prefecture": "東京都",
+      "url": "https://109cinemas.net/kiba/"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズグランベリーパーク",
+      "prefecture": "東京都",
+      "url": "https://109cinemas.net/grandberrypark/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "丸の内ピカデリー",
+      "prefecture": "東京都",
+      "url": "https://www.smt-cinema.com/site/marunouchi/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "新宿ピカデリー",
+      "prefecture": "東京都",
+      "url": "https://www.smt-cinema.com/site/shinjuku/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "東劇",
+      "prefecture": "東京都",
+      "url": "https://www.smt-cinema.com/site/togeki/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX亀有",
+      "prefecture": "東京都",
+      "url": "https://www.smt-cinema.com/site/kameari/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX昭島",
+      "prefecture": "東京都",
+      "url": "https://www.smt-cinema.com/site/akishima/"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "新宿バルト9",
+      "prefecture": "東京都",
+      "url": "https://tjoy.jp/shinjuku_wald9"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ SEIBU 大泉",
+      "prefecture": "東京都",
+      "url": "https://tjoy.jp/t-joy_seibu_oizumi"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ PRINCE 品川",
+      "prefecture": "東京都",
+      "url": "https://tjoy.jp/tjoy-prince-shinagawa"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 日比谷",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/081/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ シャンテ",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/041/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 新宿",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/076/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 池袋",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/084/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 日本橋",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/073/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 上野",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/080/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 六本木ヒルズ",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/009/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 渋谷",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/043/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 大井町",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/090/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 西新井",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/040/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 錦糸町（楽天地・オリナス）",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/092/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 南大沢",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/006/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 府中",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/012/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 立川立飛",
+      "prefecture": "東京都",
+      "url": "https://www.tohotheater.jp/net/schedule/085/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ板橋",
+      "prefecture": "東京都",
+      "url": "https://theater.aeoncinema.com/theaters/itabashi/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマシアタス調布",
+      "prefecture": "東京都",
+      "url": "https://theater.aeoncinema.com/theaters/chofu/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ多摩センター",
+      "prefecture": "東京都",
+      "url": "https://theater.aeoncinema.com/theaters/tama/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ八王子滝山",
+      "prefecture": "東京都",
+      "url": "https://theater.aeoncinema.com/theaters/hachiojitakiyama/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマむさし村山",
+      "prefecture": "東京都",
+      "url": "https://theater.aeoncinema.com/theaters/musashino/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ日の出",
+      "prefecture": "東京都",
+      "url": "https://theater.aeoncinema.com/theaters/hinode/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "グランドシネマサンシャイン 池袋",
+      "prefecture": "東京都",
+      "url": "https://www.cinemasunshine.co.jp/theater/gdcs/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン平和島",
+      "prefecture": "東京都",
+      "url": "https://www.cinemasunshine.co.jp/theater/heiwajima/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマアクアシティお台場",
+      "prefecture": "東京都",
+      "url": "https://www.unitedcinemas.jp/odaiba/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ豊洲",
+      "prefecture": "東京都",
+      "url": "https://www.unitedcinemas.jp/toyosu/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマYEBISU GARDEN CINEMA",
+      "prefecture": "東京都",
+      "url": "https://www.unitedcinemas.jp/ygc/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマとしまえん",
+      "prefecture": "東京都",
+      "url": "https://www.unitedcinemas.jp/toshimaen/index.html"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ港北",
+      "prefecture": "神奈川県",
+      "url": "https://109cinemas.net/kohoku/"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ川崎",
+      "prefecture": "神奈川県",
+      "url": "https://109cinemas.net/kawasaki/"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ湘南",
+      "prefecture": "神奈川県",
+      "url": "https://109cinemas.net/shonan/"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズゆめが丘",
+      "prefecture": "神奈川県",
+      "url": "https://109cinemas.net/yumegaoka/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX橋本",
+      "prefecture": "神奈川県",
+      "url": "https://www.smt-cinema.com/site/hashimoto/"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ横浜",
+      "prefecture": "神奈川県",
+      "url": "https://tjoy.jp/t-joy_yokohama"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "横浜ブルク13",
+      "prefecture": "神奈川県",
+      "url": "https://tjoy.jp/yokohama_burg13"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 海老名",
+      "prefecture": "神奈川県",
+      "url": "https://www.tohotheater.jp/net/schedule/007/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 小田原",
+      "prefecture": "神奈川県",
+      "url": "https://www.tohotheater.jp/net/schedule/008/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 川崎",
+      "prefecture": "神奈川県",
+      "url": "https://www.tohotheater.jp/net/schedule/010/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ ららぽーと横浜",
+      "prefecture": "神奈川県",
+      "url": "https://www.tohotheater.jp/net/schedule/036/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 上大岡",
+      "prefecture": "神奈川県",
+      "url": "https://www.tohotheater.jp/net/schedule/066/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ茅ヶ崎",
+      "prefecture": "神奈川県",
+      "url": "https://theater.aeoncinema.com/theaters/chigasaki/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ座間",
+      "prefecture": "神奈川県",
+      "url": "https://theater.aeoncinema.com/theaters/zama/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ新百合ヶ丘",
+      "prefecture": "神奈川県",
+      "url": "https://theater.aeoncinema.com/theaters/shinyurigaoka/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマみなとみらい",
+      "prefecture": "神奈川県",
+      "url": "https://theater.aeoncinema.com/theaters/minatomirai/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ港北ニュータウン",
+      "prefecture": "神奈川県",
+      "url": "https://theater.aeoncinema.com/theaters/kohoku/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマみなとみらい",
+      "prefecture": "神奈川県",
+      "url": "https://www.unitedcinemas.jp/minatomirai/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ平塚",
+      "prefecture": "神奈川県",
+      "url": "https://www.unitedcinemas.jp/hiratsuka/index.html"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ新潟万代",
+      "prefecture": "新潟県",
+      "url": "https://tjoy.jp/t-joy_niigatabandai"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ長岡",
+      "prefecture": "新潟県",
+      "url": "https://tjoy.jp/t-joy_nagaoka"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ県央",
+      "prefecture": "新潟県",
+      "url": "https://theater.aeoncinema.com/theaters/kenoh/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ新潟西",
+      "prefecture": "新潟県",
+      "url": "https://theater.aeoncinema.com/theaters/niigata/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ新潟亀田インター",
+      "prefecture": "新潟県",
+      "url": "https://theater.aeoncinema.com/theaters/niigatakameda/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ新潟",
+      "prefecture": "新潟県",
+      "url": "https://www.unitedcinemas.jp/niigata/index.html"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ ファボーレ富山",
+      "prefecture": "富山県",
+      "url": "https://www.tohotheater.jp/net/schedule/053/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 高岡",
+      "prefecture": "富山県",
+      "url": "https://www.tohotheater.jp/net/schedule/054/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマとなみ",
+      "prefecture": "富山県",
+      "url": "https://theater.aeoncinema.com/theaters/tonami/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ白山",
+      "prefecture": "石川県",
+      "url": "https://theater.aeoncinema.com/theaters/hakusan/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ金沢",
+      "prefecture": "石川県",
+      "url": "https://theater.aeoncinema.com/theaters/kanazawa/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ金沢フォーラス",
+      "prefecture": "石川県",
+      "url": "https://theater.aeoncinema.com/theaters/kanazawaforus/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ新小松",
+      "prefecture": "石川県",
+      "url": "https://theater.aeoncinema.com/theaters/shinkomatsu/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャインかほく",
+      "prefecture": "石川県",
+      "url": "https://www.cinemasunshine.co.jp/theater/kahoku/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ金沢",
+      "prefecture": "石川県",
+      "url": "https://www.unitedcinemas.jp/kanazawa/index.html"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 甲府",
+      "prefecture": "山梨県",
+      "url": "https://www.tohotheater.jp/net/schedule/067/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 上田",
+      "prefecture": "長野県",
+      "url": "https://www.tohotheater.jp/net/schedule/068/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ須坂",
+      "prefecture": "長野県",
+      "url": "https://theater.aeoncinema.com/theaters/suzaka/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ松本",
+      "prefecture": "長野県",
+      "url": "https://theater.aeoncinema.com/theaters/matsumoto/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 岐阜",
+      "prefecture": "岐阜県",
+      "url": "https://www.tohotheater.jp/net/schedule/020/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ モレラ岐阜",
+      "prefecture": "岐阜県",
+      "url": "https://www.tohotheater.jp/net/schedule/030/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ各務原",
+      "prefecture": "岐阜県",
+      "url": "https://theater.aeoncinema.com/theaters/kakamigahara/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ土岐",
+      "prefecture": "岐阜県",
+      "url": "https://theater.aeoncinema.com/theaters/toki/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX清水",
+      "prefecture": "静岡県",
+      "url": "https://www.smt-cinema.com/site/shimizu/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 浜松",
+      "prefecture": "静岡県",
+      "url": "https://www.tohotheater.jp/net/schedule/004/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ サンストリート浜北",
+      "prefecture": "静岡県",
+      "url": "https://www.tohotheater.jp/net/schedule/039/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ ららぽーと磐田",
+      "prefecture": "静岡県",
+      "url": "https://www.tohotheater.jp/net/schedule/065/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ富士宮",
+      "prefecture": "静岡県",
+      "url": "https://theater.aeoncinema.com/theaters/fujinomiya/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャインららぽーと沼津",
+      "prefecture": "静岡県",
+      "url": "https://www.cinemasunshine.co.jp/theater/lalaportnumazu/"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ名古屋",
+      "prefecture": "愛知県",
+      "url": "https://109cinemas.net/nagoya/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX三好",
+      "prefecture": "愛知県",
+      "url": "https://www.smt-cinema.com/site/miyoshi/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 名古屋栄",
+      "prefecture": "愛知県",
+      "url": "https://www.tohotheater.jp/net/schedule/091/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 赤池",
+      "prefecture": "愛知県",
+      "url": "https://www.tohotheater.jp/net/schedule/079/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 津島",
+      "prefecture": "愛知県",
+      "url": "https://www.tohotheater.jp/net/schedule/026/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 東浦",
+      "prefecture": "愛知県",
+      "url": "https://www.tohotheater.jp/net/schedule/021/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 木曽川",
+      "prefecture": "愛知県",
+      "url": "https://www.tohotheater.jp/net/schedule/016/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ豊川",
+      "prefecture": "愛知県",
+      "url": "https://theater.aeoncinema.com/theaters/toyokawa/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ豊田KiTARA",
+      "prefecture": "愛知県",
+      "url": "https://theater.aeoncinema.com/theaters/toyota/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ大高",
+      "prefecture": "愛知県",
+      "url": "https://theater.aeoncinema.com/theaters/oodaka/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ長久手",
+      "prefecture": "愛知県",
+      "url": "https://theater.aeoncinema.com/theaters/nagakute/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ名古屋茶屋",
+      "prefecture": "愛知県",
+      "url": "https://theater.aeoncinema.com/theaters/nagoyachaya/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマワンダー",
+      "prefecture": "愛知県",
+      "url": "https://theater.aeoncinema.com/theaters/wonder/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ岡崎",
+      "prefecture": "愛知県",
+      "url": "https://theater.aeoncinema.com/theaters/okazaki/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ常滑",
+      "prefecture": "愛知県",
+      "url": "https://theater.aeoncinema.com/theaters/tokoname/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ豊橋",
+      "prefecture": "愛知県",
+      "url": "https://www.unitedcinemas.jp/toyohashi/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ岡崎",
+      "prefecture": "愛知県",
+      "url": "https://www.unitedcinemas.jp/okazaki/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ稲沢",
+      "prefecture": "愛知県",
+      "url": "https://www.unitedcinemas.jp/inazawa/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ阿久比",
+      "prefecture": "愛知県",
+      "url": "https://www.unitedcinemas.jp/agui/index.html"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ四日市",
+      "prefecture": "三重県",
+      "url": "https://109cinemas.net/yokkaichi/"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ明和",
+      "prefecture": "三重県",
+      "url": "https://109cinemas.net/meiwa/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ桑名",
+      "prefecture": "三重県",
+      "url": "https://theater.aeoncinema.com/theaters/kuwana/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ東員",
+      "prefecture": "三重県",
+      "url": "https://theater.aeoncinema.com/theaters/toin/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ鈴鹿",
+      "prefecture": "三重県",
+      "url": "https://theater.aeoncinema.com/theaters/suzuka/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ津南",
+      "prefecture": "三重県",
+      "url": "https://theater.aeoncinema.com/theaters/tsuminami/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ近江八幡",
+      "prefecture": "滋賀県",
+      "url": "https://theater.aeoncinema.com/theaters/oumihachiman/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ草津",
+      "prefecture": "滋賀県",
+      "url": "https://theater.aeoncinema.com/theaters/kusatsu/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ高の原",
+      "prefecture": "滋賀県",
+      "url": "https://theater.aeoncinema.com/theaters/takanohara/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ久御山",
+      "prefecture": "滋賀県",
+      "url": "https://theater.aeoncinema.com/theaters/kumiyama/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ京都桂川",
+      "prefecture": "滋賀県",
+      "url": "https://theater.aeoncinema.com/theaters/katsuragawa/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ大津",
+      "prefecture": "滋賀県",
+      "url": "https://www.unitedcinemas.jp/otsu/index.html"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX京都",
+      "prefecture": "京都府",
+      "url": "https://www.smt-cinema.com/site/kyoto/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 二条",
+      "prefecture": "京都府",
+      "url": "https://www.tohotheater.jp/net/schedule/023/TNPI2000J01.do"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ箕面",
+      "prefecture": "大阪府",
+      "url": "https://109cinemas.net/minoh/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX八尾",
+      "prefecture": "大阪府",
+      "url": "https://www.smt-cinema.com/site/yao/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "大阪ステーションシティシネマ",
+      "prefecture": "大阪府",
+      "url": "http://www.osakastationcitycinema.com/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "なんばパークスシネマ",
+      "prefecture": "大阪府",
+      "url": "http://www.parkscinema.com/"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ梅田",
+      "prefecture": "大阪府",
+      "url": "https://tjoy.jp/t-joy_umeda"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ京都",
+      "prefecture": "大阪府",
+      "url": "https://tjoy.jp/t-joy_kyoto"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 梅田",
+      "prefecture": "大阪府",
+      "url": "https://www.tohotheater.jp/net/schedule/037/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ なんば（本館・別館）",
+      "prefecture": "大阪府",
+      "url": "https://www.tohotheater.jp/net/schedule/032/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 泉北",
+      "prefecture": "大阪府",
+      "url": "https://www.tohotheater.jp/net/schedule/005/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 鳳",
+      "prefecture": "大阪府",
+      "url": "https://www.tohotheater.jp/net/schedule/045/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ くずはモール",
+      "prefecture": "大阪府",
+      "url": "https://www.tohotheater.jp/net/schedule/072/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ セブンパーク天美",
+      "prefecture": "大阪府",
+      "url": "https://www.tohotheater.jp/net/schedule/086/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ ららぽーと門真",
+      "prefecture": "大阪府",
+      "url": "https://www.tohotheater.jp/net/schedule/088/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ茨木",
+      "prefecture": "大阪府",
+      "url": "https://theater.aeoncinema.com/theaters/ibaraki/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ四條畷",
+      "prefecture": "大阪府",
+      "url": "https://theater.aeoncinema.com/theaters/shijonawate/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマシアタス心斎橋",
+      "prefecture": "大阪府",
+      "url": "https://theater.aeoncinema.com/theaters/shinsaibashi/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマりんくう泉南",
+      "prefecture": "大阪府",
+      "url": "https://theater.aeoncinema.com/theaters/sennan/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ大日",
+      "prefecture": "大阪府",
+      "url": "https://theater.aeoncinema.com/theaters/dainichi/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ岸和田",
+      "prefecture": "大阪府",
+      "url": "https://www.unitedcinemas.jp/kishiwada/index.html"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズHAT神戸",
+      "prefecture": "兵庫県",
+      "url": "https://109cinemas.net/hatkobe/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIXあまがさき",
+      "prefecture": "兵庫県",
+      "url": "https://www.smt-cinema.com/site/amagasaki/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 西宮OS",
+      "prefecture": "兵庫県",
+      "url": "https://www.tohotheater.jp/net/schedule/064/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 伊丹",
+      "prefecture": "兵庫県",
+      "url": "https://www.tohotheater.jp/net/schedule/038/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ明石",
+      "prefecture": "兵庫県",
+      "url": "https://theater.aeoncinema.com/theaters/akashi/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ三田ウッディタウン",
+      "prefecture": "兵庫県",
+      "url": "https://theater.aeoncinema.com/theaters/sanda/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ加古川",
+      "prefecture": "兵庫県",
+      "url": "https://theater.aeoncinema.com/theaters/kakogawa/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 橿原",
+      "prefecture": "奈良県",
+      "url": "https://www.tohotheater.jp/net/schedule/013/TNPI2000J01.do"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン大和郡山",
+      "prefecture": "奈良県",
+      "url": "https://www.cinemasunshine.co.jp/theater/yamatokoriyama/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ橿原",
+      "prefecture": "奈良県",
+      "url": "https://www.unitedcinemas.jp/kashihara/index.html"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ和歌山",
+      "prefecture": "和歌山県",
+      "url": "https://theater.aeoncinema.com/theaters/wakayama/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX日吉津",
+      "prefecture": "鳥取県",
+      "url": "https://www.smt-cinema.com/site/hiezu/"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ出雲",
+      "prefecture": "島根県",
+      "url": "https://tjoy.jp/t-joy_izumo"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ松江",
+      "prefecture": "島根県",
+      "url": "https://theater.aeoncinema.com/theaters/matsue/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX倉敷",
+      "prefecture": "岡山県",
+      "url": "https://www.smt-cinema.com/site/kurashiki/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 岡南",
+      "prefecture": "岡山県",
+      "url": "https://www.tohotheater.jp/net/schedule/031/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ岡山",
+      "prefecture": "岡山県",
+      "url": "https://theater.aeoncinema.com/theaters/okayama/"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ広島",
+      "prefecture": "広島県",
+      "url": "https://109cinemas.net/hiroshima/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX広島駅",
+      "prefecture": "広島県",
+      "url": "https://www.smt-cinema.com/site/hiroshima/"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "広島バルト11",
+      "prefecture": "広島県",
+      "url": "https://tjoy.jp/hiroshima_wald11"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ東広島",
+      "prefecture": "広島県",
+      "url": "https://tjoy.jp/t-joy_higashihiroshima"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 緑井",
+      "prefecture": "広島県",
+      "url": "https://www.tohotheater.jp/net/schedule/019/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ広島",
+      "prefecture": "広島県",
+      "url": "https://theater.aeoncinema.com/theaters/hiroshima/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ広島西風新都",
+      "prefecture": "広島県",
+      "url": "https://theater.aeoncinema.com/theaters/seifu/"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "MOVIX周南",
+      "prefecture": "山口県",
+      "url": "https://www.smt-cinema.com/site/shunan/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ防府",
+      "prefecture": "山口県",
+      "url": "https://theater.aeoncinema.com/theaters/hofu/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン下関",
+      "prefecture": "山口県",
+      "url": "https://www.cinemasunshine.co.jp/theater/shimonoseki/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ徳島",
+      "prefecture": "徳島県",
+      "url": "https://theater.aeoncinema.com/theaters/tokushima/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン北島",
+      "prefecture": "徳島県",
+      "url": "https://www.cinemasunshine.co.jp/theater/kitajima/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ宇多津",
+      "prefecture": "香川県",
+      "url": "https://theater.aeoncinema.com/theaters/utazu/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ高松東",
+      "prefecture": "香川県",
+      "url": "https://theater.aeoncinema.com/theaters/takamatsu/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ綾川",
+      "prefecture": "香川県",
+      "url": "https://theater.aeoncinema.com/theaters/ayagawa/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 新居浜",
+      "prefecture": "愛媛県",
+      "url": "https://www.tohotheater.jp/net/schedule/048/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ今治新都市",
+      "prefecture": "愛媛県",
+      "url": "https://theater.aeoncinema.com/theaters/imabari/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン衣山",
+      "prefecture": "愛媛県",
+      "url": "https://www.cinemasunshine.co.jp/theater/kinuyama/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン重信",
+      "prefecture": "愛媛県",
+      "url": "https://www.cinemasunshine.co.jp/theater/shigenobu/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャインエミフルMASAKI",
+      "prefecture": "愛媛県",
+      "url": "https://www.cinemasunshine.co.jp/theater/masaki/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 高知",
+      "prefecture": "高知県",
+      "url": "https://www.tohotheater.jp/net/schedule/017/TNPI2000J01.do"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ博多",
+      "prefecture": "福岡県",
+      "url": "https://tjoy.jp/t-joy_hakata"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ久留米",
+      "prefecture": "福岡県",
+      "url": "https://tjoy.jp/t-joy_kurume"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ リバーウォーク 北九州",
+      "prefecture": "福岡県",
+      "url": "https://tjoy.jp/t-joy_riverwalk_kitakyusyu"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ ららぽーと福岡",
+      "prefecture": "福岡県",
+      "url": "https://www.tohotheater.jp/net/schedule/087/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 天神・ソラリア館",
+      "prefecture": "福岡県",
+      "url": "https://www.tohotheater.jp/net/schedule/056/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 福津",
+      "prefecture": "福岡県",
+      "url": "https://www.tohotheater.jp/net/schedule/069/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 直方",
+      "prefecture": "福岡県",
+      "url": "https://www.tohotheater.jp/net/schedule/022/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ大野城",
+      "prefecture": "福岡県",
+      "url": "https://theater.aeoncinema.com/theaters/ohnojo/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ戸畑",
+      "prefecture": "福岡県",
+      "url": "https://theater.aeoncinema.com/theaters/tobata/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ福岡",
+      "prefecture": "福岡県",
+      "url": "https://theater.aeoncinema.com/theaters/fukuoka/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ筑紫野",
+      "prefecture": "福岡県",
+      "url": "https://theater.aeoncinema.com/theaters/chikushino/"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン飯塚",
+      "prefecture": "福岡県",
+      "url": "https://www.cinemasunshine.co.jp/theater/iizuka/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ小倉",
+      "prefecture": "福岡県",
+      "url": "https://www.unitedcinemas.jp/kokura/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマキャナル",
+      "prefecture": "福岡県",
+      "url": "https://www.unitedcinemas.jp/canalcity/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ福岡ももち",
+      "prefecture": "福岡県",
+      "url": "https://www.unitedcinemas.jp/fukuokamomochi/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマなかま",
+      "prefecture": "福岡県",
+      "url": "https://www.unitedcinemas.jp/nakama/index.html"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマトリアス久山",
+      "prefecture": "福岡県",
+      "url": "https://www.unitedcinemas.jp/hisayama/index.html"
+    },
+    {
+      "chain": "109シネマズ",
+      "name": "109シネマズ佐賀",
+      "prefecture": "佐賀県",
+      "url": "https://109cinemas.net/saga/"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ佐賀大和",
+      "prefecture": "佐賀県",
+      "url": "https://theater.aeoncinema.com/theaters/sagayamato/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 長崎",
+      "prefecture": "長崎県",
+      "url": "https://www.tohotheater.jp/net/schedule/046/TNPI2000J01.do"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマ長崎",
+      "prefecture": "長崎県",
+      "url": "https://www.unitedcinemas.jp/nagasaki/index.html"
+    },
+    {
+      "chain": "MOVIX・ピカデリー",
+      "name": "熊本ピカデリー",
+      "prefecture": "熊本県",
+      "url": "https://www.smt-cinema.com/site/kumamoto/"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 熊本サクラマチ",
+      "prefecture": "熊本県",
+      "url": "https://www.tohotheater.jp/net/schedule/083/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 光の森",
+      "prefecture": "熊本県",
+      "url": "https://www.tohotheater.jp/net/schedule/014/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ はません",
+      "prefecture": "熊本県",
+      "url": "https://www.tohotheater.jp/net/schedule/027/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 宇城",
+      "prefecture": "熊本県",
+      "url": "https://www.tohotheater.jp/net/schedule/057/TNPI2000J01.do"
+    },
+    {
+      "chain": "イオンシネマ",
+      "name": "イオンシネマ熊本",
+      "prefecture": "熊本県",
+      "url": "https://theater.aeoncinema.com/theaters/kumamoto/"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "T・ジョイ パークプレイス 大分",
+      "prefecture": "大分県",
+      "url": "https://tjoy.jp/t-joy_parkplace_oita"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ 大分わさだ",
+      "prefecture": "大分県",
+      "url": "https://www.tohotheater.jp/net/schedule/055/TNPI2000J01.do"
+    },
+    {
+      "chain": "TOHOシネマズ",
+      "name": "TOHOシネマズ アミュプラザおおいた",
+      "prefecture": "大分県",
+      "url": "https://www.tohotheater.jp/net/schedule/074/TNPI2000J01.do"
+    },
+    {
+      "chain": "T・ジョイ",
+      "name": "鹿児島ミッテ10",
+      "prefecture": "鹿児島県",
+      "url": "https://tjoy.jp/kagoshima_mitte10"
+    },
+    {
+      "chain": "シネマサンシャイン",
+      "name": "シネマサンシャイン姶良",
+      "prefecture": "鹿児島県",
+      "url": "https://www.cinemasunshine.co.jp/theater/aira/"
+    },
+    {
+      "chain": "ユナイテッド・シネマ",
+      "name": "ユナイテッド・シネマPARCO CITY 浦添",
+      "prefecture": "沖縄県",
+      "url": "https://www.unitedcinemas.jp/urasoe/index.html"
+    }
+  ]
+}

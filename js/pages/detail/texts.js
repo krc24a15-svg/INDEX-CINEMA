@@ -35,7 +35,7 @@ export function detailTexts() {
             others: n => `ほか${n}名`,
             // 「映画を見る」の画面
             watchTitle: "この映画を見る",
-            inTheaters: "映画館で上映中", findTheater: "近くの映画館を探す", streamingToo: "配信でも見られます",
+            inTheaters: "映画館で上映中", findTheater: "近くの映画館を探す", theatersIn: pref => `${pref}の映画館を見る`, streamingToo: "配信でも見られます",
             comingSoon: date => `${date} 公開予定`, comingSoonNote: "公開されたら、映画館で見られます。", theaterPage: "映画館のページへ",
             flatrate: "見放題", rent: "レンタル", buy: "購入", free: "無料", ads: "広告付き無料",
             noProviders: "日本での配信情報が見つかりませんでした。各サイトで検索できます。",
@@ -112,7 +112,7 @@ export function detailTexts() {
             recommendations: "If you like this movie",
             others: n => `+${n} more`,
             watchTitle: "Watch this movie",
-            inTheaters: "Now in theaters", findTheater: "Find a theater near you", streamingToo: "Also streaming",
+            inTheaters: "Now in theaters", findTheater: "Find a theater near you", theatersIn: pref => `Theaters in ${pref}`, streamingToo: "Also streaming",
             comingSoon: date => `Coming ${date}`, comingSoonNote: "You can see it in theaters once it opens.", theaterPage: "Go to the theaters page",
             flatrate: "Stream", rent: "Rent", buy: "Buy", free: "Free", ads: "Free with ads",
             noProviders: "No streaming information for Japan was found. You can search each site.",

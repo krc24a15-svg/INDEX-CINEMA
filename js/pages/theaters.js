@@ -2,21 +2,30 @@
 // 映画館を探す（theaters.php）
 // =============================================================
 //   現在地ボタン   → Google マップで近くの映画館
-//   都道府県ボタン → エリアの一覧を出し、地名から Google マップへ
+//   都道府県ボタン → その都道府県の映画館をチェーンごとに出し、押すと映画館の公式ページへ
+//                    （映画館の一覧はデータベースの theaters。api/theaters.php から取る）
+//   theaters.php?pref=東京都 で開くと、その都道府県の一覧を開いた状態で始まる（詳細ページから来たとき）
 //   主要映画館リンク・上映中作品の写真の帯
 
 import { setText } from "../core/utils.js";
 import { pickLang } from "../core/lang.js";
 import { tmdb } from "../core/tmdb.js";
+import { getJson } from "../core/api.js";
+import { savePrefecture } from "../core/theater-pref.js";
 import { photoMarqueeHtml, enableMarqueeClicks } from "../components/photo-marquee.js";
-import { THEATER_AREAS } from "../data/theater-areas.js";
 
 const t = pickLang({
     ja: {
-        pageTitle: "映画館を探す", desc: "現在地や都道府県からお近くの映画館を検索できます。",
+        pageTitle: "映画館を探す", desc: "都道府県を選ぶと、主な映画館の公式ページを開けます。現在地から探すこともできます。",
         locBtn: "現在地から近くの映画館を探す", majorLinks: "主要映画館リンク集",
         theaterExp: "シアター体験・設備", close: "閉じる",
-        areaTitle: pref => `${pref}のエリア選択`,
+        areaTitle: (pref, n) => `${pref}の映画館${n ? `（${n}館）` : ""}`,
+        loading: "読み込み中...",
+        loadError: "映画館を読み込めませんでした。時間をおいてもう一度お試しください。",
+        noChains: "この県には、主なチェーンの映画館がありません。",
+        otherTheaters: "ここにない映画館（ミニシアターなど）は、Googleマップで探せます。",
+        mapsInPref: pref => `Googleマップで${pref}の映画館を探す`,
+        opensOfficial: "映画館の名前を押すと、その映画館の公式ページが開きます。",
         mapsNearby: "Googleマップで近くの映画館を探す",
         locUnsupported: "お使いのブラウザは位置情報に対応していません。",
         locLoading: "位置情報を取得中...",
@@ -24,10 +33,16 @@ const t = pickLang({
         locFailed: "位置情報を取得できませんでした。下の都道府県から探してください。",
     },
     en: {
-        pageTitle: "Find Theaters", desc: "Search for theaters near you by current location or prefecture.",
+        pageTitle: "Find Theaters", desc: "Choose a prefecture to open the official pages of major theaters, or search near you.",
         locBtn: "Find Near Me", majorLinks: "Major Theater Links",
         theaterExp: "Theater Experience", close: "Close",
-        areaTitle: pref => `Select an area in ${pref}`,
+        areaTitle: (pref, n) => `Theaters in ${pref}${n ? ` (${n})` : ""}`,
+        loading: "Loading...",
+        loadError: "Could not load theaters. Please try again later.",
+        noChains: "There are no major chain theaters in this prefecture.",
+        otherTheaters: "For theaters not listed here (independent cinemas, etc.), search Google Maps.",
+        mapsInPref: pref => `Search theaters in ${pref} on Google Maps`,
+        opensOfficial: "Select a theater to open its official page.",
         mapsNearby: "Find theaters near you on Google Maps",
         locUnsupported: "Your browser does not support location.",
         locLoading: "Getting your location...",
@@ -44,6 +59,7 @@ const THEATER_CHAINS = [
     { name: "109シネマズ", url: "https://109cinemas.net/" },
     { name: "シネマサンシャイン", url: "https://www.cinemasunshine.co.jp/" },
     { name: "KINEZO (T-JOY)", url: "https://tjoy.jp/" },
+    { name: "コロナシネマワールド", url: "https://cinema.korona.co.jp/" },
     { name: t.mapsNearby, url: "https://www.google.com/maps/search/映画館/" },
 ];
 
@@ -85,58 +101,88 @@ function initGeolocation() {
 }
 
 function initPrefButtons() {
-    document.querySelectorAll(".pref-btn").forEach(btn => {
-        btn.addEventListener("click", () => openAreaModal(btn));
+    const buttons = [...document.querySelectorAll(".pref-btn")];
+    buttons.forEach(btn => btn.addEventListener("click", () => openTheaterModal(btn)));
+    // theaters.php?pref=東京都 で開いたら、その都道府県の一覧を開く
+    const pref = new URLSearchParams(location.search).get("pref");
+    buttons.find(btn => btn.dataset.pref === pref)?.click();
+}
+
+function element(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+}
+
+/** Google マップで、この都道府県の映画館を探すリンク（一覧にない映画館のため） */
+function mapsLink(pref) {
+    const link = element("a", "area-maps-link", t.mapsInPref(pref));
+    link.href = mapsSearchUrl(`${pref} 映画館`);
+    link.target = "_blank";
+    link.rel = "noopener";
+    return link;
+}
+
+/** 都道府県の映画館を、チェーンごとに並べる（押すと公式ページ） */
+function theaterSections(theaters) {
+    const byChain = new Map();
+    for (const theater of theaters) {
+        const chain = theater.chain ?? "";
+        if (!byChain.has(chain)) byChain.set(chain, []);
+        byChain.get(chain).push(theater);
+    }
+    return [...byChain.entries()].map(([chain, list]) => {
+        const section = element("div", "area-section");
+        if (chain) section.appendChild(element("h3", "area-section-title", chain));
+        const content = element("div", "area-row-content");
+        content.append(...list.map(theater => {
+            const link = element("a", "area-link", theater.name);
+            link.href = theater.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            return link;
+        }));
+        section.appendChild(content);
+        return section;
     });
 }
 
-/** 都道府県 → 「札幌エリア」などの見出し → 五十音の行 → 地名リンク */
-function openAreaModal(btn) {
+async function openTheaterModal(btn) {
     const pref = btn.dataset.pref;
     const body = document.getElementById("modalBody");
-    document.getElementById("modalTitle").textContent = t.areaTitle(pref);
-
-    body.replaceChildren(...Object.entries(THEATER_AREAS[pref] ?? {}).map(([sectionTitle, rows]) => {
-        const section = document.createElement("div");
-        section.className = "area-section";
-
-        const h3 = document.createElement("h3");
-        h3.className = "area-section-title";
-        h3.textContent = sectionTitle;
-        section.appendChild(h3);
-
-        for (const [kana, areas] of Object.entries(rows)) {
-            const row = document.createElement("div");
-            row.className = "area-row";
-
-            const label = document.createElement("div");
-            label.className = "area-row-label";
-            label.textContent = kana;
-            row.appendChild(label);
-
-            const content = document.createElement("div");
-            content.className = "area-row-content";
-            content.append(...areas.map(area => {
-                const link = document.createElement("a");
-                link.className = "area-link";
-                link.textContent = area;
-                link.href = mapsSearchUrl(`${pref} ${area} 映画館`);
-                link.target = "_blank";
-                link.rel = "noopener";
-                return link;
-            }));
-            row.appendChild(content);
-            section.appendChild(row);
-        }
-        return section;
-    }));
+    const title = document.getElementById("modalTitle");
+    savePrefecture(pref); // 詳細ページの「近くの映画館を探す」で使う
+    title.textContent = t.areaTitle(pref);
+    body.replaceChildren(element("p", "area-modal-note", t.loading));
 
     openedBy = btn;
     modal.hidden = false;
     overlay.hidden = false;
     modal.scrollTop = 0;
-    // キーボードでもすぐ選べるよう、最初の地名にフォーカスを移す
-    (modal.querySelector(".area-link") ?? document.getElementById("closeModalBtn")).focus();
+
+    try {
+        const data = await getJson(`api/theaters.php?${new URLSearchParams({ prefecture: pref })}`);
+        if (!Array.isArray(data.theaters)) throw new Error(data.message || "theaters");
+        // 読み込み中に別の都道府県が選ばれていたら、古い結果は出さない
+        if (openedBy !== btn) return;
+        title.textContent = t.areaTitle(pref, data.theaters.length);
+        if (data.theaters.length === 0) {
+            body.replaceChildren(element("p", "area-modal-note", t.noChains), mapsLink(pref));
+        } else {
+            body.replaceChildren(
+                element("p", "area-modal-note", t.opensOfficial),
+                ...theaterSections(data.theaters),
+                element("p", "area-modal-note", t.otherTheaters),
+                mapsLink(pref),
+            );
+        }
+    } catch (e) {
+        console.error(e);
+        body.replaceChildren(element("p", "area-modal-note", t.loadError), mapsLink(pref));
+    }
+    // キーボードでもすぐ選べるよう、最初の映画館にフォーカスを移す
+    (modal.querySelector(".area-link, .area-maps-link") ?? document.getElementById("closeModalBtn")).focus();
 }
 
 function closeAreaModal() {
