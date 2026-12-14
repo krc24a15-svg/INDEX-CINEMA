@@ -79,7 +79,7 @@ export function japanReleaseDate(detail) {
 }
 
 /** "2008-08-09" → 「2008年8月9日」/「August 9, 2008」 */
-function formatDate(dateText) {
+export function formatDate(dateText) {
     const [y, m, d] = (dateText || "").split("-").map(Number);
     if (!y || !m || !d) return null;
     return new Intl.DateTimeFormat(isEnglish() ? "en-US" : "ja-JP", { year: "numeric", month: "long", day: "numeric" })

@@ -1709,6 +1709,46 @@ body {
     color: #cbd5e1;
 }
 
+/* 「映画館で上映中」「2026年12月18日 公開予定」 */
+.watch-status {
+    margin: 0 0 12px;
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: bold;
+}
+
+/* 映画館のページへのボタン */
+.watch-theater-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 12px;
+    background: var(--neon-blue);
+    color: #000;
+    border-radius: 6px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.2s;
+}
+.watch-theater-btn:hover {
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
+}
+.watch-theater-btn:focus-visible {
+    outline: 2px dashed #fff;
+    outline-offset: 3px;
+}
+
+/* 上映中の映画で、映画館の下に出す「配信でも見られます」 */
+.watch-section-title {
+    margin: 24px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid #334155;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+}
+
 /* 感想のお知らせ（「投稿しました」「ログインが必要です」など） */
 .review-status {
     min-height: 1.4em;
