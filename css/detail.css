@@ -968,24 +968,7 @@ body {
    ========================================================= */
 /* --- Cyberpunk Variables --- */
 
-/* カスタムスクロールバー (サイバーパンク風) */
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px; /* 横スクロールバーの高さ */
-}
-::-webkit-scrollbar-track {
-    background: #020205;
-    border: 1px solid #333;
-}
-::-webkit-scrollbar-thumb {
-    background: #444;
-    border-radius: 4px;
-    border: 1px solid #000;
-}
-::-webkit-scrollbar-thumb:hover {
-    background: var(--neon-cyan); /* ホバーで発光 */
-    box-shadow: 0 0 10px var(--neon-cyan);
-}
+/* ページ全体のスクロールバーは css/scrollbar.css（全ページ共通） */
 
 /* 全体設定 */
 .movie-detail-new {
