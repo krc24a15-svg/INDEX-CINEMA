@@ -1,0 +1,53 @@
+@charset "UTF-8";
+
+/*
+ * scrollbar.css：ページ全体のスクロールバー（全ページで読み込む。partials/head.php）
+ *   暗い溝の上を、青から紫へ光るネオンのつまみが動く見た目にする。
+ *   ログイン画面のように style.css を読まないページもあるので、色は変数がなくても出るようにしている。
+ *
+ *   Chrome・Edge・Safari … ::-webkit-scrollbar で形と色を細かく指定
+ *   Firefox              … 細かい指定ができないので、色と太さだけ（scrollbar-color）
+ *   ※ Chrome・Edge は scrollbar-color があると ::-webkit-scrollbar を無視するため、
+ *     scrollbar-color は Firefox のときだけ使う
+ */
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+/* つまみが動く溝 */
+::-webkit-scrollbar-track {
+  background: var(--bg-dark, #02040a);
+  border-left: 1px solid rgba(0, 243, 255, 0.15);
+}
+
+/* つまみ：溝との間にすき間（透明の枠）を空けて、細く光る棒に見せる */
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--neon-blue, #00f3ff), var(--neon-purple, #7c4dff));
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.35);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #7ff9ff, var(--neon-pink, #ff4081));
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--neon-pink, #ff4081);
+  background-clip: padding-box;
+}
+
+/* 縦と横のスクロールバーが交わる右下の角 */
+::-webkit-scrollbar-corner {
+  background: var(--bg-dark, #02040a);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--neon-blue, #00f3ff) var(--bg-dark, #02040a);
+  }
+}

@@ -29,6 +29,7 @@ $useHeader  = $useHeader  ?? true;
     <!-- JSからデータを変更するAPIを呼ぶときに送るCSRFトークン -->
     <meta name="csrf-token" content="<?= h(csrf_token()) ?>">
     <title><?= $pageTitle ? h($pageTitle) . ' | ' : '' ?>INDEX CINEMA</title>
+    <link rel="stylesheet" href="<?= h(asset('css/scrollbar.css')) ?>">
 <?php if ($useBaseCss): ?>
     <link rel="stylesheet" href="<?= h(asset('css/style.css')) ?>">
 <?php endif; ?>
