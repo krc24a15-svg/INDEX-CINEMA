@@ -38,13 +38,25 @@ function shareButtons(detail, t) {
 const MAIN_STAFF_JOBS = ["Director", "Screenplay", "Writer", "Original Music Composer", "Music"];
 
 /**
- * 予告編の埋め込み
- *   loading="lazy": スクロールして近づいたときに初めて YouTube を読み込む。
- *   ページが軽くなり、予告編まで見に行かない人の閲覧情報が YouTube に送られにくくなる。
+ * 予告編の表紙（場面写真＋再生ボタン）
+ *   最初から YouTube を埋め込むと、読み込みが終わるまで黒い四角に見える。
+ *   代わりに TMDB の場面写真を表紙にして、再生ボタンを押したときに初めて YouTube を読み込む（trailerIframe）。
+ *   ページが軽くなり、予告編を見ない人の閲覧情報が YouTube に送られることもない。
  */
-function youtubeEmbed(key) {
-    const src = `https://www.youtube.com/embed/${encodeURIComponent(key)}`;
-    return `<iframe src="${src}" title="Trailer" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+function trailerCover(key, detail, t) {
+    const cover = detail.backdrop_path ? imageUrl(detail.backdrop_path, "w1280") : "";
+    return `
+        <button type="button" class="trailer-cover" data-youtube-key="${escapeHtml(key)}" aria-label="${escapeHtml(t.playTrailer)}">
+            ${cover ? `<img src="${cover}" alt="" loading="lazy">` : ""}
+            <span class="trailer-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+            <span class="trailer-label">${escapeHtml(t.playTrailer)}</span>
+        </button>`;
+}
+
+/** 再生ボタンを押したあとに入れる YouTube（autoplay=1 で、押したらすぐ再生する） */
+export function trailerIframe(key) {
+    const src = `https://www.youtube.com/embed/${encodeURIComponent(key)}?autoplay=1`;
+    return `<iframe src="${src}" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 }
 
 /**
@@ -225,7 +237,7 @@ export function detailHtml({ detail, credits, trailer, englishOverview = "" }, t
 
             <div class="bottom-trailer-area">
                 <h2 class="section-title-bar">${t.trailer}</h2>
-                ${trailer ? `<div class="trailer-wrapper-large">${youtubeEmbed(trailer.key)}</div>` : `<p>${t.noTrailer}</p>`}
+                ${trailer ? `<div class="trailer-wrapper-large">${trailerCover(trailer.key, detail, t)}</div>` : `<p>${t.noTrailer}</p>`}
             </div>
 
             <div class="cast-section-area">

@@ -12,7 +12,7 @@ import { enableMarqueeClicks, photoMarqueeHtml } from "../../components/photo-ma
 import { startCrossfade } from "../../components/crossfade.js";
 import { detailTexts } from "./texts.js";
 import { distinctImages } from "../../core/image-fingerprint.js";
-import { detailHtml, movieShareUrl, photoCandidates } from "./view.js";
+import { detailHtml, movieShareUrl, photoCandidates, trailerIframe } from "./view.js";
 import { initListButton } from "./list-buttons.js";
 import { initReviews } from "./reviews.js";
 import { canUseNativeShare, copyText, shareText, shareWithDevice } from "../../core/share.js";
@@ -106,7 +106,16 @@ function showDetail(data) {
     initReviews(detail.id, t);
     initWatchDialog(detail, t);
     initShareButtons(detail, t);
+    initTrailer();
     showRecommendations(detail);
+}
+
+/** 予告編の表紙の再生ボタンを押したら、表紙を YouTube に入れ替える */
+function initTrailer() {
+    const cover = container.querySelector(".trailer-cover");
+    cover?.addEventListener("click", () => {
+        cover.outerHTML = trailerIframe(cover.dataset.youtubeKey);
+    }, { once: true });
 }
 
 /** 「この映画が好きな人におすすめ」（TMDB のおすすめ。ポスターのない映画は除く） */
