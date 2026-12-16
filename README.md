@@ -3,6 +3,10 @@
 「まだ知らない、自分好みの映画」にたどり着くための映画情報サイトです。
 公開中や公開予定の作品、ランキング、ジャンル・年・国ごとの一覧から映画を探し、お気に入りや「あとで見る」に保存したり、レビューを書いたりできます。
 
+![INDEX CINEMA のオープニング画面](docs/screenshots/01-intro.jpg)
+
+各ページの画面は [画面一覧](#画面一覧) にあります。
+
 ## 作った理由
 
 既存の映画検索サイトを使っていて、UI が自分には合わないと感じたことがきっかけです。タイトルがわかっている作品は探せても、「こういう雰囲気の映画が見たい」というところから、まだ知らない作品に出会うのが難しいと感じていました。
@@ -39,12 +43,89 @@
 - 端末の設定で「視差効果を減らす」を選んでいる人には、動きを止めて表示する
 - スマートフォンやタブレットでも、レイアウトが崩れないように調整した
 
-<!--
-スクリーンショットを docs/screenshots/ に置いたら、下のコメントを外してください。
-![トップページ](docs/screenshots/home.png)
-![作品の詳細ページ](docs/screenshots/detail.png)
-![スマートフォン表示](docs/screenshots/mobile.png)
--->
+## 画面一覧
+
+どのページも上から下まで写しています。見出しをクリックすると開きます。
+
+### メニューのページ
+
+<details>
+<summary><b>ホーム</b>：定番の大ヒット作、上映中、話題作、サイト内の人気作、公開予定、高評価、お気に入りと後で見る、映画ニュース</summary>
+
+![ホーム](docs/screenshots/02-home.jpg)
+</details>
+
+<details>
+<summary><b>上映中の映画</b>：日本の映画館で今上映している作品（邦画・洋画）</summary>
+
+![上映中の映画](docs/screenshots/03-now-playing.jpg)
+</details>
+
+<details>
+<summary><b>映画ランキング</b>：名作・歴代興行収入。上位3作品は金・銀・銅のカード</summary>
+
+![映画ランキング](docs/screenshots/04-ranking.jpg)
+</details>
+
+<details>
+<summary><b>公開予定の映画</b>：公開月ごとの絞り込み</summary>
+
+![公開予定の映画](docs/screenshots/05-upcoming.jpg)
+</details>
+
+<details>
+<summary><b>公開年別映画</b>：年を選んで、その年の作品を見る</summary>
+
+![公開年別映画](docs/screenshots/06-year.jpg)
+</details>
+
+<details>
+<summary><b>世界の映画を探す</b>：国ごとの作品</summary>
+
+![世界の映画を探す](docs/screenshots/07-foreign.jpg)
+</details>
+
+<details>
+<summary><b>映画館を探す</b>：都道府県ごとの映画館、主要チェーンへのリンク、シアター設備</summary>
+
+![映画館を探す](docs/screenshots/08-theaters.jpg)
+</details>
+
+<details>
+<summary><b>お気に入り</b>（ログイン時）</summary>
+
+![お気に入り](docs/screenshots/09-favorites.jpg)
+</details>
+
+<details>
+<summary><b>後で見る</b>（ログイン時）</summary>
+
+![後で見る](docs/screenshots/10-watch-later.jpg)
+</details>
+
+### ジャンルから探す
+
+<details>
+<summary><b>ジャンルを選ぶ</b>：最大3つまで組み合わせられる</summary>
+
+![ジャンルを選ぶ](docs/screenshots/11-genres.jpg)
+</details>
+
+<details>
+<summary><b>検索結果</b>：「SF」と「アドベンチャー」の両方に当てはまる作品。人気順・評価順・新しい順で並び替え</summary>
+
+![ジャンルの検索結果](docs/screenshots/12-genre-results.jpg)
+</details>
+
+### 作品の詳細
+
+<details>
+<summary><b>詳細ページ</b>：あらすじ、作品情報、予告編、キャスト・スタッフ、制作会社、シェア、おすすめ作品</summary>
+
+![詳細ページ](docs/screenshots/13-detail.jpg)
+</details>
+
+画面に出てくる映画の情報と画像は [TMDB](https://www.themoviedb.org/) から取得したものです。お気に入りと後で見るの画面は、撮影用のアカウントで撮影しています。
 
 ## 主な機能
 
