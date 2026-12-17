@@ -1224,3 +1224,19 @@ body.page-favorites #pageTitle {
     white-space: nowrap;
   }
 }
+
+/* フッターのページ（利用規約など）の「← 戻る」（partials/back-link.php）
+   ヘッダーのすぐ下・左寄せ。背景のポスターより手前に出す */
+.page-back {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1000px;
+  margin: 84px auto 0;
+  padding: 0 20px;
+}
+
+.page-back .back-link {
+  margin-bottom: 0;
+  background: rgba(2, 4, 10, 0.6);
+}

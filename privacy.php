@@ -11,7 +11,9 @@ require __DIR__ . '/partials/header.php';
         <div id="vertical-bg-grid"></div>
     </div>
 
-    <h1 id="pageTitle" data-tag="PRIVACY" style="text-align: center; margin-top: 100px; --neon-curr: var(--neon-pink);">プライバシーポリシー</h1>
+    <?php require __DIR__ . '/partials/back-link.php'; ?>
+
+    <h1 id="pageTitle" data-tag="PRIVACY" style="text-align: center; margin-top: 10px; --neon-curr: var(--neon-pink);">プライバシーポリシー</h1>
 
     <div class="container">
         <h2>1. 個人情報の収集について</h2>

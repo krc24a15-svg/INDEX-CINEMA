@@ -10,7 +10,9 @@ require __DIR__ . '/partials/header.php';
         <div id="vertical-bg-grid"></div>
     </div>
 
-    <h1 id="pageTitle" data-tag="CONTACT" style="text-align: center; margin-top: 100px;">お問い合わせ</h1>
+    <?php require __DIR__ . '/partials/back-link.php'; ?>
+
+    <h1 id="pageTitle" data-tag="CONTACT" style="text-align: center; margin-top: 10px;">お問い合わせ</h1>
 
     <div class="container">
         <!-- デモ用：送信はせず受付メッセージだけ出す（js/pages/simple-pages.js） -->

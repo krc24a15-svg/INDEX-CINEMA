@@ -11,7 +11,9 @@ require __DIR__ . '/partials/header.php';
         <div id="vertical-bg-grid"></div>
     </div>
 
-    <h1 id="pageTitle" data-tag="LEGAL NOTICE" style="text-align: center; margin-top: 100px;">特定商取引法に基づく表記</h1>
+    <?php require __DIR__ . '/partials/back-link.php'; ?>
+
+    <h1 id="pageTitle" data-tag="LEGAL NOTICE" style="text-align: center; margin-top: 10px;">特定商取引法に基づく表記</h1>
 
     <div class="container">
         <table>

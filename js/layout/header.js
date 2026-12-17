@@ -317,19 +317,27 @@ function initBottomNav() {
  *   アカウント以外のページを開くたびに「最後に見たページ」として覚えておき、そこへ戻す。
  *   ブラウザの「戻る」（history.back）だと、プロフィールを保存したあとに編集画面へ戻ってしまうため。
  */
-const ACCOUNT_PAGES = ["profile.php", "profile_edit.php", "account_delete.php", "logout_confirm.php", "login_register.php"];
+// 「最後に見たページ」として覚えないページ（アカウント関係と、フッターから開くページ）。
+// ここから「戻る」を押すと、この前に見ていた映画のページなどへ一度で戻る
+const SIDE_PAGES = [
+    "profile.php", "profile_edit.php", "account_delete.php", "logout_confirm.php", "login_register.php",
+    "terms.php", "privacy.php", "legal.php", "contact.php",
+];
 const LAST_PAGE_KEY = "lastBrowsingPage";
 
 function initBackLinks() {
     const page = location.pathname.split("/").pop() || "index.php";
-    if (!ACCOUNT_PAGES.includes(page)) {
+    if (!SIDE_PAGES.includes(page)) {
         sessionStorage.setItem(LAST_PAGE_KEY, page + location.search);
         return;
     }
     const last = sessionStorage.getItem(LAST_PAGE_KEY);
     // 自分のサイトのページ名だけを使う（ほかのサイトの URL や javascript: は入れない）
     if (!last || !/^[a-z0-9_-]+\.php(\?.*)?$/i.test(last)) return;
-    document.querySelectorAll("[data-back-link]").forEach(a => { a.href = last; });
+    document.querySelectorAll("[data-back-link]").forEach(a => {
+        // PHP がすでにホーム以外の行き先を入れているとき（ログイン画面の ?redirect=）は、そちらを使う
+        if (a.getAttribute("href") === "index.php") a.href = last;
+    });
 }
 
 /** メニューの「このサイトをシェア」。シェア画面の部品は、押されたときに初めて読み込む（ふだんのページを軽くする） */
