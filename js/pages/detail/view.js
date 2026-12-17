@@ -172,14 +172,19 @@ export function detailHtml({ detail, credits, trailer, englishOverview = "" }, t
         return `<a href="${genreMoviesUrl([g.id])}" class="genre-tag-simple">${escapeHtml(name)}</a>`;
     }).join("");
 
+    // キャストを押すと、その人の人物ページ（出演作の一覧など）へ
     const castHtml = credits.cast.slice(0, 10).map(c => `
-        <div class="cast-circle-box">
+        <a class="cast-circle-box" href="person.php?id=${c.id}">
             <img src="${imageUrl(c.profile_path, "w185", "images/no-person.svg")}" class="cast-circle-img" alt="">
             <div class="cast-name-text">${escapeHtml(c.name)}</div>
             <div class="cast-role-text">${escapeHtml(c.character)}</div>
-        </div>`).join("");
+        </a>`).join("");
 
-    const director = credits.crew.find(c => c.job === "Director")?.name || t.noInfo;
+    // 監督も人物ページへのリンクにする（監督の別の作品を探せるように）
+    const directorPerson = credits.crew.find(c => c.job === "Director");
+    const directorHtml = directorPerson
+        ? `<a class="person-link" href="person.php?id=${directorPerson.id}">${escapeHtml(directorPerson.name)}</a>`
+        : escapeHtml(t.noInfo);
     // 同じ人が「脚本」と「Writer」の両方に入っていることがあるので、名前の重なりを除く
     const writers = [...new Set(credits.crew.filter(c => ["Screenplay", "Writer"].includes(c.job)).map(c => c.name))].slice(0, 2).join(", ") || t.noInfo;
     const music = credits.crew.find(c => ["Original Music Composer", "Music"].includes(c.job))?.name || t.noInfo;
@@ -248,7 +253,7 @@ export function detailHtml({ detail, credits, trailer, englishOverview = "" }, t
             <div class="main-staff-3cols">
                 <div class="staff-3col-box">
                     <span class="staff-3col-label">${t.director}</span>
-                    <span class="staff-3col-value">${escapeHtml(director)}</span>
+                    <span class="staff-3col-value">${directorHtml}</span>
                 </div>
                 <div class="staff-3col-box">
                     <span class="staff-3col-label">${t.writer}</span>

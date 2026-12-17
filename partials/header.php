@@ -21,7 +21,8 @@ $isEn = $lang === 'en';
             <div id="suggestBox" class="suggest-box"></div>
         </div>
 
-        <button class="category-btn" data-href="genres.php"><?= h(t('search.category')) ?></button>
+        <!-- ジャンルから探す（以前は「カテゴリから検索」という名前のボタンで、何ができるか分かりにくかった） -->
+        <a class="category-btn" href="genres.php"><i class="fa-solid fa-masks-theater" aria-hidden="true"></i> <?= h(t('search.category')) ?></a>
 
         <!-- 言語切り替え -->
         <div class="lang-switch">
@@ -59,6 +60,8 @@ $isEn = $lang === 'en';
 <nav id="hamburgerMenu" class="hamburger-menu">
     <ul>
         <li><a href="index.php"><?= h(t('menu.home')) ?></a></li>
+        <li><a href="genres.php"><?= h(t('search.category')) ?></a></li>
+        <li><a href="search.php?type=person"><?= h(t('search.person')) ?></a></li>
         <li><a href="now_playing.php"><?= h(t('menu.nowPlaying')) ?></a></li>
         <li><a href="ranking.php"><?= h(t('menu.ranking')) ?></a></li>
         <li><a href="upcoming.php"><?= h(t('menu.upcoming')) ?></a></li>
@@ -76,3 +79,17 @@ $isEn = $lang === 'en';
     </div>
 </nav>
 <div id="menuOverlay" class="menu-overlay"></div>
+
+<?php
+// スマホの画面下のナビ（css/header.css で 768px 以下のときだけ表示）
+// よく使う「探す」「ジャンル」を、ハンバーガーメニューや 🔍 を開かなくても1回で押せるようにする
+$navPage = basename($_SERVER['SCRIPT_NAME']);
+$navCurrent = fn(array $pages) => in_array($navPage, $pages, true) ? ' aria-current="page"' : '';
+?>
+<nav class="bottom-nav" id="bottomNav" aria-label="<?= h(t('nav.label')) ?>">
+    <a href="index.php"<?= $navCurrent(['index.php']) ?>><i class="fa-solid fa-house" aria-hidden="true"></i><span><?= h(t('nav.home')) ?></span></a>
+    <button type="button" id="bottomNavSearch"<?= $navCurrent(['search.php', 'person.php']) ?>><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span><?= h(t('nav.search')) ?></span></button>
+    <a href="genres.php"<?= $navCurrent(['genres.php', 'genre-movies.php']) ?>><i class="fa-solid fa-masks-theater" aria-hidden="true"></i><span><?= h(t('nav.genres')) ?></span></a>
+    <a href="favorites.php"<?= $navCurrent(['favorites.php', 'watch_later.php']) ?>><i class="fa-solid fa-heart" aria-hidden="true"></i><span><?= h(t('nav.myList')) ?></span></a>
+    <button type="button" id="bottomNavMenu"><i class="fa-solid fa-bars" aria-hidden="true"></i><span><?= h(t('nav.menu')) ?></span></button>
+</nav>

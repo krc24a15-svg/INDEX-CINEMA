@@ -1,11 +1,19 @@
 <?php
 $pageTitle = null;
-$pageCss   = ['search', 'intro'];
+$pageCss   = ['search', 'intro', 'home'];
 $pageJs    = ['index'];
 $bodyClass = 'cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
+    <!-- オープニング画面を出すかどうかを、画面を描く前に決める
+         （JS の本体は後から読み込まれるので、そこで決めると2回目以降もオープニングが一瞬映ってしまう）
+         intro-open : オープニングを表示中。ページのスクロールを止める（css/intro.css）
+         intro-seen : この訪問ではもう見た。オープニングを最初から出さない -->
+    <script>
+        document.documentElement.classList.add(sessionStorage.getItem("visited") ? "intro-seen" : "intro-open");
+    </script>
+
     <!-- オープニング画面 -->
     <div id="intro-screen">
         <div class="intro-bg-area" id="intro-bg-area">
@@ -25,44 +33,66 @@ require __DIR__ . '/partials/header.php';
         </div>
     </div>
 
-
-
-
-    <!-- Welcome Hero Section -->
-    <div class="welcome-hero-section">
-        <div class="welcome-bg-overlay"></div>
-        <div class="welcome-content">
-            <h1 class="welcome-title">Welcome to <span class="neon-text">INDEX CINEMA</span></h1>
-            <p class="welcome-subtitle">数百万もの映画、アニメやドラマ、人物を発見しましょう。
-            
+    <!-- 一番上の大きなスライド：今、映画館で上映中の話題作を順番に見せる（js/components/hero-carousel.js） -->
+    <section class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="上映中の注目作">
+        <div class="hero-slides" id="heroSlides">
+            <!-- 読み込むまでの仮の表示 -->
+            <div class="hero-slide is-active hero-slide-placeholder">
+                <div class="hero-content">
+                    <p class="hero-kicker">NOW SHOWING</p>
+                    <div class="hero-skeleton"></div>
+                </div>
+            </div>
         </div>
-    </div>
+        <button type="button" class="hero-arrow hero-prev" id="heroPrev" aria-label="前の作品" hidden><i class="fa-solid fa-chevron-left"></i></button>
+        <button type="button" class="hero-arrow hero-next" id="heroNext" aria-label="次の作品" hidden><i class="fa-solid fa-chevron-right"></i></button>
+        <div class="hero-dots" id="heroDots"></div>
+    </section>
 
     <section class="row">
-        <h2 id="heading-recommend">あなたへのおすすめ</h2>
+        <h2 id="heading-recommend">🍀 あなたへのおすすめ</h2>
         <!-- 何をもとにおすすめしているか（js/pages/index.js が書き込む） -->
         <p class="row-desc" id="desc-recommend"></p>
         <div id="recommend" class="row-movies"></div>
-        
     </section>
 
-    <!-- 上映中：TMDB の日本の劇場公開日から自動判定（api/now_showing.php） -->
+    <!-- あなたのお気に入り・後で見る（ログインしているときだけ表示）
+         よく使う欄なので、おすすめのすぐ下に置く -->
+    <section class="row" id="myFavoritesSection" hidden>
+        <div class="row-head">
+            <h2 id="heading-favorites">💖 あなたのお気に入り</h2>
+            <a class="row-more" href="favorites.php"><span class="text-more">もっと見る</span> <i class="fa-solid fa-angle-right"></i></a>
+        </div>
+        <div id="myFavorites" class="row-movies"></div>
+    </section>
+
+    <section class="row" id="myWatchLaterSection" hidden>
+        <div class="row-head">
+            <h2 id="heading-watchLater">⏳ あなたの後で見る</h2>
+            <a class="row-more" href="watch_later.php"><span class="text-more">もっと見る</span> <i class="fa-solid fa-angle-right"></i></a>
+        </div>
+        <div id="myWatchLater" class="row-movies"></div>
+    </section>
+
+    <!-- 上映中：TMDB の日本の劇場公開日から自動判定（api/now_showing.php）
+         「もっと見る」の行き先は、選んでいるタブ（邦画・洋画）で変わる（data-more-jp / data-more-foreign） -->
     <section class="row">
         <div class="row-head">
-            <h2 id="heading-now-playing">🎥 上映中映画</h2>
+            <h2 id="heading-now-playing">🎥 上映中の映画</h2>
             <div class="row-tabs" role="tablist" data-row="nowPlaying">
                 <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
                 <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
             </div>
+            <a class="row-more" data-row="nowPlaying" href="now_playing.php?origin=jp" data-more-jp="now_playing.php?origin=jp" data-more-foreign="now_playing.php?origin=foreign"><span class="text-more">もっと見る</span> <i class="fa-solid fa-angle-right"></i></a>
         </div>
         <p class="row-desc" id="desc-nowPlaying"></p>
         <div id="nowPlaying" class="row-movies"></div>
     </section>
 
+    <!-- 話題の映画：上映中の作品を除いた、今注目されている作品（上映中の欄と中身が重ならないように） -->
     <section class="row">
         <div class="row-head">
-            <h2 id="heading-popular">🔥 今話題の映画</h2>
-            <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
+            <h2 id="heading-popular">🔥 話題の映画</h2>
             <div class="row-tabs" role="tablist" data-row="popular">
                 <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
                 <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
@@ -76,11 +106,11 @@ require __DIR__ . '/partials/header.php';
     <section class="row">
         <div class="row-head">
             <h2 id="heading-classics">👑 定番の人気作</h2>
-            <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
             <div class="row-tabs" role="tablist" data-row="classics">
                 <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
                 <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
             </div>
+            <a class="row-more" data-row="classics" href="ranking.php?type=jp_box" data-more-jp="ranking.php?type=jp_box" data-more-foreign="ranking.php?type=world_box"><span class="text-more">もっと見る</span> <i class="fa-solid fa-angle-right"></i></a>
         </div>
         <p class="row-desc" id="desc-classics"></p>
         <div id="classics" class="row-movies"></div>
@@ -95,50 +125,36 @@ require __DIR__ . '/partials/header.php';
 
     <section class="row">
         <div class="row-head">
-            <h2 id="heading-upcoming">🆕 公開予定</h2>
-            <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
+            <h2 id="heading-upcoming">🆕 公開予定の映画</h2>
             <div class="row-tabs" role="tablist" data-row="upcoming">
                 <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
                 <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
             </div>
+            <a class="row-more" data-row="upcoming" href="upcoming.php?region=jp" data-more-jp="upcoming.php?region=jp" data-more-foreign="upcoming.php?region=world"><span class="text-more">もっと見る</span> <i class="fa-solid fa-angle-right"></i></a>
         </div>
         <p class="row-desc" id="desc-upcoming"></p>
         <div id="upcoming" class="row-movies"></div>
     </section>
 
-
     <section class="row">
         <div class="row-head">
-            <h2 id="heading-topRated">⭐ 高評価</h2>
-            <!-- 邦画・洋画の切り替え（js/pages/index.js の initTabbedRow） -->
+            <h2 id="heading-topRated">⭐ 高評価の映画</h2>
             <div class="row-tabs" role="tablist" data-row="topRated">
                 <button type="button" role="tab" data-origin="jp" aria-selected="true" class="active">邦画</button>
                 <button type="button" role="tab" data-origin="foreign" aria-selected="false">洋画</button>
             </div>
+            <a class="row-more" data-row="topRated" href="ranking.php?type=jp_masterpiece" data-more-jp="ranking.php?type=jp_masterpiece" data-more-foreign="ranking.php?type=world_masterpiece"><span class="text-more">もっと見る</span> <i class="fa-solid fa-angle-right"></i></a>
         </div>
         <p class="row-desc" id="desc-topRated"></p>
         <div id="topRated" class="row-movies"></div>
     </section>
 
-    <!-- あなたのお気に入り (ログイン時のみ表示) -->
-    <section class="row" id="myFavoritesSection" style="display: none;">
-        <h2 id="heading-favorites">💖 あなたのお気に入り</h2>
-        <div id="myFavorites" class="row-movies"></div>
-    </section>
-
-    <!-- あなたの後で見る (ログイン時のみ表示) -->
-    <section class="row" id="myWatchLaterSection" style="display: none;">
-        <h2 id="heading-watchLater">⏳ あなたの後で見る</h2>
-        <div id="myWatchLater" class="row-movies"></div>
-    </section>
-
-    <!-- ニュース / ヒーローセクション -->
+    <!-- ニュース -->
     <section class="hero-news">
         <h2 id="heading-news">✨ 最新映画ニュース</h2>
         <p id="heading-news-desc">今週末公開の話題作や、映画祭で賞を受賞した作品など、映画界の最新トレンドをお届けします。お見逃しなく！</p>
         <div id="news-list" class="news-list-container news-list"></div>
     </section>
-
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
 </body>

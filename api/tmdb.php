@@ -22,7 +22,9 @@ require_once __DIR__ . '/../includes/security.php';
 /** 中継を許可するAPI（正規表現）と、結果をキャッシュする秒数 */
 const ALLOWED_PATHS = [
     '#^/discover/movie$#'                                  => 3600,
-    '#^/search/(movie|multi)$#'                            => 3600,
+    '#^/search/(movie|multi|person)$#'                     => 3600,
+    '#^/trending/movie/(day|week)$#'                       => 3600,
+    '#^/person/\d+$#'                                      => 86400,
     '#^/movie/(popular|top_rated|upcoming|now_playing)$#'  => 3600,
     '#^/movie/\d+$#'                                       => 86400,
     '#^/movie/\d+/(credits|videos|images|watch/providers)$#' => 86400,

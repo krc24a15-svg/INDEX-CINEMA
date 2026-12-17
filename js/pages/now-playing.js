@@ -17,7 +17,8 @@ const PER_PAGE = 20;
 const container = document.getElementById("movieList");
 const loading = document.getElementById("loading");
 const tabs = document.getElementById("originTabs");
-let origin = "jp";
+// ホームの「もっと見る」から来たときは、選んでいたタブ（?origin=foreign）で開く
+let origin = new URLSearchParams(location.search).get("origin") === "foreign" ? "foreign" : "jp";
 let currentPage = 1;
 
 const t = pickLang({
