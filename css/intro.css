@@ -35,6 +35,18 @@
     pointer-events: none;
 }
 
+/* オープニングを表示している間は、後ろのページをスクロールさせない
+   （以前は画面の右に、後ろのページのスクロールバーが見えていた。class は index.php が付ける） */
+html.intro-open,
+html.intro-open body {
+    overflow: hidden;
+}
+
+/* この訪問ではもう見た：最初から出さない（JS を待たずに隠すので、一瞬映ることもない） */
+html.intro-seen #intro-screen {
+    display: none;
+}
+
 #intro-screen.hidden {
     opacity: 0;
     visibility: hidden;

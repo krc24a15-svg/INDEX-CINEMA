@@ -43,3 +43,40 @@ export const CREW_JOBS = [
     ["Color Designer", "色彩設計"],
     ["CG Supervisor", "CGスーパーバイザー"],
 ];
+
+/**
+ * 人物の「主な仕事の分野」（TMDB の known_for_department）→ 表示する言葉
+ * 検索結果の人物カード・人物のページで使う。英語表示のときは英語のまま。
+ */
+const DEPARTMENTS = {
+    Acting: "俳優",
+    Directing: "監督",
+    Writing: "脚本",
+    Production: "製作",
+    Sound: "音楽・音響",
+    Camera: "撮影",
+    Editing: "編集",
+    Art: "美術",
+    "Costume & Make-Up": "衣装・メイク",
+    "Visual Effects": "視覚効果",
+    Crew: "スタッフ",
+    Lighting: "照明",
+};
+
+export function departmentName(department, english = document.documentElement.lang === "en") {
+    return english ? department : (DEPARTMENTS[department] || department);
+}
+
+/** 人物のページで使う、よく出る役職（それ以外は CREW_JOBS → 英語のまま） */
+const EXTRA_JOBS = {
+    Director: "監督",
+    Screenplay: "脚本",
+    Writer: "脚本",
+    "Original Music Composer": "音楽",
+    Music: "音楽",
+};
+
+export function jobName(job, english = document.documentElement.lang === "en") {
+    if (english) return job;
+    return EXTRA_JOBS[job] || CREW_JOBS.find(([en]) => en === job)?.[1] || job;
+}

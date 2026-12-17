@@ -241,6 +241,9 @@ function japan_movie_item(array $movie, array $extra = []): array
         'id'                => $movie['id'],
         'title'             => $movie['title'],
         'poster_path'       => $movie['poster_path'] ?? null,
+        // ホームの一番上のスライド（js/components/hero-carousel.js）で使う、横長の場面写真とあらすじ
+        'backdrop_path'     => $movie['backdrop_path'] ?? null,
+        'overview'          => $movie['overview'] ?? '',
         'release_date'      => $movie['release_date'] ?? '',
         'original_language' => $movie['original_language'] ?? '',
         'popularity'        => $movie['popularity'] ?? 0,

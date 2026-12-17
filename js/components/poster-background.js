@@ -36,12 +36,12 @@ export function initIntro() {
     const introScreen = document.getElementById("intro-screen");
     const bgArea = document.getElementById("intro-bg-area");
 
-    // 入場画面は1回の訪問で1度だけ
-    if (introScreen && sessionStorage.getItem("visited")) {
-        introScreen.style.display = "none";
-        introScreen.classList.add("hidden");
-        return;
-    }
+    // 入場画面は1回の訪問で1度だけ。
+    // もう見たかどうかは index.php が画面を描く前に判定し、<html> に intro-seen を付けている
+    if (!introScreen || document.documentElement.classList.contains("intro-seen")) return;
+
+    const enterBtn = document.getElementById("enterBtn");
+    enterBtn?.focus({ preventScroll: true });
 
     if (bgArea) {
         fetchPosterMovies([1])
@@ -51,14 +51,26 @@ export function initIntro() {
             .catch(e => console.error("Intro slideshow error:", e));
     }
 
-    document.getElementById("enterBtn")?.addEventListener("click", () => {
-        if (!introScreen) return;
+    let entered = false;
+    const enter = () => {
+        if (entered) return;
+        entered = true;
+        sessionStorage.setItem("visited", "true");
         introScreen.classList.add("hidden");
-        setTimeout(() => {
-            introScreen.style.display = "none";
-            sessionStorage.setItem("visited", "true");
-        }, 800);
-    });
+        // 消え始めたらすぐにスクロールを戻す（css/intro.css の html.intro-open）
+        document.documentElement.classList.remove("intro-open");
+        document.removeEventListener("keydown", onKey);
+        setTimeout(() => { introScreen.style.display = "none"; }, 800);
+    };
+    // ボタンのほか、Enter・Esc・スペースキーでも入れる
+    const onKey = e => {
+        if (["Enter", "Escape", " "].includes(e.key)) {
+            e.preventDefault();
+            enter();
+        }
+    };
+    enterBtn?.addEventListener("click", enter);
+    document.addEventListener("keydown", onKey);
 }
 
 export function initPosterWall() {

@@ -487,3 +487,168 @@ a.logo {
         flex: 1;
     }
 }
+
+/* 「ジャンルから探す」はリンク（<a>）。ボタンと同じ形に並べる */
+a.category-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* ===== 検索候補の見出し・人物・ランキング ===== */
+.suggest-box {
+    max-height: min(70vh, 560px);
+    overflow-y: auto;
+}
+
+.suggest-label {
+    padding: 8px 12px 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: var(--neon-blue);
+    border-top: 1px solid rgba(0, 243, 255, 0.2);
+}
+
+.suggest-label:first-child {
+    border-top: none;
+}
+
+a.suggest-item {
+    text-decoration: none;
+}
+
+.suggest-icon {
+    width: 20px;
+    margin-right: 10px;
+    color: #888;
+    text-align: center;
+}
+
+.suggest-year {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+/* 人物の顔写真は丸く（作品のポスターと見分けられるように） */
+.suggest-img-round {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
+
+.suggest-img-empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    color: #64748b;
+    background: #1e293b;
+}
+
+.suggest-rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-right: 10px;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 900;
+    color: #000;
+    background: var(--neon-blue);
+}
+
+.suggest-all {
+    color: var(--neon-blue);
+}
+
+.suggest-empty {
+    color: #94a3b8;
+    cursor: default;
+}
+
+.delete-history-btn {
+    margin-left: auto;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0 !important;
+    color: #94a3b8 !important;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.delete-history-btn:hover {
+    color: var(--neon-pink) !important;
+}
+
+/* ===== スマホの画面下のナビ（partials/header.php の #bottomNav） ===== */
+.bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1001; /* ハンバーガーメニュー（999）・ヘッダー（1000）より上 */
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        /* iPhone の画面下の丸い部分（ホームバー）にかからないように */
+        padding-bottom: env(safe-area-inset-bottom);
+        background: rgba(2, 4, 10, 0.92);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(0, 243, 255, 0.5);
+        box-shadow: 0 -4px 20px rgba(0, 243, 255, 0.15);
+    }
+
+    .bottom-nav a,
+    .bottom-nav button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 58px;
+        padding: 0;
+        font-family: inherit;
+        font-size: 0.7rem;
+        font-weight: bold;
+        color: #94a3b8;
+        background: none;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .bottom-nav i {
+        font-size: 1.15rem;
+    }
+
+    .bottom-nav [aria-current="page"],
+    .bottom-nav a:active,
+    .bottom-nav button:active {
+        color: var(--neon-blue);
+        text-shadow: 0 0 8px var(--neon-blue);
+    }
+
+    /* ナビに隠れないように、ページの一番下に余白を足す */
+    body {
+        padding-bottom: calc(58px + env(safe-area-inset-bottom));
+    }
+
+    /* ハンバーガーメニューもナビの上で終わるようにする */
+    .hamburger-menu {
+        height: calc(100% - 64px - 58px - env(safe-area-inset-bottom));
+        overflow-y: auto;
+    }
+}

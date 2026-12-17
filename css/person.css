@@ -1,0 +1,187 @@
+/*
+ * person.css：人物のページ（person.php）
+ *   上：顔写真とプロフィール（広い画面は横並び、スマホは縦並び）
+ *   下：関わった映画の一覧（カードは共通の .movie-grid）
+ */
+
+.person-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 90px 20px 40px;
+}
+
+.person-profile {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    margin-bottom: 40px;
+}
+
+.person-photo {
+    flex: 0 0 auto;
+    width: 260px;
+}
+
+.person-photo img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border: 1px solid rgba(0, 243, 255, 0.6);
+    box-shadow: 0 0 25px rgba(0, 243, 255, 0.3), 10px 10px 0 rgba(255, 64, 129, 0.35);
+}
+
+.person-info {
+    flex: 1;
+    min-width: 0;
+    color: #e2e8f0;
+}
+
+.person-dept {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 3px 12px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: var(--neon-blue);
+    border: 1px solid var(--neon-blue);
+}
+
+.person-name {
+    margin: 0 0 18px;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.2;
+    color: #fff;
+    text-shadow: 2px 2px 0 var(--neon-pink), 0 0 20px rgba(0, 243, 255, 0.5);
+}
+
+.person-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 32px;
+    margin: 0 0 24px;
+}
+
+.person-facts dt {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.person-facts dd {
+    margin: 2px 0 0;
+    font-weight: bold;
+}
+
+.person-bio-title {
+    margin: 0 0 10px;
+    padding-left: 12px;
+    font-size: 1.2rem;
+    color: var(--neon-blue);
+    border-left: 4px solid var(--neon-pink);
+}
+
+.person-bio {
+    margin: 0;
+    line-height: 1.9;
+    white-space: pre-line; /* TMDB の経歴は改行で段落を分けている */
+}
+
+/* 長い経歴は最初の数行だけ（下に向かって薄くする） */
+.person-bio.is-collapsed {
+    max-height: 9.5em;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.person-bio-toggle {
+    margin-top: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    font-family: inherit;
+    font-weight: bold;
+    color: var(--neon-blue);
+    background: transparent;
+    border: 1px solid var(--neon-blue);
+    cursor: pointer;
+}
+
+.person-bio-toggle:hover {
+    background: rgba(0, 243, 255, 0.15);
+}
+
+.person-bio-note {
+    margin: 10px 0 0;
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+/* 関わった映画 */
+.person-works-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.person-works-head .row-tabs button {
+    min-height: 40px;
+    padding: 6px 18px;
+    font-size: 0.95rem;
+}
+
+.work-count {
+    margin-left: 4px;
+    font-size: 0.8em;
+    opacity: 0.8;
+}
+
+/* 映画カードの役名・役職（「〇〇 役」「監督 / 脚本」） */
+.movie-role {
+    margin: 0 15px 10px;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@media (max-width: 700px) {
+    .person-page {
+        padding-top: 80px;
+    }
+
+    .person-profile {
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .person-photo {
+        width: 180px;
+    }
+
+    .person-info {
+        width: 100%;
+    }
+
+    .person-dept,
+    .person-name {
+        display: block;
+        text-align: center;
+    }
+
+    .person-dept {
+        width: fit-content;
+        margin-inline: auto;
+    }
+
+    .person-facts {
+        justify-content: center;
+        text-align: center;
+    }
+}

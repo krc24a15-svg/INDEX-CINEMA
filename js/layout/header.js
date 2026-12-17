@@ -5,8 +5,9 @@
 // partials/footer.php（または partials/scripts.php）から全ページで読み込まれる。
 
 import { escapeHtml, hiraToKata } from "../core/utils.js";
-import { tmdb, imageUrl, withoutAdult } from "../core/tmdb.js";
-import { apiLang, getLang, setLang, syncLangCookie } from "../core/lang.js";
+import { tmdb, imageUrl } from "../core/tmdb.js";
+import { apiLang, getLang, pickLang, setLang, syncLangCookie } from "../core/lang.js";
+import { readSearchHistory, removeSearchHistory, saveSearchHistory } from "../core/search-history.js";
 
 /** data-href を持つ要素をクリックしたらそのページへ（ロゴ・ボタンなど） */
 function initLinks() {
@@ -51,13 +52,21 @@ function initMenu() {
     const overlay = document.getElementById("menuOverlay");
     if (!menuButton || !menu || !overlay) return;
 
-    menuButton.addEventListener("click", () => {
-        menu.classList.add("active");
-        overlay.classList.add("active");
-    });
-    overlay.addEventListener("click", () => {
-        menu.classList.remove("active");
-        overlay.classList.remove("active");
+    const setOpen = open => {
+        menu.classList.toggle("active", open);
+        overlay.classList.toggle("active", open);
+        menuButton.setAttribute("aria-expanded", String(open));
+    };
+    // もう一度押す・外側を押す・Esc キーで閉じる（以前は外側を押す以外に閉じる方法がなかった）
+    menuButton.setAttribute("aria-controls", "hamburgerMenu");
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.addEventListener("click", () => setOpen(!menu.classList.contains("active")));
+    overlay.addEventListener("click", () => setOpen(false));
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && menu.classList.contains("active")) {
+            setOpen(false);
+            menuButton.focus();
+        }
     });
 }
 
@@ -104,44 +113,60 @@ function initUserMenu() {
 }
 
 // ----------------------------------------------------------------
-// 検索（検索履歴・入力中の候補）
+// 検索（入力中の候補・検索履歴・よく検索されているキーワード）
 // ----------------------------------------------------------------
+// 検索欄を押したとき（まだ何も入れていない）：
+//   「最近の検索」（この端末の履歴）と「よく検索されているキーワード」（サイト全体）を出す
+// 入力中：作品と人物の候補を出す。作品を押すと詳細ページ、人物を押すと人物のページへ
+// Enter・🔍：検索結果のページへ（履歴への保存は、検索結果のページを開いたときに行う）
 
-const HISTORY_KEY = "searchHistory";
-const HISTORY_MAX = 10;
-
-function readHistory() {
-    try {
-        return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-    } catch {
-        return [];
-    }
+function suggestTexts() {
+    return pickLang({
+        ja: {
+            history: "最近の検索", ranking: "よく検索されているキーワード", movies: "作品", people: "人物",
+            notFound: "見つかりませんでした", searchAll: q => `「${q}」をすべての結果から探す`,
+            empty: "検索ワードを入力してください", unknownYear: "不明", remove: "履歴から消す",
+        },
+        en: {
+            history: "Recent searches", ranking: "Popular searches", movies: "Movies", people: "People",
+            notFound: "No matches", searchAll: q => `See all results for "${q}"`,
+            empty: "Please enter a keyword", unknownYear: "N/A", remove: "Remove from history",
+        },
+    });
 }
 
-function writeHistory(history) {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+function goToSearch(query, type = "movie") {
+    location.href = `search.php?${new URLSearchParams({ q: query, type })}`;
 }
 
-function saveSearchHistory(query) {
-    const history = readHistory().filter(item => item !== query);
-    history.unshift(query);
-    writeHistory(history.slice(0, HISTORY_MAX));
-}
-
-function goToSearch(query) {
-    location.href = `search.php?q=${encodeURIComponent(query)}`;
-}
-
-/** 候補が0件ならひらがなをカタカナにしてもう一度探す（「ととろ」→「トトロ」） */
+/** 作品と人物を一度に探す。候補が0件ならひらがなをカタカナにしてもう一度（「ととろ」→「トトロ」） */
 async function searchSuggestions(query) {
-    const find = async q => withoutAdult((await tmdb("/search/movie", {
-        language: apiLang(), query: q, include_adult: "false",
-    })).results);
-
-    let results = await find(query);
+    const find = async q => {
+        const data = await tmdb("/search/multi", { language: apiLang(), query: q, include_adult: "false" });
+        const results = (data.results || []).filter(item => !item.adult);
+        // ポスター・顔写真のあるものを先に、その中では注目度の高い順に
+        // （TMDB の並びのままだと、「新海」で古いマイナーな作品が新海誠より上に来た）
+        const rank = (a, b) => Boolean(b.poster_path || b.profile_path) - Boolean(a.poster_path || a.profile_path)
+            || (b.popularity || 0) - (a.popularity || 0);
+        return {
+            movies: results.filter(item => item.media_type === "movie").sort(rank).slice(0, 4),
+            people: results.filter(item => item.media_type === "person").sort(rank).slice(0, 3),
+        };
+    };
+    let found = await find(query);
     const kata = hiraToKata(query);
-    if (results.length === 0 && kata !== query) results = await find(kata);
-    return results;
+    if (found.movies.length + found.people.length === 0 && kata !== query) found = await find(kata);
+    return found;
+}
+
+/** よく検索されているキーワード（1ページで1回だけ取りに行く） */
+let rankingRequest = null;
+function getSearchRanking() {
+    rankingRequest ??= fetch("api/get_search_ranking.php")
+        .then(res => (res.ok ? res.json() : { keywords: [] }))
+        .then(data => (data.keywords || []).slice(0, 5))
+        .catch(() => []);
+    return rankingRequest;
 }
 
 function initSearch() {
@@ -149,84 +174,141 @@ function initSearch() {
     const button = document.getElementById("searchBtn");
     const box = document.getElementById("suggestBox");
     if (!input || !button || !box) return;
+    const t = suggestTexts();
 
     const show = html => {
         box.innerHTML = html;
-        box.style.display = "block";
+        box.style.display = html ? "block" : "none";
     };
     const hide = () => { box.style.display = "none"; };
+    const label = text => `<div class="suggest-label">${escapeHtml(text)}</div>`;
 
-    const showHistory = () => {
-        const history = readHistory();
-        if (history.length === 0) return hide();
-        show(history.map(item => `
+    const showStart = async () => {
+        const history = readSearchHistory().slice(0, 5);
+        const historyHtml = history.length ? label(t.history) + history.map(item => `
             <div class="suggest-item history-item" data-query="${escapeHtml(item)}">
-                <i class="fa-solid fa-clock-rotate-left" style="margin-right:10px; color:#888;"></i>
+                <i class="fa-solid fa-clock-rotate-left suggest-icon"></i>
                 <span class="suggest-title">${escapeHtml(item)}</span>
-                <button class="delete-history-btn" data-delete="${escapeHtml(item)}" style="margin-left:auto; background:none; border:none; color:#666; cursor:pointer;">×</button>
-            </div>`).join(""));
+                <button type="button" class="delete-history-btn" data-delete="${escapeHtml(item)}" aria-label="${escapeHtml(t.remove)}">×</button>
+            </div>`).join("") : "";
+        show(historyHtml);
+
+        const ranking = await getSearchRanking();
+        // 待っている間に文字を入れ始めていたら、候補の表示を上書きしない
+        if (input.value.trim() !== "" || document.activeElement !== input) return;
+        const rankingHtml = ranking.length ? label(t.ranking) + ranking.map((item, i) => `
+            <div class="suggest-item history-item" data-query="${escapeHtml(item.keyword)}">
+                <span class="suggest-rank">${i + 1}</span>
+                <span class="suggest-title">${escapeHtml(item.keyword)}</span>
+            </div>`).join("") : "";
+        show(historyHtml + rankingHtml);
     };
 
-    const showMovies = movies => {
-        if (movies.length === 0) return show("<div class='suggest-item'>見つかりませんでした</div>");
-        show(movies.slice(0, 5).map(movie => `
-            <div class="suggest-item movie-suggest" data-id="${movie.id}">
-                ${movie.poster_path ? `<img src="${imageUrl(movie.poster_path, "w92")}" class="suggest-img" alt="">` : ""}
+    const showResults = (query, { movies, people }) => {
+        if (movies.length + people.length === 0) {
+            return show(`<div class="suggest-item suggest-empty">${escapeHtml(t.notFound)}</div>`);
+        }
+        const movieHtml = movies.length ? label(t.movies) + movies.map(movie => `
+            <a class="suggest-item movie-suggest" href="detail.php?id=${movie.id}">
+                ${movie.poster_path ? `<img src="${imageUrl(movie.poster_path, "w92")}" class="suggest-img" alt="">` : `<span class="suggest-img suggest-img-empty"><i class="fa-solid fa-film"></i></span>`}
                 <div class="suggest-info">
                     <div class="suggest-title">${escapeHtml(movie.title)}</div>
-                    <div class="suggest-year">${movie.release_date ? movie.release_date.split("-")[0] : "不明"}</div>
+                    <div class="suggest-year">${movie.release_date ? movie.release_date.split("-")[0] : t.unknownYear}</div>
                 </div>
-            </div>`).join(""));
+            </a>`).join("") : "";
+        const peopleHtml = people.length ? label(t.people) + people.map(person => `
+            <a class="suggest-item person-suggest" href="person.php?id=${person.id}">
+                ${person.profile_path ? `<img src="${imageUrl(person.profile_path, "w92")}" class="suggest-img suggest-img-round" alt="">` : `<span class="suggest-img suggest-img-round suggest-img-empty"><i class="fa-solid fa-user"></i></span>`}
+                <div class="suggest-info">
+                    <div class="suggest-title">${escapeHtml(person.name)}</div>
+                    <div class="suggest-year">${escapeHtml((person.known_for || []).map(work => work.title || work.name).filter(Boolean).slice(0, 2).join(" / "))}</div>
+                </div>
+            </a>`).join("") : "";
+        const allHtml = `
+            <div class="suggest-item suggest-all" data-query="${escapeHtml(query)}">
+                <i class="fa-solid fa-magnifying-glass suggest-icon"></i>
+                <span class="suggest-title">${escapeHtml(t.searchAll(query))}</span>
+            </div>`;
+        // 検索語が人の名前とよく合うとき（「新海」→「新海誠」）は、人物を先に出す
+        const q = query.replace(/\s/g, "").toLowerCase();
+        const personFirst = people.some(person => (person.name || "").replace(/\s/g, "").toLowerCase().startsWith(q));
+        show(personFirst ? peopleHtml + movieHtml + allHtml : movieHtml + peopleHtml + allHtml);
     };
 
     // 候補・履歴のクリック（中身を何度も書き換えるので、外側の箱で1回だけ受け取る）
+    // ※ 押した瞬間に検索欄からフォーカスが外れて箱が閉じないよう、mousedown の既定の動きを止める
+    box.addEventListener("mousedown", e => e.preventDefault());
     box.addEventListener("click", e => {
         const deleteBtn = e.target.closest(".delete-history-btn");
         if (deleteBtn) {
             e.stopPropagation();
-            writeHistory(readHistory().filter(item => item !== deleteBtn.dataset.delete));
-            showHistory();
+            removeSearchHistory(deleteBtn.dataset.delete);
+            showStart();
+            return;
+        }
+        const queryItem = e.target.closest("[data-query]");
+        if (queryItem) goToSearch(queryItem.dataset.query);
+    });
+
+    const submit = () => {
+        const query = input.value.trim();
+        if (!query) {
+            input.placeholder = t.empty;
             input.focus();
             return;
         }
-        const historyItem = e.target.closest(".history-item");
-        if (historyItem) return goToSearch(historyItem.dataset.query);
-
-        const movieItem = e.target.closest(".movie-suggest");
-        if (movieItem) location.href = `detail.php?id=${movieItem.dataset.id}`;
-    });
-
-    button.addEventListener("click", () => {
-        const query = input.value;
-        if (!query) return alert("検索ワードを入力してね");
         saveSearchHistory(query);
         goToSearch(query);
-    });
-    input.addEventListener("keypress", e => {
-        if (e.key === "Enter") button.click();
+    };
+    button.addEventListener("click", submit);
+    input.addEventListener("keydown", e => {
+        // 日本語を変換中の Enter（変換の確定）では検索しない
+        if (e.key === "Enter" && !e.isComposing) submit();
+        if (e.key === "Escape") hide();
     });
 
     // 入力が止まって 300ms たったら候補を探す（1文字ごとに問い合わせない）
     let timer;
+    let latest = "";
     input.addEventListener("input", () => {
         const query = input.value.trim();
         clearTimeout(timer);
-        if (query.length === 0) return showHistory();
+        latest = query;
+        if (query.length === 0) return showStart();
 
         timer = setTimeout(async () => {
             try {
-                showMovies(await searchSuggestions(query));
+                const found = await searchSuggestions(query);
+                // 古い問い合わせの答えが後から届いても、今の入力の候補を上書きしない
+                if (query === latest) showResults(query, found);
             } catch (err) {
                 console.error("Suggest Error:", err);
             }
         }, 300);
     });
 
-    // 候補をクリックできるように、少し待ってから閉じる
-    input.addEventListener("blur", () => setTimeout(hide, 200));
+    input.addEventListener("blur", hide);
     input.addEventListener("focus", () => {
-        if (input.value.trim().length === 0) showHistory();
+        if (input.value.trim().length === 0) showStart();
         else if (box.innerHTML !== "") box.style.display = "block";
+    });
+}
+
+/**
+ * スマホの画面下のナビ（partials/header.php の #bottomNav）
+ *   「探す」：ヘッダーの検索パネルを開いて、検索欄にすぐ入力できるようにする
+ *   「メニュー」：ハンバーガーメニューを開く
+ */
+function initBottomNav() {
+    document.getElementById("bottomNavSearch")?.addEventListener("click", e => {
+        e.stopPropagation();
+        const header = document.querySelector(".header");
+        header?.classList.add("tools-open");
+        document.getElementById("headerToolsToggle")?.setAttribute("aria-expanded", "true");
+        document.getElementById("searchInput")?.focus();
+    });
+    document.getElementById("bottomNavMenu")?.addEventListener("click", () => {
+        document.getElementById("menuButton")?.click();
     });
 }
 
@@ -270,5 +352,6 @@ initMenu();
 initHeaderTools();
 initUserMenu();
 initSearch();
+initBottomNav();
 initShareSite();
 initBackLinks();

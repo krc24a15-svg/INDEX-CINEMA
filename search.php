@@ -1,22 +1,54 @@
 <?php
-$pageTitle = '検索結果';
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/search_log.php';
+
+// 検索語と、探すもの（作品 / 人物）
+$query = normalize_search_keyword((string) ($_GET['q'] ?? ''));
+$type  = ($_GET['type'] ?? '') === 'person' ? 'person' : 'movie';
+
+// 「よく検索されているキーワード」のために記録する（1ページ目を開いたときだけ）
+if ($query !== '' && (int) ($_GET['page'] ?? 1) <= 1) {
+    record_search_keyword($pdo, $query);
+}
+
+$pageTitle = $query !== '' ? "「{$query}」の検索結果" : '検索';
 $pageCss   = ['search'];
 $pageJs    = ['search'];
-$bodyClass = 'cyberpunk-bg';
+$bodyClass = 'page-search cyberpunk-bg';
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" data-tag="SEARCH" style="margin-top: 80px; padding-left: 20px;">検索結果</h1>
+    <h1 id="pageTitle" data-tag="SEARCH" class="neon-title page-title-center"><?= h($query !== '' ? "「{$query}」の検索結果" : '検索') ?></h1>
+
+    <!-- ページの中の検索欄。ヘッダーの検索欄はスマホでは 🔍 を押さないと出てこないので、ここでも探せるようにする -->
+    <form class="search-page-form" action="search.php" method="get" role="search">
+        <input type="hidden" name="type" value="<?= h($type) ?>">
+        <input type="search" name="q" value="<?= h($query) ?>" id="searchPageInput" class="search-page-input"
+               placeholder="<?= $type === 'person' ? '俳優・監督の名前で探す' : '映画のタイトル・俳優・監督で探す' ?>" autocomplete="off" aria-label="検索キーワード">
+        <button type="submit" class="search-page-submit" aria-label="検索"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </form>
+
+    <!-- 探すもの：作品 / 人物（リンクなので、戻るボタンで前のタブに戻れる） -->
+    <nav class="search-type-tabs row-tabs" aria-label="検索の種類">
+        <a href="search.php?<?= h(http_build_query(['q' => $query, 'type' => 'movie'])) ?>" class="<?= $type === 'movie' ? 'active' : '' ?>" <?= $type === 'movie' ? 'aria-current="page"' : '' ?>>
+            <i class="fa-solid fa-film"></i> <span id="tab-movie">作品</span>
+        </a>
+        <a href="search.php?<?= h(http_build_query(['q' => $query, 'type' => 'person'])) ?>" class="<?= $type === 'person' ? 'active' : '' ?>" <?= $type === 'person' ? 'aria-current="page"' : '' ?>>
+            <i class="fa-solid fa-user"></i> <span id="tab-person">人物</span>
+        </a>
+    </nav>
+
+    <!-- よく検索されているキーワード（api/get_search_ranking.php）。押すとそのキーワードで検索する -->
+    <section class="search-ranking" id="searchRanking" hidden>
+        <h2 class="search-ranking-title"><i class="fa-solid fa-fire"></i> <span id="text-ranking">よく検索されているキーワード</span><small id="text-ranking-period">（7日間）</small></h2>
+        <ol class="search-ranking-list" id="searchRankingList"></ol>
+    </section>
 
     <!-- 検索結果一覧 -->
-    <div id="searchResults" class="movie-grid"></div>
+    <div id="searchResults" class="movie-grid" data-query="<?= h($query) ?>" data-type="<?= h($type) ?>"></div>
 
-    <!-- ページネーション（必要なら実装） -->
     <div id="pagination" class="pagination"></div>
-
-    <!-- ハンバーガーメニュー -->
-
 
 <?php require __DIR__ . '/partials/footer.php'; ?>
 </body>

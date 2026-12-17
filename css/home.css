@@ -1,0 +1,412 @@
+/*
+ * home.css：トップページ（index.php）だけで使う見た目
+ *   1. 一番上の大きなスライド（js/components/hero-carousel.js）
+ *   2. 横に並んだ列の左右の矢印（js/components/row-scroller.js）
+ *   3. 見出しの横の「もっと見る」
+ */
+
+/* ===== 1. 一番上の大きなスライド ===== */
+.hero-carousel {
+    position: relative;
+    width: 100%;
+    height: min(72vh, 620px);
+    min-height: 420px;
+    margin-bottom: 30px;
+    overflow: hidden;
+    background: #02040a;
+    border-bottom: 2px solid var(--neon-cyan);
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+}
+
+.hero-slides {
+    position: absolute;
+    inset: 0;
+}
+
+/* スライドは全部重ねておき、選ばれた1枚だけふわっと出す */
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    padding: 0 clamp(20px, 7vw, 110px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+
+.hero-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 背景の場面写真：ゆっくり近づく動き（ケン・バーンズ効果）で、止まった画面に見えないようにする */
+.hero-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    z-index: 0;
+    transform: scale(1.08);
+    transition: transform 8s ease-out;
+}
+
+.hero-slide.is-active .hero-backdrop {
+    transform: scale(1);
+}
+
+/* 文字を読みやすくする影：左から暗く＋下から背景の色へ溶かす＋ネオンの走査線 */
+.hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+        repeating-linear-gradient(0deg, transparent 0, transparent 2px, rgba(0, 243, 255, 0.04) 3px),
+        linear-gradient(90deg, rgba(2, 4, 10, 0.95) 0%, rgba(2, 4, 10, 0.75) 40%, rgba(10, 0, 30, 0.25) 75%, transparent 100%),
+        linear-gradient(0deg, #02040a 0%, transparent 35%);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 620px;
+    color: #fff;
+}
+
+.hero-kicker {
+    display: inline-block;
+    margin: 0 0 14px;
+    padding: 4px 12px;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    color: var(--neon-blue);
+    border: 1px solid var(--neon-blue);
+    background: rgba(0, 243, 255, 0.08);
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.3);
+}
+
+.hero-title {
+    margin: 0 0 12px;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.2;
+    text-shadow: 2px 2px 0 var(--neon-pink), -1px -1px 0 rgba(0, 243, 255, 0.7), 0 0 25px rgba(0, 0, 0, 0.8);
+}
+
+.hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0 0 14px;
+    font-size: 0.95rem;
+    color: #cbd5e1;
+}
+
+.hero-rating {
+    color: var(--neon-yellow);
+    font-weight: bold;
+}
+
+/* あらすじは3行まで（長い作品でボタンが下に押し出されないように） */
+.hero-overview {
+    margin: 0 0 24px;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #e2e8f0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 22px;
+    font-weight: bold;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    transition: 0.2s;
+}
+
+.hero-btn:hover,
+.hero-btn:focus-visible {
+    border-color: var(--neon-blue);
+    color: var(--neon-blue);
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.4);
+}
+
+.hero-btn-primary {
+    color: #000;
+    background: var(--neon-blue);
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 16px rgba(0, 243, 255, 0.45);
+}
+
+.hero-btn-primary:hover,
+.hero-btn-primary:focus-visible {
+    color: #000;
+    background: #fff;
+    border-color: #fff;
+}
+
+/* 右側のポスター（広い画面だけ） */
+.hero-poster {
+    position: relative;
+    z-index: 2;
+    width: clamp(160px, 17vw, 250px);
+    margin-left: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border: 1px solid rgba(0, 243, 255, 0.6);
+    box-shadow: 0 0 25px rgba(0, 243, 255, 0.35), 12px 12px 0 rgba(255, 64, 129, 0.35);
+    transform: rotate(2deg);
+}
+
+/* 読み込み中の仮の表示 */
+.hero-slide-placeholder {
+    background: linear-gradient(110deg, #050a14 30%, #0b1426 50%, #050a14 70%);
+    background-size: 200% 100%;
+    animation: heroShimmer 1.6s linear infinite;
+}
+
+.hero-skeleton {
+    width: min(420px, 70vw);
+    height: 3rem;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+@keyframes heroShimmer {
+    to { background-position: -200% 0; }
+}
+
+/* 左右の矢印 */
+.hero-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    width: 46px;
+    height: 46px;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    border: 1px solid rgba(0, 243, 255, 0.6);
+    background: rgba(2, 4, 10, 0.6);
+    color: var(--neon-blue);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.hero-arrow:hover,
+.hero-arrow:focus-visible {
+    background: var(--neon-blue);
+    color: #000;
+    box-shadow: 0 0 18px var(--neon-blue);
+}
+
+.hero-prev { left: 14px; }
+.hero-next { right: 14px; }
+
+/* 下の点（今何枚目か） */
+.hero-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    z-index: 3;
+    display: flex;
+    gap: 10px;
+    transform: translateX(-50%);
+}
+
+.hero-dot {
+    width: 26px;
+    height: 6px;
+    padding: 0;
+    border: none;
+    background: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.hero-dot[aria-current="true"] {
+    width: 44px;
+    background: var(--neon-blue);
+    box-shadow: 0 0 10px var(--neon-blue);
+}
+
+/* 指で押しやすいように、見た目より広い範囲を押せるようにする */
+.hero-dot {
+    position: relative;
+}
+
+.hero-dot::after {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+}
+
+@media (max-width: 900px) {
+    .hero-poster {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero-carousel {
+        height: 520px;
+        min-height: 0;
+    }
+
+    /* スマホでは文字を下に寄せ、写真が見える範囲を広くする */
+    .hero-slide {
+        align-items: flex-end;
+        padding: 0 18px 56px;
+    }
+
+    .hero-shade {
+        background:
+            linear-gradient(0deg, #02040a 0%, rgba(2, 4, 10, 0.85) 45%, rgba(2, 4, 10, 0.2) 100%);
+    }
+
+    .hero-overview {
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+    }
+
+    .hero-btn {
+        flex: 1 1 0;
+        justify-content: center;
+        padding: 0 12px;
+    }
+
+    /* スマホはスワイプで切り替えるので、矢印は出さない */
+    .hero-arrow {
+        display: none;
+    }
+}
+
+/* 「動きを減らす」設定の人には、写真をゆっくり近づける動きをしない */
+@media (prefers-reduced-motion: reduce) {
+    .hero-backdrop,
+    .hero-slide {
+        transition: none;
+    }
+
+    .hero-slide-placeholder {
+        animation: none;
+    }
+}
+
+/* ===== 2. 横に並んだ列の左右の矢印 ===== */
+.row-scroller {
+    position: relative;
+}
+
+.row-arrow {
+    position: absolute;
+    /* ポスターの高さの真ん中あたり（下にタイトルがあるので、真ん中より少し上） */
+    top: 40%;
+    z-index: 5;
+    width: 44px;
+    height: 70px;
+    transform: translateY(-50%);
+    border: 1px solid rgba(0, 243, 255, 0.6);
+    background: rgba(2, 4, 10, 0.85);
+    color: var(--neon-blue);
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s, background 0.2s, color 0.2s;
+}
+
+.row-arrow-prev {
+    left: 0;
+    border-left: none;
+}
+
+.row-arrow-next {
+    right: 0;
+    border-right: none;
+}
+
+/* 列にマウスを乗せたとき・キーで選んだときだけ見せる（常に出ているとポスターが隠れる） */
+.row-scroller:hover .row-arrow,
+.row-arrow:focus-visible {
+    opacity: 1;
+}
+
+.row-arrow:hover,
+.row-arrow:focus-visible {
+    background: var(--neon-blue);
+    color: #000;
+    box-shadow: 0 0 18px var(--neon-blue);
+}
+
+/* タッチ画面（マウスがない）では指でスワイプするので、矢印は出さない */
+@media (hover: none) {
+    .row-arrow {
+        display: none;
+    }
+}
+
+/* ===== 3. 見出しの横の「もっと見る」 ===== */
+.row-head .row-more {
+    margin-left: auto;
+    margin-right: 20px;
+}
+
+.row-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 6px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+.row-more i {
+    transition: transform 0.2s;
+}
+
+.row-more:hover,
+.row-more:focus-visible {
+    color: var(--neon-blue);
+    text-shadow: 0 0 6px var(--neon-blue);
+}
+
+.row-more:hover i {
+    transform: translateX(3px);
+}
+
+/* ニュースのカードを本物のリンク（<a>）にしたので、文字の色と下線を元のカードと同じにする */
+a.news-card {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+a.news-card:focus-visible {
+    outline: 2px dashed var(--neon-pink);
+    outline-offset: 3px;
+}

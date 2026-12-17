@@ -70,7 +70,10 @@ const BOX_OFFICE_LISTS = {
     jp_box: JP_BOX_OFFICE,
 };
 
-let currentType = "jp_masterpiece";
+// ホームの「もっと見る」から来たときは、そのタブ（?type=jp_box など）で開く
+const TAB_TYPES = ["jp_masterpiece", "world_masterpiece", "jp_box", "world_box"];
+const typeFromUrl = new URLSearchParams(location.search).get("type");
+let currentType = TAB_TYPES.includes(typeFromUrl) ? typeFromUrl : "jp_masterpiece";
 let currentPage = 1;
 
 const el = {
@@ -86,12 +89,14 @@ loadRanking();
 
 function initTabs() {
     const tabs = document.querySelectorAll("#rankingTabs button[data-type]");
+    const select = tab => tabs.forEach(other => {
+        other.classList.toggle("active", other === tab);
+        other.setAttribute("aria-selected", String(other === tab));
+    });
+    select([...tabs].find(tab => tab.dataset.type === currentType));
     tabs.forEach(tab => {
         tab.addEventListener("click", () => {
-            tabs.forEach(other => {
-                other.classList.toggle("active", other === tab);
-                other.setAttribute("aria-selected", String(other === tab));
-            });
+            select(tab);
             currentType = tab.dataset.type;
             currentPage = 1;
             loadRanking();

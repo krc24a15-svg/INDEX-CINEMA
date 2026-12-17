@@ -157,4 +157,21 @@ CREATE TABLE IF NOT EXISTS `theaters` (
   KEY `idx_theaters_prefecture` (`prefecture`, `is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ------------------------------------------------------------
+-- 10. 検索されたキーワード (search_logs)
+--    「よく検索されているキーワード」のランキング（api/get_search_ranking.php）に使う。
+--    検索結果のページ（search.php）を開いたときに1行ずつ記録する（includes/search_log.php）。
+--    誰が検索したかは残さない。同じ人が何度も検索して順位を上げないよう、
+--    セッションIDをハッシュにした値（元のIDには戻せない）だけを残し、ランキングでは「何人が検索したか」で数える。
+--    古い記録は記録のたびに少しずつ消す（30日より前）。
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `search_logs` (
+  `log_id`       bigint(20)  NOT NULL AUTO_INCREMENT,
+  `keyword`      varchar(50) NOT NULL,                -- 前後の空白を取り、連続する空白を1つにしたもの
+  `visitor_hash` char(64)    NOT NULL,                -- セッションIDの SHA-256（同じ人の重複を数えないため）
+  `searched_at`  timestamp   NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`log_id`),
+  KEY `idx_search_logs_recent` (`searched_at`, `keyword`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 SET FOREIGN_KEY_CHECKS = 1;
