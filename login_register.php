@@ -120,6 +120,11 @@ require __DIR__ . '/partials/head.php';
     </div>
 
     <div class="container">
+        <?php
+        // ログイン前に見ていたページから来たとき（?redirect=）は、そこを戻り先の初期値にする
+        $backHref = $redirect;
+        require __DIR__ . '/partials/back-link.php';
+        ?>
         <div class="logo-area">
             <a href="index.php" class="logo-link">INDEX CINEMA</a>
         </div>

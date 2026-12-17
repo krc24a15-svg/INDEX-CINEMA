@@ -11,7 +11,9 @@ require __DIR__ . '/partials/header.php';
         <div id="vertical-bg-grid"></div>
     </div>
 
-    <h1 id="pageTitle" data-tag="TERMS" style="text-align: center; margin-top: 100px;">利用規約</h1>
+    <?php require __DIR__ . '/partials/back-link.php'; ?>
+
+    <h1 id="pageTitle" data-tag="TERMS" style="text-align: center; margin-top: 10px;">利用規約</h1>
 
     <div class="container">
         <h2>第1条（適用）</h2>
