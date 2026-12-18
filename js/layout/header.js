@@ -8,6 +8,7 @@ import { escapeHtml, hiraToKata } from "../core/utils.js";
 import { tmdb, imageUrl } from "../core/tmdb.js";
 import { apiLang, getLang, pickLang, setLang, syncLangCookie } from "../core/lang.js";
 import { readSearchHistory, removeSearchHistory, saveSearchHistory } from "../core/search-history.js";
+import { isSearchablePerson } from "../data/crew-jobs.js";
 
 /** data-href を持つ要素をクリックしたらそのページへ（ロゴ・ボタンなど） */
 function initLinks() {
@@ -143,7 +144,9 @@ function goToSearch(query, type = "movie") {
 async function searchSuggestions(query) {
     const find = async q => {
         const data = await tmdb("/search/multi", { language: apiLang(), query: q, include_adult: "false" });
-        const results = (data.results || []).filter(item => !item.adult);
+        // 人物は俳優と監督だけ（data/crew-jobs.js）
+        const results = (data.results || [])
+            .filter(item => !item.adult && (item.media_type !== "person" || isSearchablePerson(item)));
         // ポスター・顔写真のあるものを先に、その中では注目度の高い順に
         // （TMDB の並びのままだと、「新海」で古いマイナーな作品が新海誠より上に来た）
         const rank = (a, b) => Boolean(b.poster_path || b.profile_path) - Boolean(a.poster_path || a.profile_path)
@@ -183,10 +186,11 @@ function buildWordSuggestions(query, pool, ranking) {
     const q = normalizeWord(query);
     if (!q) return [];
     const seen = new Set([q]);
-    const pick = (texts, extra) => {
+    // prefix：打った言葉で始まるものだけにする（作品名で使う）
+    const pick = (texts, extra, prefix = false) => {
         for (const text of texts) {
             const key = normalizeWord(text);
-            if (!key || !key.includes(q)) continue;
+            if (!key || !(prefix ? key.startsWith(q) : key.includes(q))) continue;
             if (seen.has(key)) return null;
             seen.add(key);
             return { text, starts: key.startsWith(q), ...extra };
@@ -203,9 +207,15 @@ function buildWordSuggestions(query, pool, ranking) {
     // 並びは「注目度 × 打った言葉で始まるなら1.5倍」の点数順
     // （始まるものをいつも先にすると、「すず」で無名の「すずき○○」が広瀬すずより上に来た）
     const score = word => word.popularity * (word.starts ? 1.5 : 1);
-    const names = pool.map(item => (item.media_type === "person"
+    // 人の名前を打ち終えたとき（「宮崎駿」）は、作品名の候補を出さない
+    // （その名前で始まるドキュメンタリー番組ばかりが並んでしまうため。本人は下の人物カードに出る）
+    const typedPersonName = pool.some(item => item.media_type === "person" && normalizeWord(item.name) === q);
+    const names = pool
+        .filter(item => !(typedPersonName && item.media_type === "movie"))
+        .map(item => (item.media_type === "person"
         ? pick([item.name, item.original_name], { source: "person", type: "person", popularity: item.popularity || 0 })
-        : pick([item.title, item.original_title], { source: "movie", type: "movie", popularity: item.popularity || 0 })))
+        // 作品名は「打った言葉で始まる」ものだけ（「宮崎駿」で『終わらない人 宮崎駿』などの番組が並ばないように）
+        : pick([item.title, item.original_title], { source: "movie", type: "movie", popularity: item.popularity || 0 }, true)))
         .filter(Boolean)
         .sort((a, b) => score(b) - score(a));
 

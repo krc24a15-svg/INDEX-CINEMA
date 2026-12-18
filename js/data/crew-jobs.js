@@ -63,6 +63,18 @@ const DEPARTMENTS = {
     Lighting: "照明",
 };
 
+/**
+ * 検索で出す人物の分野：俳優（声優を含む）と監督だけ
+ * 脚本・視覚効果などの人まで出すと、同じ名字の知らない人が並んで探しにくくなるため。
+ * ヘッダーの検索候補（js/layout/header.js）と検索結果（js/pages/search.js）で使う。
+ * ※ 作品の詳細ページのスタッフ欄や、人物のページの「スタッフとして」はこれまでどおり
+ */
+const SEARCHABLE_DEPARTMENTS = ["Acting", "Directing"];
+
+export function isSearchablePerson(person) {
+    return SEARCHABLE_DEPARTMENTS.includes(person?.known_for_department);
+}
+
 export function departmentName(department, english = document.documentElement.lang === "en") {
     return english ? department : (DEPARTMENTS[department] || department);
 }

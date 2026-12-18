@@ -239,3 +239,44 @@ body {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
+
+/* ===== 作品の検索結果の上に出す人物（名前が合った俳優・監督） =====
+   作品のカードと見分けられるよう、丸い顔写真の横長カードにする */
+.search-people {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto 24px;
+}
+
+.search-people-title {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    color: var(--neon-blue);
+}
+
+.search-people-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.search-people-list .person-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+}
+
+.search-people-list .person-card-photo img {
+    width: 72px;
+    height: 72px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 243, 255, 0.5);
+}
+
+.search-people-list .person-card-info {
+    min-width: 0;
+    padding: 0;
+}

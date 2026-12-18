@@ -45,6 +45,12 @@ require __DIR__ . '/partials/header.php';
         <ol class="search-ranking-list" id="searchRankingList"></ol>
     </section>
 
+    <!-- 名前が合った人物（作品の検索のとき、1ページ目の上に出す）。押すと人物のページへ -->
+    <section class="search-people" id="searchPeople" hidden>
+        <h2 class="search-people-title"><i class="fa-solid fa-user"></i> <span id="text-people">人物</span></h2>
+        <div class="search-people-list" id="searchPeopleList"></div>
+    </section>
+
     <!-- 検索結果一覧 -->
     <div id="searchResults" class="movie-grid" data-query="<?= h($query) ?>" data-type="<?= h($type) ?>"></div>
 
