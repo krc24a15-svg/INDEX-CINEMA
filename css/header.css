@@ -652,3 +652,32 @@ a.suggest-item {
         overflow-y: auto;
     }
 }
+
+
+/* ===== 入力中の言葉の候補（文字だけの候補） ===== */
+.word-suggest {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* 打った部分はふつうの太さ、続きの部分を太字に（どこが補われたかがひと目でわかる） */
+.suggest-word {
+    font-family: var(--font-body);
+    font-weight: bold;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.suggest-match {
+    font-weight: normal;
+    color: #cbd5e1;
+}
+
+/* ↑↓ キーで選んでいる候補（マウスを乗せたときと同じ見た目） */
+.suggest-item.is-active {
+    background: rgba(0, 243, 255, 0.1);
+    padding-left: 15px;
+    color: var(--neon-blue);
+    text-shadow: 0 0 5px var(--neon-blue);
+}

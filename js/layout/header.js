@@ -151,6 +151,9 @@ async function searchSuggestions(query) {
         return {
             movies: results.filter(item => item.media_type === "movie").sort(rank).slice(0, 4),
             people: results.filter(item => item.media_type === "person").sort(rank).slice(0, 3),
+            // 言葉の候補の材料：作品と人物を、注目度の高い順に（写真の有無は問わない）
+            pool: results.filter(item => item.media_type === "movie" || item.media_type === "person")
+                .sort((a, b) => (b.popularity || 0) - (a.popularity || 0)),
         };
     };
     let found = await find(query);
@@ -159,12 +162,66 @@ async function searchSuggestions(query) {
     return found;
 }
 
+/**
+ * 比べるための形にそろえる：全角/半角・大文字/小文字・ひらがな/カタカナ・空白や記号の違いを無視する
+ * （「すぱいだー まん」でも「スパイダーマン」と同じ言葉として扱う）
+ */
+function normalizeWord(text) {
+    return hiraToKata(String(text ?? "").normalize("NFKC").toLowerCase())
+        .replace(/[\s・:：\-‐－―~〜!?！？。、,.'"「」『』（）()]/g, "");
+}
+
+const WORD_LIMIT = 6;
+const WORD_HISTORY_LIMIT = 2;
+
+/**
+ * 入力中の言葉の候補（Google の検索欄のような、文字だけの候補）
+ *   材料：自分の検索履歴 → 作品名・人名（TMDB） → みんなのキーワードランキング
+ *   打った言葉を含むものだけ。注目度が高く、打った言葉で始まるものを先に。同じ言葉は1回だけ
+ */
+function buildWordSuggestions(query, pool, ranking) {
+    const q = normalizeWord(query);
+    if (!q) return [];
+    const seen = new Set([q]);
+    const pick = (texts, extra) => {
+        for (const text of texts) {
+            const key = normalizeWord(text);
+            if (!key || !key.includes(q)) continue;
+            if (seen.has(key)) return null;
+            seen.add(key);
+            return { text, starts: key.startsWith(q), ...extra };
+        }
+        return null;
+    };
+
+    const history = readSearchHistory()
+        .map(text => pick([text], { source: "history", type: "movie" }))
+        .filter(Boolean)
+        .slice(0, WORD_HISTORY_LIMIT);
+
+    // 日本語の題名・名前が打った言葉を含まなければ、元の言語の題名・名前で比べる（「spider」→「Spider-Man」）
+    // 並びは「注目度 × 打った言葉で始まるなら1.5倍」の点数順
+    // （始まるものをいつも先にすると、「すず」で無名の「すずき○○」が広瀬すずより上に来た）
+    const score = word => word.popularity * (word.starts ? 1.5 : 1);
+    const names = pool.map(item => (item.media_type === "person"
+        ? pick([item.name, item.original_name], { source: "person", type: "person", popularity: item.popularity || 0 })
+        : pick([item.title, item.original_title], { source: "movie", type: "movie", popularity: item.popularity || 0 })))
+        .filter(Boolean)
+        .sort((a, b) => score(b) - score(a));
+
+    const popular = ranking
+        .map(item => pick([item.keyword], { source: "ranking", type: "movie" }))
+        .filter(Boolean);
+
+    return [...history, ...names, ...popular].slice(0, WORD_LIMIT);
+}
+
 /** よく検索されているキーワード（1ページで1回だけ取りに行く） */
 let rankingRequest = null;
 function getSearchRanking() {
     rankingRequest ??= fetch("api/get_search_ranking.php")
         .then(res => (res.ok ? res.json() : { keywords: [] }))
-        .then(data => (data.keywords || []).slice(0, 5))
+        .then(data => data.keywords || [])
         .catch(() => []);
     return rankingRequest;
 }
@@ -175,10 +232,12 @@ function initSearch() {
     const box = document.getElementById("suggestBox");
     if (!input || !button || !box) return;
     const t = suggestTexts();
+    let activeIndex = -1; // キーボードで選んでいる候補（-1 は検索欄）
 
     const show = html => {
         box.innerHTML = html;
         box.style.display = html ? "block" : "none";
+        activeIndex = -1;
     };
     const hide = () => { box.style.display = "none"; };
     const label = text => `<div class="suggest-label">${escapeHtml(text)}</div>`;
@@ -193,7 +252,7 @@ function initSearch() {
             </div>`).join("") : "";
         show(historyHtml);
 
-        const ranking = await getSearchRanking();
+        const ranking = (await getSearchRanking()).slice(0, 5);
         // 待っている間に文字を入れ始めていたら、候補の表示を上書きしない
         if (input.value.trim() !== "" || document.activeElement !== input) return;
         const rankingHtml = ranking.length ? label(t.ranking) + ranking.map((item, i) => `
@@ -204,8 +263,28 @@ function initSearch() {
         show(historyHtml + rankingHtml);
     };
 
-    const showResults = (query, { movies, people }) => {
-        if (movies.length + people.length === 0) {
+    const WORD_ICONS = {
+        history: "fa-clock-rotate-left",
+        movie: "fa-magnifying-glass",
+        person: "fa-user",
+        ranking: "fa-arrow-trend-up",
+    };
+    /** 打った部分を太字にする（大文字・小文字の違いは無視。見つからなければそのまま） */
+    const highlight = (text, query) => {
+        const at = text.toLowerCase().indexOf(query.toLowerCase());
+        if (!query || at < 0) return escapeHtml(text);
+        return escapeHtml(text.slice(0, at))
+            + `<span class="suggest-match">${escapeHtml(text.slice(at, at + query.length))}</span>`
+            + escapeHtml(text.slice(at + query.length));
+    };
+
+    const showResults = (query, { movies, people }, words) => {
+        const wordHtml = words.map(word => `
+            <div class="suggest-item word-suggest" data-query="${escapeHtml(word.text)}" data-type="${word.type}">
+                <i class="fa-solid ${WORD_ICONS[word.source]} suggest-icon"></i>
+                <span class="suggest-word">${highlight(word.text, query)}</span>
+            </div>`).join("");
+        if (movies.length + people.length === 0 && words.length === 0) {
             return show(`<div class="suggest-item suggest-empty">${escapeHtml(t.notFound)}</div>`);
         }
         const movieHtml = movies.length ? label(t.movies) + movies.map(movie => `
@@ -232,7 +311,7 @@ function initSearch() {
         // 検索語が人の名前とよく合うとき（「新海」→「新海誠」）は、人物を先に出す
         const q = query.replace(/\s/g, "").toLowerCase();
         const personFirst = people.some(person => (person.name || "").replace(/\s/g, "").toLowerCase().startsWith(q));
-        show(personFirst ? peopleHtml + movieHtml + allHtml : movieHtml + peopleHtml + allHtml);
+        show(wordHtml + (personFirst ? peopleHtml + movieHtml : movieHtml + peopleHtml) + allHtml);
     };
 
     // 候補・履歴のクリック（中身を何度も書き換えるので、外側の箱で1回だけ受け取る）
@@ -247,7 +326,7 @@ function initSearch() {
             return;
         }
         const queryItem = e.target.closest("[data-query]");
-        if (queryItem) goToSearch(queryItem.dataset.query);
+        if (queryItem) goToSearch(queryItem.dataset.query, queryItem.dataset.type || "movie");
     });
 
     const submit = () => {
@@ -261,10 +340,35 @@ function initSearch() {
         goToSearch(query);
     };
     button.addEventListener("click", submit);
+
+    // ↑↓ キーで候補を選ぶ（選んでいる候補は is-active で光らせる）
+    const choices = () => [...box.querySelectorAll("a.suggest-item, .suggest-item[data-query]")];
+    const moveActive = step => {
+        const items = choices();
+        if (box.style.display === "none" || items.length === 0) return;
+        items[activeIndex]?.classList.remove("is-active");
+        // 端まで行ったら、検索欄（-1）を挟んで反対の端へ
+        activeIndex = activeIndex + step;
+        if (activeIndex >= items.length) activeIndex = -1;
+        if (activeIndex < -1) activeIndex = items.length - 1;
+        const item = items[activeIndex];
+        if (!item) return;
+        item.classList.add("is-active");
+        item.scrollIntoView({ block: "nearest" });
+    };
+
     input.addEventListener("keydown", e => {
-        // 日本語を変換中の Enter（変換の確定）では検索しない
-        if (e.key === "Enter" && !e.isComposing) submit();
-        if (e.key === "Escape") hide();
+        if (e.isComposing) return; // 日本語を変換中のキー操作（Enter での確定など）は候補の操作にしない
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault(); // カーソルが文字の先頭・末尾へ飛ばないように
+            moveActive(e.key === "ArrowDown" ? 1 : -1);
+        } else if (e.key === "Enter") {
+            const item = choices()[activeIndex];
+            if (item) item.click();
+            else submit();
+        } else if (e.key === "Escape") {
+            hide();
+        }
     });
 
     // 入力が止まって 300ms たったら候補を探す（1文字ごとに問い合わせない）
@@ -278,9 +382,9 @@ function initSearch() {
 
         timer = setTimeout(async () => {
             try {
-                const found = await searchSuggestions(query);
+                const [found, ranking] = await Promise.all([searchSuggestions(query), getSearchRanking()]);
                 // 古い問い合わせの答えが後から届いても、今の入力の候補を上書きしない
-                if (query === latest) showResults(query, found);
+                if (query === latest) showResults(query, found, buildWordSuggestions(query, found.pool, ranking));
             } catch (err) {
                 console.error("Suggest Error:", err);
             }
