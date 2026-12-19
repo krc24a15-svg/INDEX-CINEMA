@@ -455,6 +455,21 @@ function initBackLinks() {
 }
 
 /** メニューの「このサイトをシェア」。シェア画面の部品は、押されたときに初めて読み込む（ふだんのページを軽くする） */
+/**
+ * フッターの「ページの上へ」（partials/footer.php の #toTop）
+ * 「動きを減らす」設定の人には、すっと動かさずに一度で上へ
+ */
+function initToTop() {
+    const button = document.getElementById("toTop");
+    if (!button) return;
+    button.addEventListener("click", () => {
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        // キーボードで押した人が、続けてページの先頭から操作できるように
+        document.querySelector(".logo")?.focus({ preventScroll: true });
+    });
+}
+
 function initShareSite() {
     document.getElementById("shareSiteBtn")?.addEventListener("click", async () => {
         const { openShareDialog } = await import("../components/share-dialog.js");
@@ -477,3 +492,4 @@ initSearch();
 initBottomNav();
 initShareSite();
 initBackLinks();
+initToTop();

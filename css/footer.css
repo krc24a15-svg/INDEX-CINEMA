@@ -1,18 +1,25 @@
 /*
  * footer.css：共通フッター（partials/footer.php）の見た目
+ *
+ * 文字の色は、背景（#020408）との明るさの差が読みやすさの目安 4.5 以上になるものにしている
+ *   リンク・紹介文 #94a3b8 … 約 8.0
+ *   コピーライト   #8b98ab … 約 7.0
  */
 
 .footer {
   margin-top: auto;
   background: #020408;
   border-top: 1px solid rgba(0, 243, 255, 0.2);
-  padding: 100px 20px;
-  text-align: center;
+  padding: 48px 20px 28px;
   position: relative;
   overflow: hidden;
   box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+  /* ページによって字体・文字の大きさが変わらないように、フッターの中はここでそろえる */
+  font-family: var(--font-body);
+  font-size: 1rem;
 }
 
+/* 上の線を左から右へ流れる光 */
 .footer::before {
   content: "";
   position: absolute;
@@ -35,42 +42,83 @@
   }
 }
 
-/* リンクは1つずつのかたまりで並べ、リンクの途中では折り返さない
-   （スマホで「特定商取引法…」が「特」と「定商取引法…」に分かれていた） */
+/* ===== 上の段：ロゴ ／ 探す ／ サイトについて ===== */
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 32px 48px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.footer-logo {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #fff;
+  text-decoration: none;
+  text-shadow: 0 0 5px #fff, 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+}
+
+.footer-tagline {
+  margin: 12px 0 0;
+  color: #94a3b8;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* 利用規約などのページは、ページ全体の h2 に下線を付けている（css/document.css）ので、ここで打ち消す */
+.footer-heading {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  text-shadow: none;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  color: var(--neon-blue);
+}
+
 .footer-links {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 30px;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .footer-links a {
-  color: #64748b;
+  color: #94a3b8;
   text-decoration: none;
-  white-space: nowrap;
-  font-family: var(--font-body);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  transition: 0.3s;
+  transition: 0.2s;
 }
 
-.footer-links a:hover {
+.footer-links a:hover,
+.footer-links a:focus-visible {
   color: var(--neon-blue);
   text-shadow: 0 0 8px var(--neon-blue);
 }
 
-.copyright {
-  margin-top: 30px;
-  color: #334155;
-  font-family: var(--font-display);
-  font-size: 0.8rem;
-  letter-spacing: 2px;
+/* ===== 下の段：TMDB のクレジット ／ コピーライト ／ ページの上へ ===== */
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  max-width: 1100px;
+  margin: 36px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* TMDB のクレジット表記（規約で求められている。自分のサイト名より目立たせない） */
 .tmdb-credit {
-  margin-top: 24px;
-  color: #64748b;
+  flex: 1 1 360px;
+  margin: 0;
+  color: #94a3b8;
   font-size: 0.75rem;
   line-height: 1.6;
 }
@@ -89,15 +137,77 @@
   display: block;
 }
 
-/* スマホは指で押しやすい高さにする */
-@media (max-width: 600px) {
+.copyright {
+  margin: 0;
+  color: #8b98ab;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.to-top {
+  padding: 8px 14px;
+  color: var(--neon-blue);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: bold;
+  background: transparent;
+  border: 1px solid rgba(0, 243, 255, 0.5);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.to-top:hover,
+.to-top:focus-visible {
+  color: #000;
+  background: var(--neon-blue);
+  box-shadow: 0 0 12px var(--neon-blue);
+}
+
+/* ===== スマホ：ロゴを上に、その下に「探す」と「サイトについて」を2列で ===== */
+@media (max-width: 700px) {
+  .footer {
+    padding: 36px 20px 24px;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 16px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  /* 指で押しやすい高さにする */
   .footer-links {
-    gap: 0 20px;
+    gap: 0;
   }
 
   .footer-links a {
     display: inline-flex;
     align-items: center;
+    min-height: 36px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .tmdb-credit {
+    flex-basis: auto;
+  }
+
+  .to-top {
     min-height: 44px;
+  }
+}
+
+/* 「動きを減らす」設定の人には、光を流さない */
+@media (prefers-reduced-motion: reduce) {
+  .footer::before {
+    animation: none;
   }
 }
