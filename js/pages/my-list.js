@@ -27,11 +27,11 @@ const PAGES = {
         mark: "is-favorite", // カードの♡の印
         texts: {
             ja: {
-                pageTitle: "❤️ お気に入り映画", loginReq: "お気に入り機能を利用するにはログインが必要です。",
+                pageTitle: "お気に入り映画", loginReq: "お気に入り機能を利用するにはログインが必要です。",
                 empty: "お気に入りに登録された映画はありません。", removeLabel: title => `「${title}」をお気に入りから外す`,
             },
             en: {
-                pageTitle: "❤️ Your Favorites", loginReq: "Login is required to use the favorite function.",
+                pageTitle: "Your Favorites", loginReq: "Login is required to use the favorite function.",
                 empty: "No favorite movies found.", removeLabel: title => `Remove "${title}" from Favorites`,
             },
         },
@@ -44,11 +44,11 @@ const PAGES = {
         mark: "is-watch-later", // カードのしおりの印
         texts: {
             ja: {
-                pageTitle: "⭐ 後で見る映画", loginReq: "後で見る機能を利用するにはログインが必要です。",
+                pageTitle: "後で見る映画", loginReq: "後で見る機能を利用するにはログインが必要です。",
                 empty: "後で見るに登録された映画はありません。", removeLabel: title => `「${title}」を後で見るから外す`,
             },
             en: {
-                pageTitle: "⭐ Watch Later", loginReq: "Login is required to use Watch Later.",
+                pageTitle: "Watch Later", loginReq: "Login is required to use Watch Later.",
                 empty: "No movies added to Watch Later.", removeLabel: title => `Remove "${title}" from Watch Later`,
             },
         },

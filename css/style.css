@@ -187,7 +187,10 @@ a {
 /* 見出しの横の飾り「// RANKING」など。言葉は各ページの <h1 id="pageTitle" data-tag="..."> に書く
    （以前は全ページ共通の「// SYSTEM ONLINE」だった） */
 #pageTitle::after {
+  /* 飾りの文字。2行目の「/ ""」で、読み上げ機能には読ませない（見出しの名前に混ざらないように）
+     この書き方を知らない古いブラウザは2行目を無視して、1行目で表示する */
   content: "// " attr(data-tag);
+  content: "// " attr(data-tag) / "";
   font-size: 1rem;
   color: var(--neon-blue);
   margin-left: 20px;
@@ -1239,4 +1242,17 @@ body.page-favorites #pageTitle {
 .page-back .back-link {
   margin-bottom: 0;
   background: rgba(2, 4, 10, 0.6);
+}
+
+/* 画面には出さず、読み上げ機能や検索エンジンにだけ伝える文字（ページの見出しなど） */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

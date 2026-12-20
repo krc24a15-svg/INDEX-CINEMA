@@ -17,7 +17,7 @@ $isEn = $lang === 'en';
         <!-- 検索 -->
         <div class="search-container">
             <input type="text" id="searchInput" placeholder="<?= h(t('search.placeholder')) ?>" class="search-input" autocomplete="off">
-            <button id="searchBtn" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <button type="button" id="searchBtn" class="search-btn" aria-label="<?= h(t('search.submit')) ?>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
             <div id="suggestBox" class="suggest-box"></div>
         </div>
 

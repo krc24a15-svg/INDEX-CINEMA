@@ -9,7 +9,7 @@ require __DIR__ . '/partials/header.php';
 ?>
 
     <h1 id="pageTitle" data-tag="THEATERS" class="neon-title page-title-center">
-        <span class="page-title-icon">🏢</span> <span id="text-pageTitle"><?= h(t('title.theaters')) ?></span>
+        <span class="page-title-icon" aria-hidden="true">🏢</span> <span id="text-pageTitle"><?= h(t('title.theaters')) ?></span>
     </h1>
 
     <p class="page-desc"><span id="text-desc">都道府県を選ぶと、主な映画館の公式ページを開けます。現在地から探すこともできます。</span></p>

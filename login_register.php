@@ -125,6 +125,7 @@ require __DIR__ . '/partials/head.php';
         $backHref = $redirect;
         require __DIR__ . '/partials/back-link.php';
         ?>
+        <h1 class="visually-hidden"><?= $mode === 'register' ? '新規登録' : 'ログイン' ?></h1>
         <div class="logo-area">
             <a href="index.php" class="logo-link">INDEX CINEMA</a>
         </div>

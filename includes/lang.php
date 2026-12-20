@@ -7,6 +7,7 @@
 const TEXTS = [
     'ja' => [
         'search.placeholder' => '作品名・俳優・監督で検索…',
+        'search.submit'      => '検索する',
         'search.category'    => 'ジャンルから探す',
         'search.toolsToggle' => '検索・ジャンル・言語切り替えを開く',
         'search.person'      => '人物を探す',
@@ -72,6 +73,7 @@ const TEXTS = [
     ],
     'en' => [
         'search.placeholder' => 'Search movies, actors, directors...',
+        'search.submit'      => 'Search',
         'search.category'    => 'Genres',
         'search.toolsToggle' => 'Open search, genres and language',
         'search.person'      => 'Find people',

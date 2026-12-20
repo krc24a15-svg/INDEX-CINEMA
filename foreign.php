@@ -8,7 +8,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" data-tag="WORLD CINEMA" class="neon-title page-title-center">🌍 <span id="text-pageTitle"><?= h(t('title.foreign')) ?></span></h1>
+    <h1 id="pageTitle" data-tag="WORLD CINEMA" class="neon-title page-title-center"><span class="page-title-icon" aria-hidden="true">🌍</span> <span id="text-pageTitle"><?= h(t('title.foreign')) ?></span></h1>
 
     <!-- 国のボタン（js/pages/foreign.js が作る）。見た目は公開予定の月ボタンと同じ .chip-tab で、洋画の赤 -->
     <div class="page-controls">

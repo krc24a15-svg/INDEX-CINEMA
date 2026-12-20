@@ -8,7 +8,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" data-tag="BY YEAR" class="neon-title page-title-center">📅 <span id="text-pageTitle"><?= h(t('title.year')) ?></span></h1>
+    <h1 id="pageTitle" data-tag="BY YEAR" class="neon-title page-title-center"><span class="page-title-icon" aria-hidden="true">📅</span> <span id="text-pageTitle"><?= h(t('title.year')) ?></span></h1>
 
     <!-- 年の選択と「邦画｜洋画」のタブ（タブの形と色はホーム・上映中などと同じ。js/pages/year.js） -->
     <div class="page-controls year-controls">

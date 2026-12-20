@@ -9,7 +9,7 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" data-tag="FAVORITES"><span id="text-pageTitle">❤️ お気に入り映画</span></h1>
+    <h1 id="pageTitle" data-tag="FAVORITES"><span class="page-title-icon" aria-hidden="true">❤️</span> <span id="text-pageTitle">お気に入り映画</span></h1>
 
     <!-- 下の3つは js/pages/my-list.js が、ログインしているか・登録があるかで1つだけ表示する -->
     <div id="loginRequiredMessage" class="list-message" hidden>

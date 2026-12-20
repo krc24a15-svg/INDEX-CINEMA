@@ -169,6 +169,8 @@ html.intro-seen #intro-screen {
 
 /* ロゴ配置：斜め上下 */
 .intro-logo {
+    /* h1 から div に変えたので、h1 にあった上の余白（0.67em）を同じだけ付けて見た目を変えない */
+    margin-top: 0.67em;
     display: flex;
     flex-direction: column;
     font-size: 7.5rem;

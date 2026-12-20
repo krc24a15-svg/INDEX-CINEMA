@@ -21,10 +21,11 @@ require __DIR__ . '/partials/header.php';
         </div>
         <div class="intro-overlay"></div>
         <div class="intro-content">
-            <h1 class="intro-logo">
+            <!-- オープニングは閉じると消えるので、ここは h1 にしない（ページの見出しは下の .visually-hidden の h1） -->
+            <div class="intro-logo">
                 <span class="logo-index">INDEX</span>
                 <span class="logo-cinema">CINEMA</span>
-            </h1>
+            </div>
             <p class="intro-subtitle">映画の世界へようこそ。<br>最新の上映作品から、不朽の名作まで。</p>
             <button id="enterBtn" class="enter-btn">
                 <span class="btn-text">ENTER</span>
@@ -32,6 +33,9 @@ require __DIR__ . '/partials/header.php';
             </button>
         </div>
     </div>
+
+    <!-- ページの見出し。画面には出さず、検索エンジンや読み上げ機能に「何のページか」を伝える -->
+    <h1 class="visually-hidden">INDEX CINEMA</h1>
 
     <!-- 一番上の大きなスライド：今、映画館で上映中の話題作を順番に見せる（js/components/hero-carousel.js） -->
     <section class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="上映中の注目作">
