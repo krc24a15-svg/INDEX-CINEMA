@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // 決まった47個の名前だけを受け付ける（それ以外の文字はデータベースに渡さない）
 $prefecture = $_GET['prefecture'] ?? '';
 if (!in_array($prefecture, PREFECTURES, true)) {
-    json_error('都道府県が正しくありません');
+    json_error(t('api.badPrefecture'));
 }
 
 try {
@@ -44,5 +44,5 @@ try {
     header('Cache-Control: public, max-age=3600');
     json_response(['prefecture' => $prefecture, 'theaters' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
 } catch (PDOException $e) {
-    json_error('映画館を読み込めませんでした', 500, $e);
+    json_error(t('api.theatersFailed'), 500, $e);
 }

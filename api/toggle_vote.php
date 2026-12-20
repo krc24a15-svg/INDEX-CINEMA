@@ -8,10 +8,10 @@ require_once __DIR__ . '/../includes/api.php';
 require_post();
 $userId = require_login();
 $input = json_input();
-$reviewId = positive_int($input['review_id'] ?? null) ?? json_error('レビューIDが必要です');
+$reviewId = positive_int($input['review_id'] ?? null) ?? json_error(t('api.reviewIdRequired'));
 $voteType = $input['vote_type'] ?? 'good';
 if (!in_array($voteType, ['good', 'bad'], true)) {
-    json_error('投票の種類が正しくありません');
+    json_error(t('api.badVote'));
 }
 
 try {
@@ -41,5 +41,5 @@ try {
         'bad_count'  => (int) $bad,
     ]);
 } catch (PDOException $e) {
-    json_error('投票に失敗しました', 500, $e);
+    json_error(t('api.voteFailed'), 500, $e);
 }

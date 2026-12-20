@@ -20,7 +20,7 @@ $errors = [
 
 $action = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['action'] ?? '') : '';
 if ($action !== '' && !csrf_is_valid($_POST['csrf_token'] ?? null)) {
-    $errors['general'] = '画面の有効期限が切れました。もう一度お試しください。';
+    $errors['general'] = t('form.expired');
     $action = '';
 }
 
@@ -34,14 +34,14 @@ if ($action === 'login') {
     $limitKey = 'login:' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
 
     if ($username === '') {
-        $errors['username'] = 'ユーザー名を入力してください。';
+        $errors['username'] = t('login.errUsername');
     }
     if ($password === '') {
-        $errors['password'] = 'パスワードを入力してください。';
+        $errors['password'] = t('login.errPassword');
     }
 
     if (rate_limit_count($limitKey, LOGIN_LOCK_SECONDS) >= LOGIN_MAX_FAILURES) {
-        $errors['general'] = 'ログインの失敗が続いたため、しばらく時間をおいてからお試しください。';
+        $errors['general'] = t('login.errLocked');
     } elseif ($errors['username'] === '' && $errors['password'] === '') {
         $stmt = $pdo->prepare('SELECT user_id, password FROM users WHERE username = ?');
         $stmt->execute([$username]);
@@ -58,7 +58,7 @@ if ($action === 'login') {
             exit;
         }
         rate_limit_hit($limitKey, LOGIN_MAX_FAILURES, LOGIN_LOCK_SECONDS);
-        $errors['general'] = 'ユーザー名またはパスワードが違います。';
+        $errors['general'] = t('login.errWrong');
     }
 }
 
@@ -72,28 +72,28 @@ if ($action === 'register') {
     $password2 = $_POST['password2'] ?? '';
 
     if ($username === '') {
-        $errors['username'] = 'ユーザー名を入力してください。';
+        $errors['username'] = t('login.errUsername');
     } elseif (!preg_match(USERNAME_PATTERN, $username)) {
-        $errors['username'] = 'ユーザー名は半角英数字と _ で3〜32文字にしてください。';
+        $errors['username'] = t('login.errUsernameFormat');
     }
 
     if ($password === '') {
-        $errors['password'] = 'パスワードを入力してください。';
+        $errors['password'] = t('login.errPassword');
     } elseif (strlen($password) < PASSWORD_MIN_LENGTH || strlen($password) > PASSWORD_MAX_LENGTH) {
-        $errors['password'] = 'パスワードは' . PASSWORD_MIN_LENGTH . '〜' . PASSWORD_MAX_LENGTH . '文字で入力してください。';
+        $errors['password'] = sprintf(t('login.errPasswordLength'), PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH);
     }
 
     if ($password2 === '') {
-        $errors['password2'] = '確認パスワードを入力してください。';
+        $errors['password2'] = t('login.errPassword2');
     } elseif ($password !== '' && $password !== $password2) {
-        $errors['password2'] = 'パスワードが一致しません。';
+        $errors['password2'] = t('login.errMismatch');
     }
 
     if ($errors['username'] === '') {
         $stmt = $pdo->prepare('SELECT COUNT(*) FROM users WHERE username = ?');
         $stmt->execute([$username]);
         if ($stmt->fetchColumn() > 0) {
-            $errors['username'] = 'このユーザー名は既に使われています。';
+            $errors['username'] = t('login.errTaken');
         }
     }
 
@@ -107,7 +107,7 @@ if ($action === 'register') {
 ?>
 
 <?php
-$pageTitle = 'ログイン / 新規登録';
+$pageTitle = t('login.title');
 $pageCss   = ['login', 'vertical_bg'];
 $pageJs    = ['simple-pages'];
 $useBaseCss = false;
@@ -125,7 +125,7 @@ require __DIR__ . '/partials/head.php';
         $backHref = $redirect;
         require __DIR__ . '/partials/back-link.php';
         ?>
-        <h1 class="visually-hidden"><?= $mode === 'register' ? '新規登録' : 'ログイン' ?></h1>
+        <h1 class="visually-hidden"><?= h(t($mode === 'register' ? 'login.tabRegister' : 'login.tabLogin')) ?></h1>
         <div class="logo-area">
             <a href="index.php" class="logo-link">INDEX CINEMA</a>
         </div>
@@ -135,8 +135,8 @@ require __DIR__ . '/partials/head.php';
             <?php 
                 $redirectParam = ($redirect !== 'index.php') ? '&redirect=' . urlencode($redirect) : '';
             ?>
-            <a href="?mode=login<?= $redirectParam ?>" class="<?= $mode === 'login' ? 'active' : '' ?>">ログイン</a>
-            <a href="?mode=register<?= $redirectParam ?>" class="<?= $mode === 'register' ? 'active' : '' ?>">新規登録</a>
+            <a href="?mode=login<?= $redirectParam ?>" class="<?= $mode === 'login' ? 'active' : '' ?>"><?= h(t('login.tabLogin')) ?></a>
+            <a href="?mode=register<?= $redirectParam ?>" class="<?= $mode === 'register' ? 'active' : '' ?>"><?= h(t('login.tabRegister')) ?></a>
         </div>
 
         <!-- ログインフォーム -->
@@ -147,18 +147,18 @@ require __DIR__ . '/partials/head.php';
                 <input type="hidden" name="redirect" value="<?= h($redirect) ?>">
 
                 <div class="form-group">
-                    <label>ユーザー名</label>
-                    <input type="text" name="username" value="<?= h($_POST['username'] ?? '') ?>">
+                    <label for="loginUsername"><?= h(t('login.username')) ?></label>
+                    <input type="text" id="loginUsername" name="username" autocomplete="username" value="<?= h($_POST['username'] ?? '') ?>">
                     <?php if ($errors['username']): ?>
                         <div class="error"><?= h($errors['username']) ?></div>
                     <?php endif; ?>
                 </div>
 
                 <div class="form-group">
-                    <label>パスワード</label>
+                    <label for="loginPassword"><?= h(t('login.password')) ?></label>
                     <div class="password-wrapper">
-                        <input type="password" name="password">
-                        <button type="button" class="password-toggle">👁</button>
+                        <input type="password" id="loginPassword" name="password" autocomplete="current-password">
+                        <button type="button" class="password-toggle" aria-label="<?= h(t('login.showPassword')) ?>" aria-pressed="false">👁</button>
                     </div>
                     <?php if ($errors['password']): ?>
                         <div class="error"><?= h($errors['password']) ?></div>
@@ -169,7 +169,7 @@ require __DIR__ . '/partials/head.php';
                     <div class="error"><?= h($errors['general']) ?></div>
                 <?php endif; ?>
 
-                <button type="submit">ログイン</button>
+                <button type="submit"><?= h(t('login.submit')) ?></button>
             </form>
 
             <!-- 新規登録フォーム -->
@@ -180,18 +180,18 @@ require __DIR__ . '/partials/head.php';
                 <input type="hidden" name="redirect" value="<?= h($redirect) ?>">
 
                 <div class="form-group">
-                    <label>ユーザー名</label>
-                    <input type="text" name="username" value="<?= h($_POST['username'] ?? '') ?>">
+                    <label for="registerUsername"><?= h(t('login.username')) ?></label>
+                    <input type="text" id="registerUsername" name="username" autocomplete="username" value="<?= h($_POST['username'] ?? '') ?>">
                     <?php if ($errors['username']): ?>
                         <div class="error"><?= h($errors['username']) ?></div>
                     <?php endif; ?>
                 </div>
 
                 <div class="form-group">
-                    <label>パスワード</label>
+                    <label for="registerPassword"><?= h(t('login.password')) ?></label>
                     <div class="password-wrapper">
-                        <input type="password" name="password" placeholder="8文字以上で入力">
-                        <button type="button" class="password-toggle">👁</button>
+                        <input type="password" id="registerPassword" name="password" autocomplete="new-password" placeholder="<?= h(sprintf(t('login.passwordHint'), PASSWORD_MIN_LENGTH)) ?>">
+                        <button type="button" class="password-toggle" aria-label="<?= h(t('login.showPassword')) ?>" aria-pressed="false">👁</button>
                     </div>
                     <?php if ($errors['password']): ?>
                         <div class="error"><?= h($errors['password']) ?></div>
@@ -199,17 +199,17 @@ require __DIR__ . '/partials/head.php';
                 </div>
 
                 <div class="form-group">
-                    <label>パスワード（確認）</label>
+                    <label for="registerPassword2"><?= h(t('login.password2')) ?></label>
                     <div class="password-wrapper">
-                        <input type="password" name="password2" placeholder="8文字以上で入力">
-                        <button type="button" class="password-toggle">👁</button>
+                        <input type="password" id="registerPassword2" name="password2" autocomplete="new-password" placeholder="<?= h(sprintf(t('login.passwordHint'), PASSWORD_MIN_LENGTH)) ?>">
+                        <button type="button" class="password-toggle" aria-label="<?= h(t('login.showPassword')) ?>" aria-pressed="false">👁</button>
                     </div>
                     <?php if ($errors['password2']): ?>
                         <div class="error"><?= h($errors['password2']) ?></div>
                     <?php endif; ?>
                 </div>
 
-                <button type="submit">登録</button>
+                <button type="submit"><?= h(t('login.registerSubmit')) ?></button>
             </form>
         <?php endif; ?>
 

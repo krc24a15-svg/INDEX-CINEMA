@@ -16,5 +16,5 @@ try {
     $stmt->execute([$userId, $movieId]);
     json_response(['logged_in' => true, 'is_favorite' => $stmt->fetchColumn() > 0]);
 } catch (PDOException $e) {
-    json_error('取得に失敗しました', 500, $e);
+    json_error(t('api.loadFailed'), 500, $e);
 }

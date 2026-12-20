@@ -17,7 +17,7 @@ $userId = current_user_id();
 if ($userId === null) {
     json_response(['logged_in' => false]);
 }
-$movieId = positive_int(json_input()['movie_id'] ?? null) ?? json_error('映画IDが必要です');
+$movieId = positive_int(json_input()['movie_id'] ?? null) ?? json_error(t('api.movieIdRequired'));
 
 try {
     // 同じ映画は1行だけ。もう一度見たら日時を新しくする
@@ -41,5 +41,5 @@ try {
 
     json_response(['logged_in' => true, 'success' => true]);
 } catch (PDOException $e) {
-    json_error('記録に失敗しました', 500, $e);
+    json_error(t('api.recordFailed'), 500, $e);
 }

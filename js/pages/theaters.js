@@ -8,7 +8,7 @@
 //   主要映画館リンク・上映中作品の写真の帯
 
 import { setText } from "../core/utils.js";
-import { pickLang } from "../core/lang.js";
+import { isEnglish, pickLang } from "../core/lang.js";
 import { tmdb } from "../core/tmdb.js";
 import { getJson } from "../core/api.js";
 import { savePrefecture } from "../core/theater-pref.js";
@@ -51,19 +51,34 @@ const t = pickLang({
     },
 });
 
-const THEATER_CHAINS = [
-    { name: "TOHOシネマズ", url: "https://www.tohotheater.jp/" },
-    { name: "イオンシネマ", url: "https://www.aeoncinema.com/" },
-    { name: "ユナイテッド・シネマ", url: "https://www.unitedcinemas.jp/" },
-    { name: "MOVIX (SMT)", url: "https://www.smt-cinema.com/" },
-    { name: "109シネマズ", url: "https://109cinemas.net/" },
-    { name: "シネマサンシャイン", url: "https://www.cinemasunshine.co.jp/" },
-    { name: "KINEZO (T-JOY)", url: "https://tjoy.jp/" },
-    { name: "コロナシネマワールド", url: "https://cinema.korona.co.jp/" },
-    { name: t.mapsNearby, url: "https://www.google.com/maps/search/映画館/" },
-];
+/** チェーン名の英語（データベースの映画館のチェーン名は日本語で入っている） */
+const CHAIN_NAMES_EN = {
+    "TOHOシネマズ": "TOHO Cinemas",
+    "イオンシネマ": "AEON Cinema",
+    "ユナイテッド・シネマ": "United Cinemas",
+    "MOVIX・ピカデリー": "MOVIX / Piccadilly",
+    "T・ジョイ": "T-JOY",
+    "109シネマズ": "109 Cinemas",
+    "シネマサンシャイン": "Cinema Sunshine",
+    "コロナシネマワールド": "Korona Cinema World",
+};
+const chainName = name => (isEnglish() ? CHAIN_NAMES_EN[name] ?? name : name);
 
+/** Google マップで探す言葉（英語表示なら英語で） */
+const THEATER_WORD = pickLang({ ja: "映画館", en: "movie theaters" });
 const mapsSearchUrl = words => `https://www.google.com/maps/search/${encodeURIComponent(words)}`;
+
+const THEATER_CHAINS = [
+    { name: chainName("TOHOシネマズ"), url: "https://www.tohotheater.jp/" },
+    { name: chainName("イオンシネマ"), url: "https://www.aeoncinema.com/" },
+    { name: chainName("ユナイテッド・シネマ"), url: "https://www.unitedcinemas.jp/" },
+    { name: "MOVIX (SMT)", url: "https://www.smt-cinema.com/" },
+    { name: chainName("109シネマズ"), url: "https://109cinemas.net/" },
+    { name: chainName("シネマサンシャイン"), url: "https://www.cinemasunshine.co.jp/" },
+    { name: "KINEZO (T-JOY)", url: "https://tjoy.jp/" },
+    { name: chainName("コロナシネマワールド"), url: "https://cinema.korona.co.jp/" },
+    { name: t.mapsNearby, url: mapsSearchUrl(THEATER_WORD) + "/" },
+];
 
 const modal = document.getElementById("areaModal");
 const overlay = document.getElementById("modalOverlay");
@@ -90,7 +105,7 @@ function initGeolocation() {
         navigator.geolocation.getCurrentPosition(
             ({ coords }) => {
                 status.textContent = "";
-                window.open(`https://www.google.com/maps/search/映画館/@${coords.latitude},${coords.longitude},13z`, "_blank", "noopener");
+                window.open(`${mapsSearchUrl(THEATER_WORD)}/@${coords.latitude},${coords.longitude},13z`, "_blank", "noopener");
             },
             error => {
                 // 「許可しない」を押されたときは、どうすればよいかを伝える
@@ -115,10 +130,10 @@ function element(tag, className, text) {
     return el;
 }
 
-/** Google マップで、この都道府県の映画館を探すリンク（一覧にない映画館のため） */
+/** Google マップで、この都道府県の映画館を探すリンク（一覧にない映画館のため）。pref は画面に出す名前 */
 function mapsLink(pref) {
     const link = element("a", "area-maps-link", t.mapsInPref(pref));
-    link.href = mapsSearchUrl(`${pref} 映画館`);
+    link.href = mapsSearchUrl(isEnglish() ? `${THEATER_WORD} in ${pref}, Japan` : `${pref} ${THEATER_WORD}`);
     link.target = "_blank";
     link.rel = "noopener";
     return link;
@@ -134,7 +149,7 @@ function theaterSections(theaters) {
     }
     return [...byChain.entries()].map(([chain, list]) => {
         const section = element("div", "area-section");
-        if (chain) section.appendChild(element("h3", "area-section-title", chain));
+        if (chain) section.appendChild(element("h3", "area-section-title", chainName(chain)));
         const content = element("div", "area-row-content");
         content.append(...list.map(theater => {
             const link = element("a", "area-link", theater.name);
@@ -149,11 +164,12 @@ function theaterSections(theaters) {
 }
 
 async function openTheaterModal(btn) {
-    const pref = btn.dataset.pref;
+    const pref = btn.dataset.pref;          // データの目印（「東京都」。api/theaters.php に送る）
+    const label = btn.dataset.label || pref; // 画面に出す名前（英語表示なら「Tokyo」）
     const body = document.getElementById("modalBody");
     const title = document.getElementById("modalTitle");
     savePrefecture(pref); // 詳細ページの「近くの映画館を探す」で使う
-    title.textContent = t.areaTitle(pref);
+    title.textContent = t.areaTitle(label);
     body.replaceChildren(element("p", "area-modal-note", t.loading));
 
     openedBy = btn;
@@ -166,20 +182,20 @@ async function openTheaterModal(btn) {
         if (!Array.isArray(data.theaters)) throw new Error(data.message || "theaters");
         // 読み込み中に別の都道府県が選ばれていたら、古い結果は出さない
         if (openedBy !== btn) return;
-        title.textContent = t.areaTitle(pref, data.theaters.length);
+        title.textContent = t.areaTitle(label, data.theaters.length);
         if (data.theaters.length === 0) {
-            body.replaceChildren(element("p", "area-modal-note", t.noChains), mapsLink(pref));
+            body.replaceChildren(element("p", "area-modal-note", t.noChains), mapsLink(label));
         } else {
             body.replaceChildren(
                 element("p", "area-modal-note", t.opensOfficial),
                 ...theaterSections(data.theaters),
                 element("p", "area-modal-note", t.otherTheaters),
-                mapsLink(pref),
+                mapsLink(label),
             );
         }
     } catch (e) {
         console.error(e);
-        body.replaceChildren(element("p", "area-modal-note", t.loadError), mapsLink(pref));
+        body.replaceChildren(element("p", "area-modal-note", t.loadError), mapsLink(label));
     }
     // キーボードでもすぐ選べるよう、最初の映画館にフォーカスを移す
     (modal.querySelector(".area-link, .area-maps-link") ?? document.getElementById("closeModalBtn")).focus();

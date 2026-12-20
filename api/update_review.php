@@ -6,7 +6,7 @@ require_once __DIR__ . '/../includes/reviews.php';
 require_post();
 $userId = require_login();
 $input = json_input();
-$reviewId = positive_int($input['review_id'] ?? null) ?? json_error('レビューIDが必要です');
+$reviewId = positive_int($input['review_id'] ?? null) ?? json_error(t('api.reviewIdRequired'));
 [$rating, $content] = validate_review_input($input);
 
 try {
@@ -15,5 +15,5 @@ try {
     $stmt->execute([$rating, $content, $reviewId]);
     json_response(['success' => true, 'message' => 'Review updated successfully']);
 } catch (PDOException $e) {
-    json_error('更新に失敗しました', 500, $e);
+    json_error(t('api.updateFailed'), 500, $e);
 }

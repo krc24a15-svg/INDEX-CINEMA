@@ -11,8 +11,8 @@
 //   高評価 ：定番の人気作に出ている作品を除く
 
 import { escapeHtml, safeUrl, setText, shuffle, toIsoDate, yearOf } from "../core/utils.js";
-import { apiLang, pickLang } from "../core/lang.js";
-import { tmdb, findMoviesByTitles, searchMoviesByTitles } from "../core/tmdb.js";
+import { apiLang, isEnglish, pickLang } from "../core/lang.js";
+import { tmdb, findMoviesByTitles, getMovieDetails, searchMoviesByTitles } from "../core/tmdb.js";
 import { getJson } from "../core/api.js";
 import { getUserLists } from "../core/user-lists.js";
 import { getRecentViews } from "../core/view-history.js";
@@ -74,6 +74,20 @@ async function showRow(containerId, movies, { badge, meta = () => "" } = {}) {
     showCards(container, rowMovies.map(movie =>
         // badge を指定しなければ、カードが自動で決める（上映中のデータが後から届いても付け直せる）
         createMovieCard(movie, { lists, badge: badge ? badge(movie) : undefined, meta: meta(movie) })));
+}
+
+/**
+ * このサイトのデータベースから来た作品（今週人気・お気に入り・後で見る）は、題名が日本語で入っている。
+ * 英語表示のときは、TMDB から英語の題名とポスターを取り直す（取れなければ元のまま）
+ */
+async function localizeMovies(movies) {
+    if (!isEnglish() || movies.length === 0) return movies;
+    const details = await getMovieDetails(movies.map(movie => movie.id), "en-US").catch(() => []);
+    const byId = new Map(details.filter(Boolean).map(movie => [Number(movie.id), movie]));
+    return movies.map(movie => {
+        const english = byId.get(Number(movie.id));
+        return english ? { ...movie, title: english.title, poster_path: english.poster_path ?? movie.poster_path } : movie;
+    });
 }
 
 /** 読み込み中 → 表示 → 失敗したらメッセージ、を共通化 */
@@ -274,7 +288,7 @@ async function loadSitePopular() {
             showMessage(container, t.sitePopularEmpty, "color:#aaa; padding:10px;");
             return;
         }
-        await showRow("sitePopular", data.movies, {
+        await showRow("sitePopular", await localizeMovies(data.movies), {
             meta: movie => metaLine(`👥 ${t.addedBy(movie.user_count)}`),
         });
     } catch (e) {
@@ -486,7 +500,7 @@ async function loadMyList(sectionId, containerId, url, emptyText) {
         }
         data.movies.forEach(m => { m.id = Number(m.id); });
         // 追加した新しい順のまま並べる
-        await showRow(containerId, data.movies);
+        await showRow(containerId, await localizeMovies(data.movies));
     } catch (e) {
         console.error(`${containerId} load error:`, e);
         section.hidden = true;

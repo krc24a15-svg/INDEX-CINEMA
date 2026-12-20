@@ -22,6 +22,7 @@ function initPasswordToggles() {
             const show = input.type === "password";
             input.type = show ? "text" : "password";
             btn.textContent = show ? "🔒" : "👁";
+            btn.setAttribute("aria-pressed", String(show));
         });
     });
 }
@@ -74,7 +75,10 @@ function initContactForm() {
     if (!form) return;
     form.addEventListener("submit", e => {
         e.preventDefault();
-        alert("お問い合わせを受け付けました。\n（※実際には送信されません）");
+        alert(pickLang({
+            ja: "お問い合わせを受け付けました。\n（※実際には送信されません）",
+            en: "Thank you for your message.\n(This is a demo, so nothing is actually sent.)",
+        }));
         location.href = "index.php";
     });
 }

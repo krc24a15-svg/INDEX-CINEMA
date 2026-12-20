@@ -2,7 +2,7 @@
 /** 映画のレビュー一覧（GET ?movie_id=）。Good/Bad数と自分の投票も付ける */
 require_once __DIR__ . '/../includes/api.php';
 
-$movieId = positive_int($_GET['movie_id'] ?? null) ?? json_error('映画IDが必要です');
+$movieId = positive_int($_GET['movie_id'] ?? null) ?? json_error(t('api.movieIdRequired'));
 $userId = current_user_id() ?? 0;
 
 try {
@@ -28,5 +28,5 @@ try {
     unset($review);
     json_response(['success' => true, 'reviews' => $reviews, 'current_user_id' => $userId]);
 } catch (PDOException $e) {
-    json_error('レビューの取得に失敗しました', 500, $e);
+    json_error(t('api.reviewsFailed'), 500, $e);
 }

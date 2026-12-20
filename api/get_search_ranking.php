@@ -30,5 +30,5 @@ try {
     );
     json_response(['days' => SEARCH_RANKING_DAYS, 'keywords' => $keywords]);
 } catch (PDOException $e) {
-    json_error('取得に失敗しました', 500, $e);
+    json_error(t('api.loadFailed'), 500, $e);
 }

@@ -10,6 +10,10 @@
  *   json_response(['success' => true]);
  */
 require_once __DIR__ . '/../db.php';
+require_once __DIR__ . '/lang.php';
+
+// エラーなどの文言を、ページと同じ言語で返す（t() が使う）
+$lang = current_lang();
 require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/avatar.php';
 
@@ -25,20 +29,21 @@ function json_response(array $data, int $status = 200): never
 }
 
 /** エラーを返して終了（内部の詳細はログにだけ残し、利用者には見せない） */
-function json_error(string $message, int $status = 400, ?Throwable $e = null): never
+function json_error(string $message, int $status = 400, ?Throwable $e = null, ?string $code = null): never
 {
     if ($e !== null) {
         error_log('[' . basename($_SERVER['SCRIPT_NAME']) . '] ' . $e->getMessage());
     }
-    json_response(['success' => false, 'message' => $message], $status);
+    // code：JS が見分けるための決まった目印（message は言語で変わるので、判定には使わない）
+    json_response(['success' => false, 'message' => $message] + ($code ? ['code' => $code] : []), $status);
 }
 
 /** ログイン中ならユーザーIDを返す。未ログインならエラーで終了 */
 function require_login(): int
 {
     if (!isset($_SESSION['user']['user_id'])) {
-        // detail.js がこの文言でログイン画面へ誘導するので変えないこと
-        json_error('ログインが必要です', 401);
+        // JS は code の login_required を見てログイン画面へ案内する（js/pages/detail/reviews.js）
+        json_error(t('api.loginRequired'), 401, null, 'login_required');
     }
     return (int) $_SESSION['user']['user_id'];
 }
@@ -58,7 +63,7 @@ function require_post(): void
         json_error('POST only', 405);
     }
     if (!csrf_is_valid($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
-        json_error('不正なリクエストです。ページを再読み込みしてください。', 403);
+        json_error(t('api.badRequest'), 403);
     }
 }
 

@@ -19,15 +19,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $bio = trim($_POST['bio'] ?? '');
 
     if (!csrf_is_valid($_POST['csrf_token'] ?? null)) {
-        $errors[] = '画面の有効期限が切れました。もう一度お試しください。';
+        $errors[] = t('form.expired');
     }
     if ($nickname === '') {
-        $errors[] = 'ニックネームを入力してください。';
+        $errors[] = t('profile.errNickname');
     } elseif (mb_strlen($nickname) > NICKNAME_MAX_LENGTH) {
-        $errors[] = 'ニックネームは' . NICKNAME_MAX_LENGTH . '文字以内で入力してください。';
+        $errors[] = sprintf(t('profile.errNicknameLength'), NICKNAME_MAX_LENGTH);
     }
     if (mb_strlen($bio) > BIO_MAX_LENGTH) {
-        $errors[] = '自己紹介は' . BIO_MAX_LENGTH . '文字以内で入力してください。';
+        $errors[] = sprintf(t('profile.errBioLength'), BIO_MAX_LENGTH);
     }
 
     // 画像アップロード（選ばれたときだけ）
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (PDOException $e) {
             error_log('profile update failed: ' . $e->getMessage());
             delete_avatar_file($uploadedAvatar);
-            $errors[] = 'プロフィールの更新に失敗しました。';
+            $errors[] = t('profile.errSave');
         }
     }
     // エラー時は入力内容を画面に残す

@@ -25,7 +25,7 @@ const SEARCH_PAGES = [
     { match: /u-?next/i, name: "U-NEXT", url: q => `https://video.unext.jp/freeword?query=${q}` },
     { match: /disney/i, name: "Disney+", url: q => `https://www.google.com/search?q=${q}+Disney%2B` },
     { match: /\bfod\b/i, name: "FOD", url: q => `https://fod.fujitv.co.jp/search/?keyword=${q}` },
-    { match: /d ?anime|dアニメ/i, name: "dアニメストア", url: q => `https://animestore.docomo.ne.jp/animestore/model_search?searchKey=${q}` },
+    { match: /d ?anime|dアニメ/i, name: pickLang({ ja: "dアニメストア", en: "d Anime Store" }), url: q => `https://animestore.docomo.ne.jp/animestore/model_search?searchKey=${q}` },
     { match: /apple/i, name: "Apple TV", url: q => `https://tv.apple.com/jp/search?term=${q}` },
 ];
 

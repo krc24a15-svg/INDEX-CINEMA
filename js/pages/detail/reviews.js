@@ -189,7 +189,7 @@ async function vote(btn, reviewId, type) {
     try {
         const data = await postJson("api/toggle_vote.php", { review_id: reviewId, vote_type: type });
         if (!data.success) {
-            if (data.message === "ログインが必要です") showListStatus(t.reviewLoginNeeded, { login: true });
+            if (data.code === "login_required") showListStatus(t.reviewLoginNeeded, { login: true });
             else showListStatus(`${t.error}: ${data.message}`);
             return;
         }

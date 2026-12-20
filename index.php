@@ -26,7 +26,7 @@ require __DIR__ . '/partials/header.php';
                 <span class="logo-index">INDEX</span>
                 <span class="logo-cinema">CINEMA</span>
             </div>
-            <p class="intro-subtitle">映画の世界へようこそ。<br>最新の上映作品から、不朽の名作まで。</p>
+            <p class="intro-subtitle"><?= h(t('home.introLine1')) ?><br><?= h(t('home.introLine2')) ?></p>
             <button id="enterBtn" class="enter-btn">
                 <span class="btn-text">ENTER</span>
                 <span class="btn-glitch"></span>
@@ -38,7 +38,7 @@ require __DIR__ . '/partials/header.php';
     <h1 class="visually-hidden">INDEX CINEMA</h1>
 
     <!-- 一番上の大きなスライド：今、映画館で上映中の話題作を順番に見せる（js/components/hero-carousel.js） -->
-    <section class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="上映中の注目作">
+    <section class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="<?= h(t('home.heroLabel')) ?>">
         <div class="hero-slides" id="heroSlides">
             <!-- 読み込むまでの仮の表示 -->
             <div class="hero-slide is-active hero-slide-placeholder">
@@ -48,8 +48,8 @@ require __DIR__ . '/partials/header.php';
                 </div>
             </div>
         </div>
-        <button type="button" class="hero-arrow hero-prev" id="heroPrev" aria-label="前の作品" hidden><i class="fa-solid fa-chevron-left"></i></button>
-        <button type="button" class="hero-arrow hero-next" id="heroNext" aria-label="次の作品" hidden><i class="fa-solid fa-chevron-right"></i></button>
+        <button type="button" class="hero-arrow hero-prev" id="heroPrev" aria-label="<?= h(t('home.heroPrev')) ?>" hidden><i class="fa-solid fa-chevron-left"></i></button>
+        <button type="button" class="hero-arrow hero-next" id="heroNext" aria-label="<?= h(t('home.heroNext')) ?>" hidden><i class="fa-solid fa-chevron-right"></i></button>
         <div class="hero-dots" id="heroDots"></div>
     </section>
 

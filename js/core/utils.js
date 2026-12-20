@@ -13,6 +13,13 @@ export function escapeHtml(value) {
     })[ch]);
 }
 
+import { pickLang } from "./lang.js";
+
+/** 日付などがわからないときの言葉 */
+function unknownText() {
+    return pickLang({ ja: "不明", en: "Unknown" });
+}
+
 /** http/https のURLだけ通す（javascript: などを防ぐ） */
 export function safeUrl(url, fallback = "") {
     return /^https?:\/\//i.test(String(url ?? "")) ? url : fallback;
@@ -23,15 +30,15 @@ export function hiraToKata(str) {
     return str.replace(/[ぁ-ゖ]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
 }
 
-/** "2024-07-19" → "2024/7/19"（日付がなければ "不明"） */
+/** "2024-07-19" → "2024/7/19"（日付がなければ「不明」/ Unknown） */
 export function formatSlashDate(dateText) {
-    if (!dateText) return "不明";
+    if (!dateText) return unknownText();
     const d = new Date(dateText);
     return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
 }
 
-/** "2024-07-19" → "2024"（日付がなければ fallback） */
-export function yearOf(dateText, fallback = "不明") {
+/** "2024-07-19" → "2024"（日付がなければ fallback。省略すると「不明」/ Unknown） */
+export function yearOf(dateText, fallback = unknownText()) {
     return dateText ? dateText.split("-")[0] : fallback;
 }
 

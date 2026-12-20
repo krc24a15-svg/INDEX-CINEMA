@@ -11,7 +11,7 @@ if ($query !== '' && (int) ($_GET['page'] ?? 1) <= 1) {
     record_search_keyword($pdo, $query);
 }
 
-$pageTitle = $query !== '' ? "「{$query}」の検索結果" : '検索';
+$pageTitle = $query !== '' ? sprintf(t('search.title'), $query) : t('search.titleEmpty');
 $pageCss   = ['search'];
 $pageJs    = ['search'];
 $bodyClass = 'page-search cyberpunk-bg';
@@ -19,35 +19,35 @@ require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
 ?>
 
-    <h1 id="pageTitle" data-tag="SEARCH" class="neon-title page-title-center"><?= h($query !== '' ? "「{$query}」の検索結果" : '検索') ?></h1>
+    <h1 id="pageTitle" data-tag="SEARCH" class="neon-title page-title-center"><?= h($pageTitle) ?></h1>
 
     <!-- ページの中の検索欄。ヘッダーの検索欄はスマホでは 🔍 を押さないと出てこないので、ここでも探せるようにする -->
     <form class="search-page-form" action="search.php" method="get" role="search">
         <input type="hidden" name="type" value="<?= h($type) ?>">
         <input type="search" name="q" value="<?= h($query) ?>" id="searchPageInput" class="search-page-input"
-               placeholder="<?= $type === 'person' ? '俳優・監督の名前で探す' : '映画のタイトル・俳優・監督で探す' ?>" autocomplete="off" aria-label="検索キーワード">
-        <button type="submit" class="search-page-submit" aria-label="検索"><i class="fa-solid fa-magnifying-glass"></i></button>
+               placeholder="<?= h(t($type === 'person' ? 'search.placeholderPerson' : 'search.placeholderMovie')) ?>" autocomplete="off" aria-label="<?= h(t('search.keyword')) ?>">
+        <button type="submit" class="search-page-submit" aria-label="<?= h(t('search.submit')) ?>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
     </form>
 
     <!-- 探すもの：作品 / 人物（リンクなので、戻るボタンで前のタブに戻れる） -->
-    <nav class="search-type-tabs row-tabs" aria-label="検索の種類">
+    <nav class="search-type-tabs row-tabs" aria-label="<?= h(t('search.types')) ?>">
         <a href="search.php?<?= h(http_build_query(['q' => $query, 'type' => 'movie'])) ?>" class="<?= $type === 'movie' ? 'active' : '' ?>" <?= $type === 'movie' ? 'aria-current="page"' : '' ?>>
-            <i class="fa-solid fa-film"></i> <span id="tab-movie">作品</span>
+            <i class="fa-solid fa-film"></i> <span id="tab-movie"><?= h(t('search.tabMovie')) ?></span>
         </a>
         <a href="search.php?<?= h(http_build_query(['q' => $query, 'type' => 'person'])) ?>" class="<?= $type === 'person' ? 'active' : '' ?>" <?= $type === 'person' ? 'aria-current="page"' : '' ?>>
-            <i class="fa-solid fa-user"></i> <span id="tab-person">人物</span>
+            <i class="fa-solid fa-user"></i> <span id="tab-person"><?= h(t('search.tabPerson')) ?></span>
         </a>
     </nav>
 
     <!-- よく検索されているキーワード（api/get_search_ranking.php）。押すとそのキーワードで検索する -->
     <section class="search-ranking" id="searchRanking" hidden>
-        <h2 class="search-ranking-title"><i class="fa-solid fa-fire"></i> <span id="text-ranking">よく検索されているキーワード</span><small id="text-ranking-period">（7日間）</small></h2>
+        <h2 class="search-ranking-title"><i class="fa-solid fa-fire"></i> <span id="text-ranking"><?= h(t('search.ranking')) ?></span><small id="text-ranking-period"><?= h(sprintf(t('search.period'), 7)) ?></small></h2>
         <ol class="search-ranking-list" id="searchRankingList"></ol>
     </section>
 
     <!-- 名前が合った人物（作品の検索のとき、1ページ目の上に出す）。押すと人物のページへ -->
     <section class="search-people" id="searchPeople" hidden>
-        <h2 class="search-people-title"><i class="fa-solid fa-user"></i> <span id="text-people">人物</span></h2>
+        <h2 class="search-people-title"><i class="fa-solid fa-user"></i> <span id="text-people"><?= h(t('search.people')) ?></span></h2>
         <div class="search-people-list" id="searchPeopleList"></div>
     </section>
 

@@ -5,7 +5,7 @@
 // 1ページ目だけ、上位3作品を大きく表示する。
 
 import { setText } from "../core/utils.js";
-import { apiLang, pickLang } from "../core/lang.js";
+import { apiLang, isEnglish, pickLang } from "../core/lang.js";
 import { tmdb, searchMoviesByTitles, getMovieDetails, withoutAdult } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { createMovieCard, scoreLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
@@ -27,6 +27,22 @@ const TMDB_PAGE_SIZE = 20;
  *   3 ＋ 20 にすると下のカードが 5列×4段・2列×10段にそろう
  */
 const TOP3 = 3;
+
+/** 読み込みのお知らせ（ページの見出しなどの文言は updatePageText） */
+const messages = pickLang({
+    ja: { noData: "データが見つかりませんでした。", error: "エラーが発生しました。" },
+    en: { noData: "No data found.", error: "Something went wrong." },
+});
+
+/**
+ * 興行収入の金額（data/box-office.js は「407.5億円」の形）
+ * 英語表示では「¥40.75B」（B = 10億）にする
+ */
+function formatYen(revenue) {
+    if (!isEnglish()) return revenue;
+    const oku = parseFloat(revenue); // 「億」の単位の数
+    return Number.isFinite(oku) ? `¥${(oku / 10).toFixed(2)}B` : revenue;
+}
 const FIRST_PAGE_SIZE = TOP3 + PER_PAGE;
 
 /** そのページに出すのは、全体の何番目から何番目までか（start は含み、end は含まない） */
@@ -108,10 +124,17 @@ function initTabs() {
 async function loadBoxOffice(list) {
     const { start, end } = pageRange(currentPage);
     const pageItems = list.slice(start, end);
+    // 一覧は日本語の題名なので、探すのは日本語で。英語表示のときは、見つかった作品の英語の題名などを取り直す
     const found = await searchMoviesByTitles(pageItems.map(item => item.title));
+    const english = new Map();
+    if (isEnglish()) {
+        const ids = found.filter(Boolean).map(movie => movie.id);
+        const details = await getMovieDetails(ids, "en-US").catch(() => []);
+        details.filter(Boolean).forEach(movie => english.set(movie.id, movie));
+    }
     const movies = pageItems.map((item, i) => ({
-        ...(found[i] ?? { id: null, title: item.title, poster_path: null, vote_average: "-" }),
-        custom_revenue: item.revenue,
+        ...(found[i] ? (english.get(found[i].id) ?? found[i]) : { id: null, title: item.title, poster_path: null, vote_average: "-" }),
+        custom_revenue: formatYen(item.revenue),
     }));
     return { movies, totalPages: pageCount(list.length) };
 }
@@ -188,7 +211,7 @@ async function loadRanking() {
         el.loading.hidden = true;
 
         if (movies.length === 0) {
-            showMessage(el.grid, "データが見つかりませんでした。");
+            showMessage(el.grid, messages.noData);
             return;
         }
 
@@ -214,7 +237,7 @@ async function loadRanking() {
     } catch (err) {
         console.error(err);
         el.loading.hidden = true;
-        showMessage(el.grid, "エラーが発生しました。", "color:#fff;");
+        showMessage(el.grid, messages.error, "color:#fff;");
     }
 }
 

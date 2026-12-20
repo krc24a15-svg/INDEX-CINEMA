@@ -22,5 +22,5 @@ try {
     $stmt->execute([$userId]);
     json_response(['logged_in' => true, 'movies' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
 } catch (PDOException $e) {
-    json_error('取得に失敗しました', 500, $e);
+    json_error(t('api.loadFailed'), 500, $e);
 }

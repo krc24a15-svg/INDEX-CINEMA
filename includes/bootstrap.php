@@ -55,8 +55,7 @@ function js_import_map(): string
 }
 
 /* ---------- 表示言語 ---------- */
-// JS側の言語切替がクッキー appLang に保存する（ja / en）
-$lang = (($_COOKIE['appLang'] ?? 'ja') === 'en') ? 'en' : 'ja';
+$lang = current_lang(); // includes/lang.php
 
 /* ---------- ログイン中ユーザー ---------- */
 // セッションの情報は古い可能性があるので、DBから最新を取り直す

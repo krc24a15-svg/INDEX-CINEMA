@@ -9,7 +9,7 @@ if (!$currentUser) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_delete'])) {
     if (!csrf_is_valid($_POST['csrf_token'] ?? null)) {
-        $error = '画面の有効期限が切れました。もう一度お試しください。';
+        $error = t('form.expired');
     } else {
         try {
             // お気に入り・後で見る・レビュー・投票は外部キーの ON DELETE CASCADE で一緒に消える
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_delete'])) {
             exit;
         } catch (PDOException $e) {
             error_log('account delete failed: ' . $e->getMessage());
-            $error = 'アカウントの削除に失敗しました。';
+            $error = t('account.errDelete');
         }
     }
 }

@@ -51,33 +51,33 @@ function avatar_url(?string $avatarPath, ?int $userId): string
 function save_avatar_upload(array $file): array
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
-        return [null, '画像のアップロードに失敗しました。'];
+        return [null, t('avatar.errUpload')];
     }
     if ($file['size'] > AVATAR_MAX_BYTES) {
-        return [null, '画像は2MB以下にしてください。'];
+        return [null, t('avatar.errSize')];
     }
 
     // ファイルの中身から種類を判定（拡張子やブラウザの申告は信用しない）
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
     $info = @getimagesize($file['tmp_name']);
     if (!isset(AVATAR_TYPES[$mime]) || $info === false) {
-        return [null, 'jpg, png, gif, webp の画像のみアップロードできます。'];
+        return [null, t('avatar.errType')];
     }
     // ファイルは小さくても、縦横がとても大きい画像（展開すると巨大になる）は断る
     if ($info[0] * $info[1] > AVATAR_MAX_PIXELS) {
-        return [null, '画像の縦横が大きすぎます。'];
+        return [null, t('avatar.errPixels')];
     }
 
     // 描き直しには PHP の GD 機能が必要（php.ini の extension=gd）
     if (!function_exists('imagewebp')) {
         error_log('avatar upload: GD extension is not enabled');
-        return [null, '現在、画像のアップロードは利用できません。'];
+        return [null, t('avatar.errUnavailable')];
     }
 
     // 読み込む（壊れた画像ならここで失敗する）
     $src = @(AVATAR_TYPES[$mime])($file['tmp_name']);
     if ($src === false) {
-        return [null, '画像を読み込めませんでした。'];
+        return [null, t('avatar.errRead')];
     }
     if ($mime === 'image/jpeg') {
         $src = fix_photo_orientation($src, $file['tmp_name']);
@@ -94,7 +94,7 @@ function save_avatar_upload(array $file): array
     $name = bin2hex(random_bytes(16)) . '.webp';
     $saved = imagewebp($dst, $dir . $name, 85);
     if (!$saved) {
-        return [null, '画像の保存に失敗しました。'];
+        return [null, t('avatar.errSave')];
     }
     return [AVATAR_DIR . $name, null];
 }

@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/reviews.php';
 
 require_post();
 $userId = require_login();
-$reviewId = positive_int(json_input()['review_id'] ?? null) ?? json_error('レビューIDが必要です');
+$reviewId = positive_int(json_input()['review_id'] ?? null) ?? json_error(t('api.reviewIdRequired'));
 
 try {
     require_own_review($pdo, $reviewId, $userId);
@@ -14,5 +14,5 @@ try {
     $stmt->execute([$reviewId]);
     json_response(['success' => true, 'message' => 'Review deleted successfully']);
 } catch (PDOException $e) {
-    json_error('削除に失敗しました', 500, $e);
+    json_error(t('api.deleteFailed'), 500, $e);
 }

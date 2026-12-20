@@ -30,6 +30,7 @@ const t = pickLang({
         desc: (rules, label) => `日本の映画館で上映中とみられる${label}です（公開${rules.all_days}日以内の作品と、公開${rules.popular_days}日以内で話題の上位${rules.popular_top}作品）。上映スケジュールは映画館の公式サイトで確認してください。`,
         released: "公開",
         empty: "該当する作品が見つかりませんでした。",
+        error: "エラーが発生しました",
     },
     en: {
         pageTitle: "Now Playing",
@@ -39,6 +40,7 @@ const t = pickLang({
         desc: (rules, label) => `${label} films likely showing in Japanese theaters (opened within ${rules.all_days} days, or top ${rules.popular_top} trending within ${rules.popular_days} days). Check theater websites for showtimes.`,
         released: "release",
         empty: "No movies found.",
+        error: "Something went wrong",
     },
 });
 
@@ -97,7 +99,7 @@ async function showPage() {
     } catch (err) {
         console.error(err);
         loading.hidden = true;
-        showMessage(container, `エラーが発生しました: ${err.message}`, errorStyle);
+        showMessage(container, `${t.error}: ${err.message}`, errorStyle);
     }
 }
 

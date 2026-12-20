@@ -4,39 +4,55 @@
  *
  * - APIキーはブラウザに出さない（このサーバーから NewsAPI に問い合わせる）
  * - キーは URL ではなくヘッダーで送る（URL はサーバーのログなどに残りやすいため）
- * - 結果を 30 分保存しておく（無料プランは 1日100回まで。アクセスのたびに問い合わせると、すぐ上限になる）
+ * - 結果を言語ごとに 60 分保存しておく（無料プランは 1日100回まで。アクセスのたびに問い合わせると、すぐ上限になる。
+ *   日本語と英語の2つなので、60 分なら多くても 1日 48 回）
+ * - 日本語表示なら日本の映画ニュースサイト、英語表示なら英語の映画ニュースサイトの記事を出す
  * - 似た記事（同じニュースを別のサイトが書いたもの）はまとめて 1 件にする
  */
 require_once __DIR__ . '/../includes/api.php';
 require_once __DIR__ . '/../includes/config.php';
 
-const NEWS_CACHE_FILE    = __DIR__ . '/../storage/cache/news.json';
-const NEWS_CACHE_SECONDS = 30 * 60;
+const NEWS_CACHE_SECONDS = 60 * 60;
+$newsCacheFile = __DIR__ . '/../storage/cache/news_' . $lang . '.json'; // $lang は includes/api.php が決める
 const NEWS_COUNT         = 10; // 画面に出す件数
 
 // 保存してある結果がまだ新しければ、それを返す
-if (is_file(NEWS_CACHE_FILE) && filemtime(NEWS_CACHE_FILE) > time() - NEWS_CACHE_SECONDS) {
+if (is_file($newsCacheFile) && filemtime($newsCacheFile) > time() - NEWS_CACHE_SECONDS) {
     header('X-Cache: HIT');
-    readfile(NEWS_CACHE_FILE);
+    readfile($newsCacheFile);
     exit;
 }
 
 $apiKey = config('news_api_key');
 if (!$apiKey) {
-    json_error('ニュースを取得できませんでした', 500);
+    json_error(t('api.newsFailed'), 500);
 }
 
-// タイトルにこの言葉が入っている記事だけを探す（日本語の言葉なので、日本語の記事だけが見つかる）
-// ※ 以前は language=jp を付けていたが、jp は「日本（国）」のコードで、言語のコードではない。
-//    そのせいで記事が 0 件になっていた。
+// タイトルにこの言葉が入っている記事だけを探す
 // さらに、記事を出すサイトを映画・エンタメのニュースサイトに限る（まとめブログなどを出さないため）
-$params = [
-    'qInTitle' => '映画 OR 劇場版 OR シネマ OR 新作映画',
-    'domains'  => implode(',', [
-        'eiga.com', 'cinematoday.jp', 'natalie.mu', 'cinemacafe.net', 'crank-in.net',
-        'moviewalker.jp', 'oricon.co.jp', 'animeanime.jp', 'screenonline.jp',
-        'thetv.jp', 'mantan-web.jp', 'realsound.jp',
-    ]),
+if ($lang === 'en') {
+    $params = [
+        'qInTitle' => 'movie OR film OR "box office" OR trailer',
+        'language' => 'en',
+        'domains'  => implode(',', [
+            'variety.com', 'hollywoodreporter.com', 'deadline.com', 'indiewire.com',
+            'empireonline.com', 'screendaily.com', 'collider.com', 'slashfilm.com',
+        ]),
+    ];
+} else {
+    // 日本語の言葉で探すので、日本語の記事だけが見つかる
+    // ※ 以前は language=jp を付けていたが、jp は「日本（国）」のコードで、言語のコードではない。
+    //    そのせいで記事が 0 件になっていた。
+    $params = [
+        'qInTitle' => '映画 OR 劇場版 OR シネマ OR 新作映画',
+        'domains'  => implode(',', [
+            'eiga.com', 'cinematoday.jp', 'natalie.mu', 'cinemacafe.net', 'crank-in.net',
+            'moviewalker.jp', 'oricon.co.jp', 'animeanime.jp', 'screenonline.jp',
+            'thetv.jp', 'mantan-web.jp', 'realsound.jp',
+        ]),
+    ];
+}
+$params += [
     'from'     => date('Y-m-d', strtotime('-7 days')),
     'sortBy'   => 'publishedAt',
     'pageSize' => 60, // 似た記事をまとめると減るので、多めに取る
@@ -54,17 +70,19 @@ $data = $body !== false ? json_decode($body, true) : null;
 if (($data['status'] ?? '') !== 'ok') {
     // 詳しい理由はログにだけ残す（画面には出さない）
     error_log('NewsAPI error: ' . ($data['message'] ?? curl_error($ch) ?: 'unknown'));
-    json_error('ニュースを取得できませんでした', 502);
+    json_error(t('api.newsFailed'), 502);
 }
 
 /** 2つの記事が「同じニュース」っぽいか */
 function is_similar_article(array $a, array $b): bool
 {
+    global $lang;
     if ($a['url'] === $b['url']) {
         return true;
     }
-    // タイトルの書き出しが同じ
-    if (mb_substr($a['title'], 0, 8) === mb_substr($b['title'], 0, 8)) {
+    // タイトルの書き出しが同じ（英語は1文字の情報が少ないので長めに比べる。8文字だと「Box Offi」で別の記事までまとまる）
+    $head = $lang === 'en' ? 20 : 8;
+    if (mb_substr($a['title'], 0, $head) === mb_substr($b['title'], 0, $head)) {
         return true;
     }
     // タイトル・説明文が 3 割以上似ている
@@ -114,10 +132,10 @@ $json = json_encode(['status' => 'ok', 'totalResults' => count($articles), 'arti
 
 // 記事が取れたときだけ保存する
 if ($articles) {
-    if (!is_dir(dirname(NEWS_CACHE_FILE))) {
-        mkdir(dirname(NEWS_CACHE_FILE), 0775, true);
+    if (!is_dir(dirname($newsCacheFile))) {
+        mkdir(dirname($newsCacheFile), 0775, true);
     }
-    file_put_contents(NEWS_CACHE_FILE, $json, LOCK_EX);
+    file_put_contents($newsCacheFile, $json, LOCK_EX);
 }
 
 header('X-Cache: MISS');

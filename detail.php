@@ -1,5 +1,6 @@
 <?php
-$pageTitle = '映画詳細'; // 映画の情報を読み込んだら、js/pages/detail/main.js が映画の題名に変える
+require_once __DIR__ . '/includes/bootstrap.php'; // 下の t()（言語ごとの文言）を使うため先に読み込む
+$pageTitle = t('detail.title'); // 映画の情報を読み込んだら、js/pages/detail/main.js が映画の題名に変える
 $pageCss   = ['detail'];
 $pageJs    = ['detail/main'];
 require __DIR__ . '/partials/head.php';

@@ -25,101 +25,32 @@ require __DIR__ . '/partials/header.php';
 
     <!-- 都道府県から探す（ボタンを押すと、その都道府県の映画館の一覧が開く。js/pages/theaters.js） -->
     <div class="region-container">
-        <!-- 北海道 -->
+        <?php
+        // 地方 => [日本語の名前, 英語の名前, [データの目印（api/theaters.php に送る正式な名前） => [日本語の表示, 英語の表示]]]
+        // 目印は英語表示でも日本語のまま（データベースの映画館は日本語の都道府県名で入っている）
+        $regions = [
+            ['北海道', 'Hokkaido', ['北海道' => ['北海道', 'Hokkaido']]],
+            ['東北', 'Tohoku', ['青森県' => ['青森', 'Aomori'], '岩手県' => ['岩手', 'Iwate'], '宮城県' => ['宮城', 'Miyagi'], '秋田県' => ['秋田', 'Akita'], '山形県' => ['山形', 'Yamagata'], '福島県' => ['福島', 'Fukushima']]],
+            ['関東', 'Kanto', ['東京都' => ['東京', 'Tokyo'], '神奈川県' => ['神奈川', 'Kanagawa'], '埼玉県' => ['埼玉', 'Saitama'], '千葉県' => ['千葉', 'Chiba'], '茨城県' => ['茨城', 'Ibaraki'], '栃木県' => ['栃木', 'Tochigi'], '群馬県' => ['群馬', 'Gunma']]],
+            ['甲信越・北陸', 'Koshinetsu & Hokuriku', ['新潟県' => ['新潟', 'Niigata'], '長野県' => ['長野', 'Nagano'], '山梨県' => ['山梨', 'Yamanashi'], '富山県' => ['富山', 'Toyama'], '石川県' => ['石川', 'Ishikawa'], '福井県' => ['福井', 'Fukui']]],
+            ['東海', 'Tokai', ['愛知県' => ['愛知', 'Aichi'], '岐阜県' => ['岐阜', 'Gifu'], '三重県' => ['三重', 'Mie'], '静岡県' => ['静岡', 'Shizuoka']]],
+            ['近畿', 'Kinki', ['大阪府' => ['大阪', 'Osaka'], '兵庫県' => ['兵庫', 'Hyogo'], '京都府' => ['京都', 'Kyoto'], '滋賀県' => ['滋賀', 'Shiga'], '奈良県' => ['奈良', 'Nara'], '和歌山県' => ['和歌山', 'Wakayama']]],
+            ['中国・四国', 'Chugoku & Shikoku', ['広島県' => ['広島', 'Hiroshima'], '岡山県' => ['岡山', 'Okayama'], '鳥取県' => ['鳥取', 'Tottori'], '島根県' => ['島根', 'Shimane'], '山口県' => ['山口', 'Yamaguchi'], '香川県' => ['香川', 'Kagawa'], '徳島県' => ['徳島', 'Tokushima'], '愛媛県' => ['愛媛', 'Ehime'], '高知県' => ['高知', 'Kochi']]],
+            ['九州・沖縄', 'Kyushu & Okinawa', ['福岡県' => ['福岡', 'Fukuoka'], '佐賀県' => ['佐賀', 'Saga'], '長崎県' => ['長崎', 'Nagasaki'], '熊本県' => ['熊本', 'Kumamoto'], '大分県' => ['大分', 'Oita'], '宮崎県' => ['宮崎', 'Miyazaki'], '鹿児島県' => ['鹿児島', 'Kagoshima'], '沖縄県' => ['沖縄', 'Okinawa']]],
+        ];
+        $isEn = $lang === 'en';
+        foreach ($regions as [$regionJa, $regionEn, $prefs]):
+        ?>
         <div class="region-group">
-            <h2 class="region-title">北海道</h2>
+            <h2 class="region-title"><?= h($isEn ? $regionEn : $regionJa) ?></h2>
             <div class="pref-list">
-                <button type="button" class="pref-btn" data-pref="北海道">北海道</button>
+                <?php foreach ($prefs as $pref => [$labelJa, $labelEn]): ?>
+                    <!-- data-label：一覧の見出しなどに出す名前（日本語は「東京都」のような正式な名前） -->
+                    <button type="button" class="pref-btn" data-pref="<?= h($pref) ?>" data-label="<?= h($isEn ? $labelEn : $pref) ?>"><?= h($isEn ? $labelEn : $labelJa) ?></button>
+                <?php endforeach; ?>
             </div>
         </div>
-        <!-- 東北 -->
-        <div class="region-group">
-            <h2 class="region-title">東北</h2>
-            <div class="pref-list">
-                <button type="button" class="pref-btn" data-pref="青森県">青森</button>
-                <button type="button" class="pref-btn" data-pref="岩手県">岩手</button>
-                <button type="button" class="pref-btn" data-pref="宮城県">宮城</button>
-                <button type="button" class="pref-btn" data-pref="秋田県">秋田</button>
-                <button type="button" class="pref-btn" data-pref="山形県">山形</button>
-                <button type="button" class="pref-btn" data-pref="福島県">福島</button>
-            </div>
-        </div>
-        <!-- 関東 -->
-        <div class="region-group">
-            <h2 class="region-title">関東</h2>
-            <div class="pref-list">
-                <button type="button" class="pref-btn" data-pref="東京都">東京</button>
-                <button type="button" class="pref-btn" data-pref="神奈川県">神奈川</button>
-                <button type="button" class="pref-btn" data-pref="埼玉県">埼玉</button>
-                <button type="button" class="pref-btn" data-pref="千葉県">千葉</button>
-                <button type="button" class="pref-btn" data-pref="茨城県">茨城</button>
-                <button type="button" class="pref-btn" data-pref="栃木県">栃木</button>
-                <button type="button" class="pref-btn" data-pref="群馬県">群馬</button>
-            </div>
-        </div>
-        <!-- 甲信越・北陸 -->
-        <div class="region-group">
-            <h2 class="region-title">甲信越・北陸</h2>
-            <div class="pref-list">
-                <button type="button" class="pref-btn" data-pref="新潟県">新潟</button>
-                <button type="button" class="pref-btn" data-pref="長野県">長野</button>
-                <button type="button" class="pref-btn" data-pref="山梨県">山梨</button>
-                <button type="button" class="pref-btn" data-pref="富山県">富山</button>
-                <button type="button" class="pref-btn" data-pref="石川県">石川</button>
-                <button type="button" class="pref-btn" data-pref="福井県">福井</button>
-            </div>
-        </div>
-        <!-- 東海 -->
-        <div class="region-group">
-            <h2 class="region-title">東海</h2>
-            <div class="pref-list">
-                <button type="button" class="pref-btn" data-pref="愛知県">愛知</button>
-                <button type="button" class="pref-btn" data-pref="岐阜県">岐阜</button>
-                <button type="button" class="pref-btn" data-pref="三重県">三重</button>
-                <button type="button" class="pref-btn" data-pref="静岡県">静岡</button>
-            </div>
-        </div>
-        <!-- 近畿 -->
-        <div class="region-group">
-            <h2 class="region-title">近畿</h2>
-            <div class="pref-list">
-                <button type="button" class="pref-btn" data-pref="大阪府">大阪</button>
-                <button type="button" class="pref-btn" data-pref="兵庫県">兵庫</button>
-                <button type="button" class="pref-btn" data-pref="京都府">京都</button>
-                <button type="button" class="pref-btn" data-pref="滋賀県">滋賀</button>
-                <button type="button" class="pref-btn" data-pref="奈良県">奈良</button>
-                <button type="button" class="pref-btn" data-pref="和歌山県">和歌山</button>
-            </div>
-        </div>
-        <!-- 中・四国 -->
-        <div class="region-group">
-            <h2 class="region-title">中国・四国</h2>
-            <div class="pref-list">
-                <button type="button" class="pref-btn" data-pref="広島県">広島</button>
-                <button type="button" class="pref-btn" data-pref="岡山県">岡山</button>
-                <button type="button" class="pref-btn" data-pref="鳥取県">鳥取</button>
-                <button type="button" class="pref-btn" data-pref="島根県">島根</button>
-                <button type="button" class="pref-btn" data-pref="山口県">山口</button>
-                <button type="button" class="pref-btn" data-pref="香川県">香川</button>
-                <button type="button" class="pref-btn" data-pref="徳島県">徳島</button>
-                <button type="button" class="pref-btn" data-pref="愛媛県">愛媛</button>
-                <button type="button" class="pref-btn" data-pref="高知県">高知</button>
-            </div>
-        </div>
-        <!-- 九州・沖縄 -->
-        <div class="region-group">
-            <h2 class="region-title">九州・沖縄</h2>
-            <div class="pref-list">
-                <button type="button" class="pref-btn" data-pref="福岡県">福岡</button>
-                <button type="button" class="pref-btn" data-pref="佐賀県">佐賀</button>
-                <button type="button" class="pref-btn" data-pref="長崎県">長崎</button>
-                <button type="button" class="pref-btn" data-pref="熊本県">熊本</button>
-                <button type="button" class="pref-btn" data-pref="大分県">大分</button>
-                <button type="button" class="pref-btn" data-pref="宮崎県">宮崎</button>
-                <button type="button" class="pref-btn" data-pref="鹿児島県">鹿児島</button>
-                <button type="button" class="pref-btn" data-pref="沖縄県">沖縄</button>
-            </div>
-        </div>
+        <?php endforeach; ?>
     </div>
 
     <!-- 主要映画館リンク -->
@@ -134,12 +65,12 @@ require __DIR__ . '/partials/header.php';
         <div class="chains-grid">
             <a href="https://109cinemas.net/imax/" target="_blank" rel="noopener" class="chain-link">IMAX</a>
             <a href="https://www.unitedcinemas.jp/4dx/" target="_blank" rel="noopener" class="chain-link">4DX</a>
-            <a href="https://www.smt-cinema.com/dolby/" target="_blank" rel="noopener" class="chain-link">ドルビーシネマ</a>
-            <a href="https://www.unitedcinemas.jp/screenx/" target="_blank" rel="noopener" class="chain-link">スクリーンX</a>
+            <a href="https://www.smt-cinema.com/dolby/" target="_blank" rel="noopener" class="chain-link"><?= $isEn ? 'Dolby Cinema' : 'ドルビーシネマ' ?></a>
+            <a href="https://www.unitedcinemas.jp/screenx/" target="_blank" rel="noopener" class="chain-link"><?= $isEn ? 'ScreenX' : 'スクリーンX' ?></a>
             <a href="https://www.tohotheater.jp/service/mx4d/" target="_blank" rel="noopener" class="chain-link">MX4D</a>
             <a href="https://www.tohotheater.jp/service/tcx_dolbyatmos/" target="_blank" rel="noopener" class="chain-link">TCX</a>
-            <a href="https://www.aeoncinema.com/facility/ultira/" target="_blank" rel="noopener" class="chain-link">ウルティラ</a>
-            <a href="https://www.cinemasunshine.co.jp/pages/bestia/" target="_blank" rel="noopener" class="chain-link">ベスティア</a>
+            <a href="https://www.aeoncinema.com/facility/ultira/" target="_blank" rel="noopener" class="chain-link"><?= $isEn ? 'ULTIRA' : 'ウルティラ' ?></a>
+            <a href="https://www.cinemasunshine.co.jp/pages/bestia/" target="_blank" rel="noopener" class="chain-link"><?= $isEn ? 'BESTIA' : 'ベスティア' ?></a>
         </div>
     </div>
 

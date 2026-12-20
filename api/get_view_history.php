@@ -15,5 +15,5 @@ try {
     $stmt->execute([$userId]);
     json_response(['logged_in' => true, 'history' => array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN))]);
 } catch (PDOException $e) {
-    json_error('取得に失敗しました', 500, $e);
+    json_error(t('api.loadFailed'), 500, $e);
 }

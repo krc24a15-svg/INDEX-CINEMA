@@ -1,5 +1,6 @@
 <?php
-$pageTitle = 'プライバシーポリシー';
+require_once __DIR__ . '/includes/bootstrap.php'; // 下の t()（言語ごとの文言）を使うため先に読み込む
+$pageTitle = t('footer.privacy');
 $pageCss   = ['vertical_bg', 'document'];
 $bodyClass = 'doc-privacy';
 $pageJs    = ['simple-pages'];
@@ -13,7 +14,7 @@ require __DIR__ . '/partials/header.php';
 
     <?php require __DIR__ . '/partials/back-link.php'; ?>
 
-    <h1 id="pageTitle" data-tag="PRIVACY" style="text-align: center; margin-top: 10px; --neon-curr: var(--neon-pink);">プライバシーポリシー</h1>
+    <h1 id="pageTitle" data-tag="PRIVACY" style="text-align: center; margin-top: 10px; --neon-curr: var(--neon-pink);"><?= h(t('footer.privacy')) ?></h1>
 
     <div class="container">
         <h2>1. 個人情報の収集について</h2>
