@@ -146,25 +146,6 @@
   white-space: nowrap;
 }
 
-.to-top {
-  padding: 8px 14px;
-  color: var(--neon-blue);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: bold;
-  background: transparent;
-  border: 1px solid rgba(0, 243, 255, 0.5);
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.to-top:hover,
-.to-top:focus-visible {
-  color: #000;
-  background: var(--neon-blue);
-  box-shadow: 0 0 12px var(--neon-blue);
-}
-
 /* ===== スマホ：ロゴを上に、その下に「探す」と「サイトについて」を2列で ===== */
 @media (max-width: 700px) {
   .footer {
@@ -198,10 +179,6 @@
 
   .tmdb-credit {
     flex-basis: auto;
-  }
-
-  .to-top {
-    min-height: 44px;
   }
 }
 

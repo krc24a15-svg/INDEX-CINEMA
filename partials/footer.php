@@ -48,7 +48,6 @@
         </p>
         <!-- 年は今年を自動で入れる（年が変わっても書き換えなくてよいように） -->
         <p class="copyright">© <?= date('Y') ?> INDEX CINEMA. All Rights Reserved.</p>
-        <button type="button" class="to-top" id="toTop"><span aria-hidden="true">↑</span> <?= h(t('footer.toTop')) ?></button>
     </div>
 </footer>
 
