@@ -24,10 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($nickname === '') {
         $errors[] = t('profile.errNickname');
     } elseif (mb_strlen($nickname) > NICKNAME_MAX_LENGTH) {
-        $errors[] = sprintf(t('profile.errNicknameLength'), NICKNAME_MAX_LENGTH);
+        $errors[] = t('profile.errNicknameLength', NICKNAME_MAX_LENGTH);
     }
     if (mb_strlen($bio) > BIO_MAX_LENGTH) {
-        $errors[] = sprintf(t('profile.errBioLength'), BIO_MAX_LENGTH);
+        $errors[] = t('profile.errBioLength', BIO_MAX_LENGTH);
     }
 
     // 画像アップロード（選ばれたときだけ）
@@ -81,7 +81,7 @@ require __DIR__ . '/partials/header.php';
         <?php endif; ?>
         <?php if (empty($user['nickname'])): ?>
             <div class="welcome-msg">
-                <h3><?= h(sprintf(t('account.welcome'), $user['username'])) ?></h3>
+                <h3><?= h(t('account.welcome', $user['username'])) ?></h3>
                 <p><?= h(t('account.firstSetup')) ?></p>
             </div>
         <?php endif; ?>

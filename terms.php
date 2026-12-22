@@ -17,7 +17,7 @@ require __DIR__ . '/partials/header.php';
     <h1 id="pageTitle" data-tag="TERMS" style="text-align: center; margin-top: 10px;"><?= h(t('footer.terms')) ?></h1>
 
     <div class="container">
-        <?php if ($lang === 'en'): ?>
+        <?php /* 日本語以外は英語版を出す */ if ($lang !== 'ja'): ?>
         <!-- 英語版（内容は下の日本語版と同じ。日本語版を正とする） -->
         <h2>Article 1 (Scope)</h2>
         <p>These Terms apply to all matters between users and INDEX CINEMA (the "Site") concerning the use of the Site.</p>

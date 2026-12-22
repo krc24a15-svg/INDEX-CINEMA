@@ -1,7 +1,7 @@
 // =============================================================
 // お気に入り（favorites.php）/ 後で見る（watch_later.php）
 // =============================================================
-// 2つのページは「どのAPIを使うか」と「文言」が違うだけなので、1つのファイルで動かす。
+// 2つのページは「どのAPIを使うか」と「文言」が違うだけなので、1つのファイルで動かす（文言は lang/〇〇.json）。
 // どちらのページかは <body data-list="favorites"> のように PHP 側で指定する。
 //
 //   ・映画の情報は 40本ずつまとめて取る（api/movie_details.php）。
@@ -9,7 +9,7 @@
 //   ・カードの「✕ 外す」でリストから外せる。押し間違えても「元に戻す」でその場で戻せる。
 
 import { setText } from "../core/utils.js";
-import { pickLang } from "../core/lang.js";
+import { section } from "../core/lang.js";
 import { getMovieDetails } from "../core/tmdb.js";
 import { getJson, postJson } from "../core/api.js";
 import { getUserLists } from "../core/user-lists.js";
@@ -25,16 +25,6 @@ const PAGES = {
         remove: "api/remove_favorite.php",
         key: "favorites",
         mark: "is-favorite", // カードの♡の印
-        texts: {
-            ja: {
-                pageTitle: "お気に入り映画", loginReq: "お気に入り機能を利用するにはログインが必要です。",
-                empty: "お気に入りに登録された映画はありません。", removeLabel: title => `「${title}」をお気に入りから外す`,
-            },
-            en: {
-                pageTitle: "Your Favorites", loginReq: "Login is required to use the favorite function.",
-                empty: "No favorite movies found.", removeLabel: title => `Remove "${title}" from Favorites`,
-            },
-        },
     },
     watch_later: {
         api: "api/get_watch_later.php",
@@ -42,37 +32,6 @@ const PAGES = {
         remove: "api/remove_watch_later.php",
         key: "watch_later",
         mark: "is-watch-later", // カードのしおりの印
-        texts: {
-            ja: {
-                pageTitle: "後で見る映画", loginReq: "後で見る機能を利用するにはログインが必要です。",
-                empty: "後で見るに登録された映画はありません。", removeLabel: title => `「${title}」を後で見るから外す`,
-            },
-            en: {
-                pageTitle: "Watch Later", loginReq: "Login is required to use Watch Later.",
-                empty: "No movies added to Watch Later.", removeLabel: title => `Remove "${title}" from Watch Later`,
-            },
-        },
-    },
-};
-
-const COMMON_TEXTS = {
-    ja: {
-        login: "ログイン", loading: "読み込み中...", more: "もっと見る", releaseDate: "公開日", noDate: "未定",
-        count: n => `全${n}本`,
-        readError: "読み込みエラーが発生しました。",
-        moreError: "読み込めませんでした。もう一度「もっと見る」を押してください。",
-        failed: n => `${n}本の映画は、情報を読み込めなかったため表示していません。`,
-        remove: "✕ 外す", removed: "外しました", undo: "元に戻す",
-        actionError: "うまくいきませんでした。時間をおいてもう一度お試しください。",
-    },
-    en: {
-        login: "Login", loading: "Loading...", more: "Show more", releaseDate: "Release Date", noDate: "TBA",
-        count: n => `${n} movie${n === 1 ? "" : "s"}`,
-        readError: "Failed to load movies.",
-        moreError: "Could not load. Please press \"Show more\" again.",
-        failed: n => `${n} movie(s) could not be loaded and are not shown.`,
-        remove: "✕ Remove", removed: "Removed", undo: "Undo",
-        actionError: "Something went wrong. Please try again later.",
     },
 };
 
@@ -84,7 +43,8 @@ const failedMessage = document.getElementById("failedMessage");
 const countText = document.getElementById("listCount");
 const moreButton = document.getElementById("loadMoreBtn");
 
-const t = { ...pickLang(COMMON_TEXTS), ...pickLang(page?.texts ?? {}) };
+// 共通の言葉（辞書の js.myList.〇〇）と、ページごとの言葉（js.myList.favorites.〇〇 など）
+const t = { ...section("myList"), ...section(`myList.${document.body.dataset.list}`) };
 
 /** 登録している映画のID（新しく登録した順）・何本目まで表示したか・読み込めなかった本数 */
 let ids = [];

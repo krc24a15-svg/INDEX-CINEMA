@@ -10,7 +10,7 @@
 // ページの上には「よく検索されているキーワード」（api/get_search_ranking.php）を出す。
 
 import { escapeHtml, hiraToKata, yearOf } from "../core/utils.js";
-import { apiLang, pickLang } from "../core/lang.js";
+import { apiLang, section } from "../core/lang.js";
 import { tmdb, imageUrl } from "../core/tmdb.js";
 import { getJson } from "../core/api.js";
 import { getUserLists } from "../core/user-lists.js";
@@ -31,44 +31,7 @@ const query = container?.dataset.query || "";
 const type = container?.dataset.type === "person" ? "person" : "movie";
 const language = apiLang();
 
-const t = pickLang({
-    ja: {
-        title: q => `「${q}」の検索結果`,
-        noQuery: "検索",
-        enterKeyword: "キーワードを入力するか、よく検索されているキーワードから選んでください。",
-        searching: "検索中... // SEARCHING...",
-        noResults: "検索結果が見つかりませんでした",
-        tryAnother: "別のキーワードで試してみてください",
-        tryPerson: "人物の名前なら「人物」タブで探せます",
-        tryMovie: "映画のタイトルなら「作品」タブで探せます",
-        error: "エラーが発生しました",
-        tabMovie: "作品", tabPerson: "人物",
-        ranking: "よく検索されているキーワード", period: days => `（${days}日間）`,
-        peopleCount: n => `${n}人`,
-        placeholderMovie: "映画のタイトル・俳優・監督で探す",
-        placeholderPerson: "俳優・監督の名前で探す",
-        knownFor: "代表作",
-        people: "人物",
-    },
-    en: {
-        title: q => `Results for "${q}"`,
-        noQuery: "Search",
-        enterKeyword: "Type a keyword, or pick one of the popular searches.",
-        searching: "Searching...",
-        noResults: "No results found",
-        tryAnother: "Try another keyword",
-        tryPerson: "Looking for a person? Try the People tab",
-        tryMovie: "Looking for a movie? Try the Movies tab",
-        error: "Something went wrong",
-        tabMovie: "Movies", tabPerson: "People",
-        ranking: "Popular searches", period: days => ` (${days} days)`,
-        peopleCount: n => `${n}`,
-        placeholderMovie: "Search by title, actor or director",
-        placeholderPerson: "Search by actor or director name",
-        knownFor: "Known for",
-        people: "People",
-    },
-});
+const t = section("search");
 
 updatePageText();
 loadRanking();

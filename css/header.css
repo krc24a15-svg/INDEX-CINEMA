@@ -341,34 +341,49 @@
 }
 
 /* 言語切り替えスイッチ */
-.lang-switch {
+/* 言語メニュー（地球のマーク＋選択メニュー）。並ぶ言語は lang/ の辞書ファイルから */
+.lang-select {
+    position: relative;
     display: flex;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    overflow: hidden;
+    align-items: center;
     margin-left: 20px;
     height: 38px;
 }
-.lang-btn {
-    border: none;
-    padding: 0 15px;
-    cursor: pointer;
+.lang-select .fa-globe {
+    position: absolute;
+    left: 12px;
+    color: var(--neon-blue);
+    pointer-events: none; /* マークを押してもメニューが開くように */
+}
+.lang-select select {
+    height: 100%;
+    padding: 0 34px 0 36px;
+    color: #fff;
+    font: inherit;
     font-size: 14px;
     font-weight: bold;
     background: rgba(0, 0, 0, 0.5);
-    color: #ccc;
-    transition: all 0.3s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    appearance: none;
+    /* 右端の ▼（appearance: none で消えるので、自分で描く） */
+    background-image: linear-gradient(45deg, transparent 50%, #ccc 50%), linear-gradient(135deg, #ccc 50%, transparent 50%);
+    background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    transition: border-color 0.3s, box-shadow 0.3s;
 }
-.lang-btn.active {
-    background: #fff;
-    color: #000;
+.lang-select select:hover,
+.lang-select select:focus-visible {
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 8px rgba(0, 243, 255, 0.5);
+    outline: none;
 }
-.lang-btn:hover:not(.active) {
-    background: rgba(255, 255, 255, 0.2);
+/* 開いたメニューの中（OS の部品なので、読める色だけそろえる） */
+.lang-select option {
     color: #fff;
+    background: #0b0f1a;
 }
 
 /* ===== ロゴ（トップへのリンク） ===== */
@@ -388,7 +403,7 @@ a.logo {
 /* ボタンの文字は折り返さない（狭い画面で「ログイ／ン」のように割れていた） */
 .header .login-btn,
 .category-btn,
-.lang-btn {
+.lang-select select {
     white-space: nowrap;
 }
 
@@ -404,7 +419,7 @@ a.logo {
     .search-input {
         width: 200px;
     }
-    .lang-switch {
+    .lang-select {
         margin-left: 0;
     }
     .header .login-btn,
@@ -479,11 +494,11 @@ a.logo {
         min-width: 0;
     }
     .category-btn,
-    .lang-switch {
+    .lang-select {
         flex: 1 1 0;
         min-height: 44px;
     }
-    .lang-btn {
+    .lang-select select {
         flex: 1;
     }
 }

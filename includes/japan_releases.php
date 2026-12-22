@@ -15,12 +15,12 @@
  */
 require_once __DIR__ . '/tmdb.php';
 require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/lang.php';
 
 const JAPAN_LIST_CACHE_TTL = 6 * 3600;   // 一覧の結果を「新しい」とみなす時間
 const JAPAN_LIST_STALE_MAX = 7 * 86400;  // 期限切れでも、これより新しければすぐ返して裏で作り直す
 const JAPAN_RELEASE_DATES_TTL = 86400;   // 作品ごとの公開日を保存しておく時間
 const JAPAN_PARALLEL = 20;               // TMDB へ同時に送る数（多すぎると TMDB の回数制限にかかる）
-const JAPAN_LANGUAGES = ['ja-JP', 'en-US'];
 
 /** エラーをJSONで返して終了 */
 function japan_fail(int $status, string $message): never
@@ -50,7 +50,8 @@ function japan_list_endpoint(string $name, callable $build): never
         japan_fail(403, 'Forbidden');
     }
     $language = $_GET['language'] ?? 'ja-JP';
-    if (!in_array($language, JAPAN_LANGUAGES, true)) {
+    // 受け付ける言語は lang/ の辞書ファイルの言語だけ（でたらめな値で保存データを増やされないように）
+    if (!in_array($language, tmdb_languages(), true)) {
         japan_fail(400, 'Unsupported language');
     }
 

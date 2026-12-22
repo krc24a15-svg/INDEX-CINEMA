@@ -11,7 +11,7 @@ if ($query !== '' && (int) ($_GET['page'] ?? 1) <= 1) {
     record_search_keyword($pdo, $query);
 }
 
-$pageTitle = $query !== '' ? sprintf(t('search.title'), $query) : t('search.titleEmpty');
+$pageTitle = $query !== '' ? t('search.title', $query) : t('search.titleEmpty');
 $pageCss   = ['search'];
 $pageJs    = ['search'];
 $bodyClass = 'page-search cyberpunk-bg';
@@ -41,7 +41,7 @@ require __DIR__ . '/partials/header.php';
 
     <!-- よく検索されているキーワード（api/get_search_ranking.php）。押すとそのキーワードで検索する -->
     <section class="search-ranking" id="searchRanking" hidden>
-        <h2 class="search-ranking-title"><i class="fa-solid fa-fire"></i> <span id="text-ranking"><?= h(t('search.ranking')) ?></span><small id="text-ranking-period"><?= h(sprintf(t('search.period'), 7)) ?></small></h2>
+        <h2 class="search-ranking-title"><i class="fa-solid fa-fire"></i> <span id="text-ranking"><?= h(t('search.ranking')) ?></span><small id="text-ranking-period"><?= h(t('search.period', 7)) ?></small></h2>
         <ol class="search-ranking-list" id="searchRankingList"></ol>
     </section>
 

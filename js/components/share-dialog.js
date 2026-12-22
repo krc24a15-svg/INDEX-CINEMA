@@ -3,28 +3,17 @@
 // =============================================================
 //   openShareDialog({ type: "movie", title: "ダークナイト", url, image })
 //
-//   ・投稿する文章はテンプレート（js/data/share-templates.js）から作り、入力欄で書き換えられる
+//   ・投稿する文章はひな形（lang/〇〇.json の js.share）から作り、入力欄で書き換えられる
 //   ・X / LINE / Facebook の投稿画面を開く・リンクをコピーする
 //   ・スマホでは「その他のアプリ」で、スマホ本体の共有メニュー（Instagram など）も使える
 //
 // 画面の枠はブラウザに最初からある <dialog> を使う。
 // Esc で閉じる・後ろのページを操作できなくする、といった動きをブラウザが正しく用意してくれる。
 
-import { pickLang } from "../core/lang.js";
+import { section } from "../core/lang.js";
 import { SHARE_SERVICES, canUseNativeShare, copyText, shareText, shareWithDevice } from "../core/share.js";
 
-const t = pickLang({
-    ja: {
-        heading: "シェアする", close: "閉じる", textLabel: "投稿する文章（書き換えられます）",
-        copy: "リンクをコピー", copied: "リンクをコピーしました。", copyFailed: "コピーできませんでした。選んだ状態のリンクを Ctrl+C（スマホは長押し）でコピーしてください。", urlLabel: "シェアするリンク",
-        more: "その他のアプリ", facebookNote: "Facebook にはリンクだけが付きます（文章は投稿画面で入力します）。",
-    },
-    en: {
-        heading: "Share", close: "Close", textLabel: "Message (you can edit it)",
-        copy: "Copy link", copied: "Link copied.", copyFailed: "Could not copy. The link is selected: press Ctrl+C (or long-press on a phone).", urlLabel: "Link to share",
-        more: "More apps", facebookNote: "Facebook only receives the link (type your message on Facebook).",
-    },
-});
+const t = section("shareDialog");
 
 let dialog = null;
 let parts = null;

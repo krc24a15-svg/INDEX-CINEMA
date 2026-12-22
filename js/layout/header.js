@@ -6,7 +6,7 @@
 
 import { escapeHtml, hiraToKata } from "../core/utils.js";
 import { tmdb, imageUrl } from "../core/tmdb.js";
-import { apiLang, getLang, pickLang, setLang, syncLangCookie } from "../core/lang.js";
+import { apiLang, getLang, section, setLang, syncLangCookie } from "../core/lang.js";
 import { readSearchHistory, removeSearchHistory, saveSearchHistory } from "../core/search-history.js";
 import { isSearchablePerson } from "../data/crew-jobs.js";
 
@@ -35,16 +35,15 @@ function initImageFallbacks() {
     });
 }
 
+/** ヘッダーの言語メニュー（partials/header.php の #langSelect）。選んだら保存して、その言語で読み込み直す */
 function initLangSwitch() {
-    const current = getLang();
-    for (const lang of ["ja", "en"]) {
-        document.getElementById(`lang-${lang}`)?.addEventListener("click", () => {
-            if (current !== lang) {
-                setLang(lang);
-                location.reload();
-            }
-        });
-    }
+    const select = document.getElementById("langSelect");
+    select?.addEventListener("change", () => {
+        if (select.value !== getLang()) {
+            setLang(select.value);
+            location.reload();
+        }
+    });
 }
 
 function initMenu() {
@@ -122,18 +121,7 @@ function initUserMenu() {
 // Enter・🔍：検索結果のページへ（履歴への保存は、検索結果のページを開いたときに行う）
 
 function suggestTexts() {
-    return pickLang({
-        ja: {
-            history: "最近の検索", ranking: "よく検索されているキーワード", movies: "作品", people: "人物",
-            notFound: "見つかりませんでした", searchAll: q => `「${q}」をすべての結果から探す`,
-            empty: "検索ワードを入力してください", unknownYear: "不明", remove: "履歴から消す",
-        },
-        en: {
-            history: "Recent searches", ranking: "Popular searches", movies: "Movies", people: "People",
-            notFound: "No matches", searchAll: q => `See all results for "${q}"`,
-            empty: "Please enter a keyword", unknownYear: "N/A", remove: "Remove from history",
-        },
-    });
+    return section("suggest");
 }
 
 function goToSearch(query, type = "movie") {

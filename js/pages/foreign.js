@@ -4,7 +4,7 @@
 // 国のボタン（アメリカ・イギリス…）か「その他」から国を選び、その国で作られた映画を人気順に表示する。
 
 import { escapeHtml, setText } from "../core/utils.js";
-import { apiLang, getLang, pickLang } from "../core/lang.js";
+import { apiLang, getLang, section } from "../core/lang.js";
 import { tmdb, withoutAdult } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { createMovieCard, scoreLine, showCards, showMessage } from "../components/movie-card.js";
@@ -35,18 +35,7 @@ const countryTabs = document.getElementById("countryTabs");
 const modal = document.getElementById("countryModal");
 const overlay = document.getElementById("modalOverlay");
 
-const t = pickLang({
-    ja: {
-        pageTitle: "世界の映画を探す", other: "その他", otherWith: name => `その他：${name}`,
-        modalTitle: "その他の国から選ぶ", close: "閉じる", loading: "読み込み中...",
-        empty: "該当する作品が見つかりませんでした。", error: "読み込みに失敗しました。",
-    },
-    en: {
-        pageTitle: "Explore World Cinema", other: "Other", otherWith: name => `Other: ${name}`,
-        modalTitle: "Select Other Country", close: "Close", loading: "Loading...",
-        empty: "No movies found.", error: "Failed to load.",
-    },
-});
+const t = section("foreign");
 
 /** "US" → "アメリカ合衆国" ではなく短い名前にしたい国だけ、ここで決める */
 const SHORT_NAMES = {

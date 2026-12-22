@@ -11,7 +11,7 @@
 //     （成人向けは TMDB の include_adult=false で除く。ライブ映像などは評価が少なく下の方に並ぶ）
 
 import { setText, formatSlashDate } from "../core/utils.js";
-import { apiLang, pickLang } from "../core/lang.js";
+import { apiLang, section } from "../core/lang.js";
 import { tmdb, withoutAdult } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { sortByWeightedScore } from "../core/rating.js";
@@ -37,18 +37,7 @@ const regionTabs = document.getElementById("regionTabs");
 /** 並べ替え済みの作品（年・邦画洋画・言語ごとに1回だけ作る） */
 const cache = new Map();
 
-const t = pickLang({
-    ja: {
-        pageTitle: "公開年別映画", labelYearSelect: "年を選択:", year: y => `${y}年`,
-        tabJP: "邦画", tabWorld: "洋画", loading: "読み込み中...",
-        empty: "該当する映画がありません。", error: "読み込みに失敗しました。",
-    },
-    en: {
-        pageTitle: "Movies by Year", labelYearSelect: "Select Year:", year: y => String(y),
-        tabJP: "Japanese", tabWorld: "International", loading: "Loading...",
-        empty: "No movies found.", error: "Failed to load.",
-    },
-});
+const t = section("year");
 
 initYearSelect();
 initRegionTabs();

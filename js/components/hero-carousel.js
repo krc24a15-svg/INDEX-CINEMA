@@ -10,7 +10,7 @@
 //   ・「動きを減らす」設定の人には自動で切り替えない
 
 import { escapeHtml, formatSlashDate } from "../core/utils.js";
-import { pickLang } from "../core/lang.js";
+import { section } from "../core/lang.js";
 import { imageUrl } from "../core/tmdb.js";
 import { getNowShowing } from "../core/now-showing.js";
 
@@ -19,26 +19,7 @@ const INTERVAL_MS = 7000;
 const SWIPE_MIN_PX = 40;
 
 function texts() {
-    return pickLang({
-        ja: {
-            kicker: "上映中 // NOW SHOWING",
-            released: date => `${date} 公開`,
-            detail: "詳細を見る",
-            theaters: "映画館を探す",
-            noOverview: "あらすじはまだ登録されていません。",
-            slideLabel: (i, n) => `${n}作品中 ${i}作品目`,
-            goTo: i => `${i}作品目を表示`,
-        },
-        en: {
-            kicker: "NOW SHOWING",
-            released: date => `Released ${date}`,
-            detail: "View details",
-            theaters: "Find theaters",
-            noOverview: "No synopsis yet.",
-            slideLabel: (i, n) => `${i} of ${n}`,
-            goTo: i => `Show slide ${i}`,
-        },
-    });
+    return section("hero");
 }
 
 /**

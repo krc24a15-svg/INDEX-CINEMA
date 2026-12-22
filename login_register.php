@@ -80,7 +80,7 @@ if ($action === 'register') {
     if ($password === '') {
         $errors['password'] = t('login.errPassword');
     } elseif (strlen($password) < PASSWORD_MIN_LENGTH || strlen($password) > PASSWORD_MAX_LENGTH) {
-        $errors['password'] = sprintf(t('login.errPasswordLength'), PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH);
+        $errors['password'] = t('login.errPasswordLength', PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH);
     }
 
     if ($password2 === '') {
@@ -190,7 +190,7 @@ require __DIR__ . '/partials/head.php';
                 <div class="form-group">
                     <label for="registerPassword"><?= h(t('login.password')) ?></label>
                     <div class="password-wrapper">
-                        <input type="password" id="registerPassword" name="password" autocomplete="new-password" placeholder="<?= h(sprintf(t('login.passwordHint'), PASSWORD_MIN_LENGTH)) ?>">
+                        <input type="password" id="registerPassword" name="password" autocomplete="new-password" placeholder="<?= h(t('login.passwordHint', PASSWORD_MIN_LENGTH)) ?>">
                         <button type="button" class="password-toggle" aria-label="<?= h(t('login.showPassword')) ?>" aria-pressed="false">👁</button>
                     </div>
                     <?php if ($errors['password']): ?>
@@ -201,7 +201,7 @@ require __DIR__ . '/partials/head.php';
                 <div class="form-group">
                     <label for="registerPassword2"><?= h(t('login.password2')) ?></label>
                     <div class="password-wrapper">
-                        <input type="password" id="registerPassword2" name="password2" autocomplete="new-password" placeholder="<?= h(sprintf(t('login.passwordHint'), PASSWORD_MIN_LENGTH)) ?>">
+                        <input type="password" id="registerPassword2" name="password2" autocomplete="new-password" placeholder="<?= h(t('login.passwordHint', PASSWORD_MIN_LENGTH)) ?>">
                         <button type="button" class="password-toggle" aria-label="<?= h(t('login.showPassword')) ?>" aria-pressed="false">👁</button>
                     </div>
                     <?php if ($errors['password2']): ?>

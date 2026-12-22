@@ -17,10 +17,10 @@
  */
 require_once __DIR__ . '/../includes/tmdb.php';
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/lang.php';
 
 const MAX_IDS = 40;
 const DETAIL_CACHE_TTL = 86400;
-const LANGUAGES = ['ja-JP', 'en-US'];
 
 header('Content-Type: application/json; charset=utf-8');
 send_security_headers();
@@ -39,7 +39,8 @@ if (!is_same_origin_request()) {
     fail(403, 'Forbidden');
 }
 $language = $_GET['language'] ?? 'ja-JP';
-if (!in_array($language, LANGUAGES, true)) {
+// 受け付ける言語は lang/ の辞書ファイルの言語だけ（でたらめな値で保存データを増やされないように）
+if (!in_array($language, tmdb_languages(), true)) {
     fail(400, 'Unsupported language');
 }
 $ids = $_GET['ids'] ?? null;

@@ -13,11 +13,11 @@ export function escapeHtml(value) {
     })[ch]);
 }
 
-import { pickLang } from "./lang.js";
+import { text } from "./lang.js";
 
 /** 日付などがわからないときの言葉 */
 function unknownText() {
-    return pickLang({ ja: "不明", en: "Unknown" });
+    return text("common.unknown");
 }
 
 /** http/https のURLだけ通す（javascript: などを防ぐ） */

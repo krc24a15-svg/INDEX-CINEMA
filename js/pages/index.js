@@ -11,7 +11,7 @@
 //   高評価 ：定番の人気作に出ている作品を除く
 
 import { escapeHtml, safeUrl, setText, shuffle, toIsoDate, yearOf } from "../core/utils.js";
-import { apiLang, isEnglish, pickLang } from "../core/lang.js";
+import { apiLang, isJapanese, locale, section, text } from "../core/lang.js";
 import { tmdb, findMoviesByTitles, getMovieDetails, searchMoviesByTitles } from "../core/tmdb.js";
 import { getJson } from "../core/api.js";
 import { getUserLists } from "../core/user-lists.js";
@@ -78,15 +78,15 @@ async function showRow(containerId, movies, { badge, meta = () => "" } = {}) {
 
 /**
  * このサイトのデータベースから来た作品（今週人気・お気に入り・後で見る）は、題名が日本語で入っている。
- * 英語表示のときは、TMDB から英語の題名とポスターを取り直す（取れなければ元のまま）
+ * 日本語以外のときは、TMDB からその言語の題名とポスターを取り直す（取れなければ元のまま）
  */
 async function localizeMovies(movies) {
-    if (!isEnglish() || movies.length === 0) return movies;
-    const details = await getMovieDetails(movies.map(movie => movie.id), "en-US").catch(() => []);
+    if (isJapanese() || movies.length === 0) return movies;
+    const details = await getMovieDetails(movies.map(movie => movie.id), apiLang()).catch(() => []);
     const byId = new Map(details.filter(Boolean).map(movie => [Number(movie.id), movie]));
     return movies.map(movie => {
-        const english = byId.get(Number(movie.id));
-        return english ? { ...movie, title: english.title, poster_path: english.poster_path ?? movie.poster_path } : movie;
+        const localized = byId.get(Number(movie.id));
+        return localized ? { ...movie, title: localized.title, poster_path: localized.poster_path ?? movie.poster_path } : movie;
     });
 }
 
@@ -116,8 +116,8 @@ function uniqueById(movies) {
 // 洋画にゴジラが混ざったので、確実に分けられる「元の言語」で判断する。
 
 /** @typedef {"jp" | "foreign"} Origin */
-const isJapanese = movie => movie.original_language === "ja";
-const matchesOrigin = (movie, origin) => (origin === "jp") === isJapanese(movie);
+const isJapaneseFilm = movie => movie.original_language === "ja";
+const matchesOrigin = (movie, origin) => (origin === "jp") === isJapaneseFilm(movie);
 
 /**
  * TMDB の絞り込み検索を、邦画・洋画に分けて行う
@@ -130,7 +130,7 @@ async function discoverByOrigin(origin, params) {
         return data.results || [];
     }
     const pages = await Promise.all([1, 2].map(page => tmdb("/discover/movie", { ...params, page })));
-    return pages.flatMap(data => data.results || []).filter(movie => !isJapanese(movie));
+    return pages.flatMap(data => data.results || []).filter(movie => !isJapaneseFilm(movie));
 }
 
 /**
@@ -188,7 +188,7 @@ function initTabbedRow(rowId, { load, desc, rowOptions = () => ({}) }) {
  */
 function loadNowPlaying() {
     return initTabbedRow("nowPlaying", {
-        desc: origin => homeTexts().nowPlayingDesc(origin),
+        desc: origin => originText("nowPlayingDesc", origin),
         load: async origin => {
             const [nowShowing, featured] = await Promise.all([
                 getNowShowing(),
@@ -212,7 +212,7 @@ function loadNowPlaying() {
  */
 function loadPopular() {
     return initTabbedRow("popular", {
-        desc: origin => homeTexts().popularDesc(origin),
+        desc: origin => originText("popularDesc", origin, POPULAR_YEARS),
         load: async origin => {
             const [nowShowing, classics] = await Promise.all([
                 getNowShowing().catch(() => null),
@@ -235,7 +235,7 @@ function loadPopular() {
             } else {
                 const pages = await Promise.all([1, 2].map(page =>
                     tmdb("/trending/movie/week", { language: apiLang(), page })));
-                movies = pages.flatMap(data => data.results || []).filter(movie => !isJapanese(movie) && !movie.adult);
+                movies = pages.flatMap(data => data.results || []).filter(movie => !isJapaneseFilm(movie) && !movie.adult);
             }
             return uniqueById(movies.filter(movie => !nowShowing?.ids.has(movie.id) && !classicIds.has(movie.id)));
         },
@@ -251,7 +251,7 @@ function loadPopular() {
  */
 function loadClassics() {
     return initTabbedRow("classics", {
-        desc: origin => homeTexts().classicsDesc(origin),
+        desc: origin => originText("classicsDesc", origin),
         load: classicsMovies,
         rowOptions: () => ({ meta: movie => metaLine(`💴 ${homeTexts().boxOffice} ${movie.box_office}`) }),
     });
@@ -305,7 +305,7 @@ async function loadSitePopular() {
  */
 function loadUpcoming() {
     return initTabbedRow("upcoming", {
-        desc: origin => homeTexts().upcomingDesc(origin),
+        desc: origin => originText("upcomingDesc", origin, UPCOMING_DAYS),
         load: async origin => {
             const today = new Date();
             const until = new Date(today.getTime() + UPCOMING_DAYS * 24 * 60 * 60 * 1000);
@@ -338,7 +338,7 @@ function loadUpcoming() {
  */
 function loadTopRated() {
     return initTabbedRow("topRated", {
-        desc: origin => homeTexts().topRatedDesc(origin),
+        desc: origin => originText("topRatedDesc", origin, TOP_RATED_YEARS, TOP_RATED_MIN_VOTES[origin].toLocaleString(locale())),
         load: async origin => {
             const from = new Date();
             from.setFullYear(from.getFullYear() - TOP_RATED_YEARS);
@@ -376,20 +376,7 @@ const SIGNAL_LIMIT = 15;          // それぞれ新しい順に何本まで使�
 const RECOMMEND_MIN_VOTES = 100;  // 評価が100件未満の、あまり知られていない作品は出さない
 
 function recommendTexts() {
-    return pickLang({
-        ja: {
-            forYou: "🍀 あなたへのおすすめ",
-            forYouDesc: genres => `お気に入り・後で見る・最近チェックした映画に多いジャンル ${genres} から`,
-            hits: "🎬 まずは定番の大ヒット作から",
-            hitsDesc: "映画をチェックしたりお気に入りに入れたりすると、あなたの好みに合わせたおすすめに変わります（今は日本の歴代興行収入ランキングから）",
-        },
-        en: {
-            forYou: "🍀 Recommended for You",
-            forYouDesc: genres => `From ${genres}, the genres most common in your favorites, watch later and recently checked films`,
-            hits: "🎬 Start with the all-time hits",
-            hitsDesc: "View movies or add favorites, and this turns into recommendations based on your taste (for now: all-time box office hits in Japan)",
-        },
-    });
+    return section("recommend");
 }
 
 async function loadRecommended() {
@@ -526,7 +513,7 @@ async function loadNews() {
         newsList.innerHTML = data.articles.map(article => {
             const url = safeUrl(article.url);
             const img = safeUrl(article.urlToImage, "images/no-image.svg");
-            const date = new Date(article.publishedAt).toLocaleDateString(pickLang({ ja: "ja-JP", en: "en-US" }));
+            const date = new Date(article.publishedAt).toLocaleDateString(locale());
             // タグを取り除き、長い説明は切る（レイアウト崩れ防止）
             let desc = (article.description || "").replace(/<[^>]*>?/gm, "");
             if (desc.length > 80) desc = desc.substring(0, 80) + "...";
@@ -551,78 +538,15 @@ async function loadNews() {
 
 // ----------------------------------------------------------------
 
-/** ホームの見出し・説明文・メッセージ（説明文は邦画・洋画で変わるので関数にしている） */
+/** 邦画・洋画で変わる説明文（辞書の 〇〇Jp / 〇〇Foreign）。数を差し込むものは args を渡す */
+function originText(key, origin, ...args) {
+    const text = homeTexts()[key + (origin === "jp" ? "Jp" : "Foreign")];
+    return typeof text === "function" ? text(...args) : text;
+}
+
+/** ホームの見出し・説明文・メッセージ */
 function homeTexts() {
-    return pickLang({
-        ja: {
-            recommend: "🍀 あなたへのおすすめ",
-            nowPlaying: "🎥 上映中の映画",
-            nowPlayingDesc: origin => `日本の映画館で上映中とみられる${origin === "jp" ? "邦画" : "洋画"}（公開30日以内の作品と、公開90日以内で話題の作品）`,
-            popular: "🔥 話題の映画",
-            popularDesc: origin => origin === "jp"
-                ? `ここ${POPULAR_YEARS}年の邦画で、今注目されている作品（上映中の作品を除く。配信などで見られるものが中心）`
-                : "今週、世界で話題になっている洋画（上映中の作品を除く。配信などで見られるものが中心）",
-            classics: "👑 定番の人気作",
-            classicsDesc: origin => `日本の歴代興行収入が多い順の${origin === "jp" ? "邦画" : "洋画"}（映画館で実際に売れた金額）`,
-            boxOffice: "興収",
-            sitePopular: "📈 INDEX CINEMA で今週人気",
-            sitePopularDesc: "この1週間に、このサイトでお気に入り・後で見るに追加された数が多い順",
-            sitePopularEmpty: "まだデータがありません。映画をお気に入りや「後で見る」に追加すると、ここに表示されます。",
-            addedBy: count => `${count}人が追加`,
-            upcoming: "🆕 公開予定の映画",
-            upcomingDesc: origin => `これから${UPCOMING_DAYS}日以内に日本の映画館で公開される${origin === "jp" ? "邦画" : "洋画"}を、注目度の高い順に`,
-            topRated: "⭐ 高評価の映画",
-            topRatedDesc: origin => `ここ${TOP_RATED_YEARS}年に公開され、${TOP_RATED_MIN_VOTES[origin].toLocaleString("ja-JP")}票以上の評価が集まった${origin === "jp" ? "邦画" : "洋画"}を、点数の高い順に（定番の人気作に出ている作品を除く）`,
-            favorites: "💖 あなたのお気に入り",
-            watchLater: "⏳ あなたの後で見る",
-            emptyFavorites: "お気に入りの映画はまだありません。気になる映画の ♡ を押すと、ここに並びます。",
-            emptyWatchLater: "「後で見る」リストは空です。",
-            news: "✨ 最新映画ニュース",
-            newsDesc: "今週末公開の話題作や、映画祭で賞を受賞した作品など、映画界の最新トレンドをお届けします。お見逃しなく！",
-            newsEmpty: "ニュース記事が見つかりませんでした。",
-            newsError: "ニュースの取得に失敗しました。",
-            tabJp: "邦画",
-            tabForeign: "洋画",
-            more: "もっと見る",
-            loading: "読み込み中...",
-            loadError: "読み込みエラーが発生しました。",
-            noMovies: "該当する作品がありません。",
-        },
-        en: {
-            recommend: "🍀 Recommended for You",
-            nowPlaying: "🎥 Now Showing",
-            nowPlayingDesc: origin => `${origin === "jp" ? "Japanese" : "Non-Japanese"} films likely showing in Japanese theaters (opened within 30 days, or popular within 90 days)`,
-            popular: "🔥 Trending",
-            popularDesc: origin => origin === "jp"
-                ? `Japanese films from the last ${POPULAR_YEARS} years getting attention now (excluding films in theaters)`
-                : "Films trending worldwide this week (excluding films in theaters)",
-            classics: "👑 All-Time Favorites",
-            classicsDesc: origin => `${origin === "jp" ? "Japanese" : "Non-Japanese"} films ranked by all-time box office in Japan`,
-            boxOffice: "Box office",
-            sitePopular: "📈 Trending on INDEX CINEMA",
-            sitePopularDesc: "Most added to favorites and watch later on this site in the past 7 days",
-            sitePopularEmpty: "No data yet. Add movies to your favorites or watch later and they will show up here.",
-            addedBy: count => `Added by ${count}`,
-            upcoming: "🆕 Upcoming",
-            upcomingDesc: origin => `${origin === "jp" ? "Japanese" : "Non-Japanese"} films opening in Japanese theaters within ${UPCOMING_DAYS} days, most anticipated first`,
-            topRated: "⭐ Top Rated",
-            topRatedDesc: origin => `Highest rated ${origin === "jp" ? "Japanese" : "non-Japanese"} films of the last ${TOP_RATED_YEARS} years with at least ${TOP_RATED_MIN_VOTES[origin].toLocaleString("en-US")} votes (excluding all-time favorites)`,
-            favorites: "💖 Your Favorites",
-            watchLater: "⏳ Watch Later",
-            emptyFavorites: "No favorites yet. Tap ♡ on a movie to add it here.",
-            emptyWatchLater: "Your watch later list is empty.",
-            news: "✨ Movie News",
-            newsDesc: "Check out the latest trends in the movie world, including films releasing this weekend and award-winning works!",
-            newsEmpty: "No news articles found.",
-            newsError: "Failed to load the news.",
-            tabJp: "Japanese",
-            tabForeign: "International",
-            more: "See all",
-            loading: "Loading...",
-            loadError: "Failed to load.",
-            noMovies: "No movies found.",
-        },
-    });
+    return section("home");
 }
 
 function updatePageText() {

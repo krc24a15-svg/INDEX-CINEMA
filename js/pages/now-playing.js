@@ -6,7 +6,7 @@
 //   上映中の決め方：日本で劇場公開されてから30日以内はすべて／31〜90日は注目度の高い上位30作品
 
 import { setText, formatSlashDate } from "../core/utils.js";
-import { pickLang } from "../core/lang.js";
+import { section } from "../core/lang.js";
 import { getNowShowing } from "../core/now-showing.js";
 import { getUserLists } from "../core/user-lists.js";
 import { createMovieCard, metaLine, showCards, showMessage } from "../components/movie-card.js";
@@ -21,28 +21,7 @@ const tabs = document.getElementById("originTabs");
 let origin = new URLSearchParams(location.search).get("origin") === "foreign" ? "foreign" : "jp";
 let currentPage = 1;
 
-const t = pickLang({
-    ja: {
-        pageTitle: "上映中の映画",
-        loading: "読み込み中...",
-        tabJp: "邦画",
-        tabForeign: "洋画",
-        desc: (rules, label) => `日本の映画館で上映中とみられる${label}です（公開${rules.all_days}日以内の作品と、公開${rules.popular_days}日以内で話題の上位${rules.popular_top}作品）。上映スケジュールは映画館の公式サイトで確認してください。`,
-        released: "公開",
-        empty: "該当する作品が見つかりませんでした。",
-        error: "エラーが発生しました",
-    },
-    en: {
-        pageTitle: "Now Playing",
-        loading: "Loading...",
-        tabJp: "Japanese",
-        tabForeign: "International",
-        desc: (rules, label) => `${label} films likely showing in Japanese theaters (opened within ${rules.all_days} days, or top ${rules.popular_top} trending within ${rules.popular_days} days). Check theater websites for showtimes.`,
-        released: "release",
-        empty: "No movies found.",
-        error: "Something went wrong",
-    },
-});
+const t = section("nowPlaying");
 
 updatePageText();
 tabs?.addEventListener("click", e => {
@@ -68,7 +47,7 @@ async function showPage() {
         const data = await getNowShowing();
         const movies = data[origin];
         loading.hidden = true;
-        setText("nowPlayingDesc", t.desc(data.rules, origin === "jp" ? t.tabJp : t.tabForeign));
+        setText("nowPlayingDesc", t.desc(origin === "jp" ? t.tabJp : t.tabForeign, data.rules.all_days, data.rules.popular_days, data.rules.popular_top));
 
         if (movies.length === 0) {
             showMessage(container, t.empty, errorStyle);

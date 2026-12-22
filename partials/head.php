@@ -28,6 +28,8 @@ $useHeader  = $useHeader  ?? true;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- JSからデータを変更するAPIを呼ぶときに送るCSRFトークン -->
     <meta name="csrf-token" content="<?= h(csrf_token()) ?>">
+    <!-- 今の言語の辞書（lang/〇〇.json のうち JS で使う言葉）。js/core/lang.js が読む -->
+    <script type="application/json" id="i18n"><?= json_encode(i18n_for_js($lang), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
     <title><?= $pageTitle ? h($pageTitle) . ' | ' : '' ?>INDEX CINEMA</title>
     <link rel="stylesheet" href="<?= h(asset('css/scrollbar.css')) ?>">
 <?php if ($useBaseCss): ?>

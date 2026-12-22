@@ -6,7 +6,7 @@
 // 公開予定の映画は出さない（公開予定のページで見られるため）。
 
 import { setText, toIsoDate, yearOf } from "../core/utils.js";
-import { apiLang, pickLang } from "../core/lang.js";
+import { apiLang, locale, section } from "../core/lang.js";
 import { tmdb } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { fetchMovieGenres } from "../data/genres.js";
@@ -26,20 +26,7 @@ const SORTS = {
     new: { sort_by: "primary_release_date.desc", "vote_count.gte": 10 },
 };
 
-const t = pickLang({
-    ja: {
-        change: "ジャンルを選び直す", loading: "読み込み中...", empty: "該当する映画は見つかりませんでした。",
-        error: "読み込みに失敗しました。時間をおいてもう一度お試しください。",
-        sorts: { popular: "人気順", rating: "評価の高い順", new: "新しい順" },
-        votes: n => `（${n.toLocaleString()}件）`,
-    },
-    en: {
-        change: "Change genres", loading: "Loading...", empty: "No movies found.",
-        error: "Failed to load. Please try again later.",
-        sorts: { popular: "Popular", rating: "Top Rated", new: "Newest" },
-        votes: n => ` (${n.toLocaleString()} votes)`,
-    },
-});
+const t = section("genreMovies");
 
 const params = new URLSearchParams(location.search);
 const genreIds = genreIdsFromUrl(params);
@@ -127,7 +114,7 @@ async function loadMovies() {
         showCards(container, movies.map(movie => createMovieCard(movie, {
             lists,
             meta: metaLine(yearOf(movie.release_date))
-                + (sort === "rating" ? scoreLine(`★ ${movie.vote_average.toFixed(1)}${t.votes(movie.vote_count)}`) : ""),
+                + (sort === "rating" ? scoreLine(`★ ${movie.vote_average.toFixed(1)}${t.votes(movie.vote_count.toLocaleString(locale()))}`) : ""),
         })));
 
         renderPagination(document.getElementById("pagination"), {

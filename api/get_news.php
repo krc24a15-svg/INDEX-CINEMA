@@ -13,7 +13,9 @@ require_once __DIR__ . '/../includes/api.php';
 require_once __DIR__ . '/../includes/config.php';
 
 const NEWS_CACHE_SECONDS = 60 * 60;
-$newsCacheFile = __DIR__ . '/../storage/cache/news_' . $lang . '.json'; // $lang は includes/api.php が決める
+// 日本語は日本の映画ニュース、ほかの言語は英語の映画ニュース（NewsAPI が日本語・英語以外の映画サイトをほとんど持たないため）
+$newsLang = $lang === 'ja' ? 'ja' : 'en'; // $lang は includes/api.php が決める
+$newsCacheFile = __DIR__ . '/../storage/cache/news_' . $newsLang . '.json';
 const NEWS_COUNT         = 10; // 画面に出す件数
 
 // 保存してある結果がまだ新しければ、それを返す
@@ -30,7 +32,7 @@ if (!$apiKey) {
 
 // タイトルにこの言葉が入っている記事だけを探す
 // さらに、記事を出すサイトを映画・エンタメのニュースサイトに限る（まとめブログなどを出さないため）
-if ($lang === 'en') {
+if ($newsLang === 'en') {
     $params = [
         'qInTitle' => 'movie OR film OR "box office" OR trailer',
         'language' => 'en',
@@ -76,12 +78,12 @@ if (($data['status'] ?? '') !== 'ok') {
 /** 2つの記事が「同じニュース」っぽいか */
 function is_similar_article(array $a, array $b): bool
 {
-    global $lang;
+    global $newsLang;
     if ($a['url'] === $b['url']) {
         return true;
     }
     // タイトルの書き出しが同じ（英語は1文字の情報が少ないので長めに比べる。8文字だと「Box Offi」で別の記事までまとまる）
-    $head = $lang === 'en' ? 20 : 8;
+    $head = $newsLang === 'en' ? 20 : 8;
     if (mb_substr($a['title'], 0, $head) === mb_substr($b['title'], 0, $head)) {
         return true;
     }

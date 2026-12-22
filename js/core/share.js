@@ -4,8 +4,7 @@
 // メニューのシェア画面（js/components/share-dialog.js）と、
 // 詳細ページのシェアボタン（js/pages/detail/）の両方で使う。
 
-import { pickLang } from "./lang.js";
-import { SHARE_TEMPLATES } from "../data/share-templates.js";
+import { text } from "./lang.js";
 
 /** 各SNSの投稿画面のURL（文章とリンクを渡す） */
 export const SHARE_SERVICES = [
@@ -18,9 +17,12 @@ export const SHARE_SERVICES = [
         href: (text, url) => `https://line.me/R/share?text=${encodeURIComponent(`${text}\n${url}`)}` },
 ];
 
-/** テンプレート（js/data/share-templates.js）の {title} を題名に置き換えた文章 */
+/**
+ * シェアするときの文章のひな形（辞書の js.share.movie / js.share.site）。{0} が題名に置き換わる。
+ * 使う人はそのまま送っても、入力欄で書き換えてから送ってもよい。リンク（URL）は文章とは別に付ける
+ */
 export function shareText(type, title) {
-    return pickLang(SHARE_TEMPLATES[type]).replaceAll("{title}", title);
+    return text(`share.${type}`, title);
 }
 
 /** スマホ本体の共有メニューが使えるか（指で操作する画面で、ブラウザが対応しているとき） */

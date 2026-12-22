@@ -5,26 +5,13 @@
 // genres.php?genreId=28 のように開くと、そのジャンルを選んだ状態で始まる（一覧の「選び直す」から戻ったとき）。
 
 import { setText } from "../core/utils.js";
-import { pickLang } from "../core/lang.js";
+import { section } from "../core/lang.js";
 import { fetchMovieGenres } from "../data/genres.js";
 import { genreIdsFromUrl, genreMoviesUrl } from "./genre-url.js";
 
 const MAX_GENRES = 3;
 
-const t = pickLang({
-    ja: {
-        note: `最大${MAX_GENRES}つまで選べます`, search: "検索", choose: "ジャンルを選んでください",
-        selected: names => `${names} で探します`,
-        limit: `選べるのは${MAX_GENRES}つまでです。ほかを選ぶには、どれかを外してください。`,
-        loadError: "ジャンルを読み込めませんでした。ページを再読み込みしてください。",
-    },
-    en: {
-        note: `Choose up to ${MAX_GENRES} genres`, search: "Search", choose: "Choose genres",
-        selected: names => `Search: ${names}`,
-        limit: `You can choose up to ${MAX_GENRES}. Unselect one to choose another.`,
-        loadError: "Could not load genres. Please reload the page.",
-    },
-});
+const t = section("genres");
 
 /** 選んだジャンル [{ id, name }]（選んだ順） */
 const selected = [];
@@ -33,7 +20,7 @@ const list = document.getElementById("genreList");
 const status = document.getElementById("genreStatus");
 const searchButton = document.getElementById("genreSearchBtn");
 
-setText("genreNote", t.note);
+setText("genreNote", t.note(MAX_GENRES));
 searchButton.textContent = t.search;
 list.addEventListener("click", e => {
     const btn = e.target.closest(".genre-but");
@@ -74,7 +61,7 @@ function toggleGenre(id, name) {
     if (index !== -1) {
         selected.splice(index, 1);
     } else if (selected.length >= MAX_GENRES) {
-        status.textContent = t.limit; // 選べないことを、画面の中で伝える
+        status.textContent = t.limit(MAX_GENRES); // 選べないことを、画面の中で伝える
         return;
     } else {
         selected.push({ id, name });

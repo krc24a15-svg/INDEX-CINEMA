@@ -4,7 +4,7 @@
 // それぞれ数行なので1ファイルにまとめ、ページにある要素を見て必要なものだけ動かす。
 
 import { postJson } from "../core/api.js";
-import { pickLang } from "../core/lang.js";
+import { section, text } from "../core/lang.js";
 import { initPosterWall, initSlideshow } from "../components/poster-background.js";
 
 initSlideshow();    // #poster-slideshow があるページ（プロフィール・プロフィール編集・ログアウト確認）
@@ -45,10 +45,7 @@ function initAvatarPreview() {
 function initLogoutButton() {
     const btn = document.getElementById("logoutBtn");
     if (!btn) return;
-    const t = pickLang({
-        ja: { busy: "処理中...", failed: "ログアウトに失敗しました" },
-        en: { busy: "Logging out...", failed: "Failed to log out" },
-    });
+    const t = section("logout");
     const label = btn.textContent; // 失敗したら元の文字に戻す
     btn.addEventListener("click", async () => {
         btn.disabled = true;
@@ -75,10 +72,7 @@ function initContactForm() {
     if (!form) return;
     form.addEventListener("submit", e => {
         e.preventDefault();
-        alert(pickLang({
-            ja: "お問い合わせを受け付けました。\n（※実際には送信されません）",
-            en: "Thank you for your message.\n(This is a demo, so nothing is actually sent.)",
-        }));
+        alert(text("contact.sent"));
         location.href = "index.php";
     });
 }

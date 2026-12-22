@@ -6,7 +6,7 @@
 // 古い映画のリバイバル上映は除く（2年以内に作られたものだけ）。
 
 import { setText, formatSlashDate, toIsoDate } from "../core/utils.js";
-import { apiLang, pickLang } from "../core/lang.js";
+import { apiLang, locale, section } from "../core/lang.js";
 import { tmdb, withoutAdult } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { createMovieCard, metaLine, showCards, showMessage } from "../components/movie-card.js";
@@ -26,22 +26,10 @@ const container = document.getElementById("movieList");
 const monthTabs = document.getElementById("monthTabs");
 const loading = document.getElementById("loading");
 
-const t = pickLang({
-    ja: {
-        pageTitle: "公開予定の映画", loading: "読み込み中...", tabJP: "邦画", tabWorld: "洋画",
-        empty: "公開予定の映画は見つかりませんでした。", error: "読み込みに失敗しました。",
-        all: "すべて", monthsLabel: "公開月で絞り込む",
-        year: year => `${year}年`,
-        month: (year, mon) => `${mon}月`,
-    },
-    en: {
-        pageTitle: "Upcoming Movies", loading: "Loading...", tabJP: "Japanese", tabWorld: "International",
-        empty: "No upcoming movies found.", error: "Failed to load.",
-        all: "All", monthsLabel: "Filter by release month",
-        year: year => String(year),
-        month: (year, mon) => new Date(year, mon - 1, 1).toLocaleString("en-US", { month: "short" }),
-    },
-});
+const t = section("upcoming");
+
+/** 月の名前（「3月」「Mar」など。ブラウザの決まりで、どの言語でも作れる） */
+const monthName = (year, mon) => new Date(year, mon - 1, 1).toLocaleString(locale(), { month: "short" });
 
 initRegionSwitch();
 updatePageText();
@@ -154,7 +142,7 @@ function showMonthTabs(movies) {
             group.dataset.year = String(year);
             items.push(group);
         }
-        group.append(tab(`${t.month(year, mon)} (${count})`, pageUrl({ month: key }), key === month));
+        group.append(tab(`${monthName(year, mon)} (${count})`, pageUrl({ month: key }), key === month));
     }
     monthTabs.setAttribute("aria-label", t.monthsLabel);
     monthTabs.replaceChildren(...items);

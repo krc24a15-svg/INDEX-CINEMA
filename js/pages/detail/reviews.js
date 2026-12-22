@@ -11,7 +11,7 @@
 // お知らせ（「投稿しました」「ログインが必要です」など）は alert ではなく、画面の中に出す。
 
 import { escapeHtml, goToLogin } from "../../core/utils.js";
-import { getLang } from "../../core/lang.js";
+import { locale } from "../../core/lang.js";
 import { getJson, postJson } from "../../core/api.js";
 
 let movieId = null;
@@ -109,7 +109,7 @@ function createListPopup() {
 
 function reviewHtml(review, currentUserId) {
     const stars = "★".repeat(review.rating) + '<span class="star-empty">' + "★".repeat(10 - review.rating) + "</span>";
-    const date = new Date(review.created_at).toLocaleDateString(getLang() === "en" ? "en-US" : "ja-JP");
+    const date = new Date(review.created_at).toLocaleDateString(locale());
     const userName = review.nickname || review.username || t.unknownUser;
     // アイコンはサーバー（api/get_reviews.php）が決めて返す。未設定の人はユーザー番号で決まるロボット
     const avatar = review.avatar_url;
@@ -158,7 +158,7 @@ async function loadReviews() {
         reviews = data.reviews;
         document.getElementById("reviewCount").textContent = reviews.length;
         const button = document.getElementById("reviewBtn");
-        if (button) button.textContent = t.reviewsLink(reviews.length);
+        if (button) button.textContent = t.reviewsLinkCount(reviews.length);
         const container = document.getElementById("reviewsList");
         container.innerHTML = reviews.length === 0
             ? `<p class="no-reviews">${t.noReviews}</p>`

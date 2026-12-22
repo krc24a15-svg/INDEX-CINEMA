@@ -11,7 +11,7 @@
 // 上映中かどうかは、ほかのページの「公開中」バッジと同じ判定（js/core/now-showing.js）。
 
 import { imageUrl } from "../../core/tmdb.js";
-import { pickLang } from "../../core/lang.js";
+import { section, text } from "../../core/lang.js";
 import { toIsoDate } from "../../core/utils.js";
 import { getNowShowing } from "../../core/now-showing.js";
 import { formatDate, japanReleaseDate } from "./view.js";
@@ -25,7 +25,7 @@ const SEARCH_PAGES = [
     { match: /u-?next/i, name: "U-NEXT", url: q => `https://video.unext.jp/freeword?query=${q}` },
     { match: /disney/i, name: "Disney+", url: q => `https://www.google.com/search?q=${q}+Disney%2B` },
     { match: /\bfod\b/i, name: "FOD", url: q => `https://fod.fujitv.co.jp/search/?keyword=${q}` },
-    { match: /d ?anime|dアニメ/i, name: pickLang({ ja: "dアニメストア", en: "d Anime Store" }), url: q => `https://animestore.docomo.ne.jp/animestore/model_search?searchKey=${q}` },
+    { match: /d ?anime|dアニメ/i, name: text("watch.dAnime"), url: q => `https://animestore.docomo.ne.jp/animestore/model_search?searchKey=${q}` },
     { match: /apple/i, name: "Apple TV", url: q => `https://tv.apple.com/jp/search?term=${q}` },
 ];
 
@@ -34,24 +34,7 @@ const SEARCH_PAGES = [
  *   TMDB は同じアプリでも払い方ごとに別のサービスにしている（Amazon Prime Video＝Prime 会員の見放題、
  *   Amazon Video＝1本ずつ払うレンタル・購入）。並べるとわかりにくいので、日本で通じる名前にそろえる。
  */
-const DISPLAY_NAMES = pickLang({
-    ja: {
-        "Amazon Prime Video": "Prime Video（見放題）",
-        "Amazon Video": "Prime Video（レンタル・購入）",
-        "Apple TV Store": "Apple TV（レンタル・購入）",
-        "Apple TV Plus": "Apple TV+",
-        "Disney Plus": "Disney+",
-        "dAnime Amazon Channel": "dアニメストア for Prime Video",
-    },
-    en: {
-        "Amazon Prime Video": "Prime Video (with Prime)",
-        "Amazon Video": "Prime Video (rent or buy)",
-        "Apple TV Store": "Apple TV (rent or buy)",
-        "Apple TV Plus": "Apple TV+",
-        "Disney Plus": "Disney+",
-        "dAnime Amazon Channel": "d Anime Store for Prime Video",
-    },
-});
+const DISPLAY_NAMES = section("watchNames");
 
 /** 画面に出す分け方の順番（TMDB の分類名 → 文言のキー） */
 const GROUPS = [["flatrate", "flatrate"], ["free", "free"], ["ads", "ads"], ["rent", "rent"], ["buy", "buy"]];

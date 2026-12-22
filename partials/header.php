@@ -3,7 +3,6 @@
  * 共通ヘッダー・ハンバーガーメニュー
  * partials/head.php の後に require すること（$lang / $currentUser を使う）
  */
-$isEn = $lang === 'en';
 ?>
 <header class="header">
     <div class="header-left">
@@ -24,11 +23,17 @@ $isEn = $lang === 'en';
         <!-- ジャンルから探す（以前は「カテゴリから検索」という名前のボタンで、何ができるか分かりにくかった） -->
         <a class="category-btn" href="genres.php"><i class="fa-solid fa-masks-theater" aria-hidden="true"></i> <?= h(t('search.category')) ?></a>
 
-        <!-- 言語切り替え -->
-        <div class="lang-switch">
-            <button class="lang-btn<?= $isEn ? '' : ' active' ?>" id="lang-ja">日本語</button>
-            <button class="lang-btn<?= $isEn ? ' active' : '' ?>" id="lang-en">English</button>
-        </div>
+        <!-- 言語の選択。lang/ にある辞書ファイルの言語が並ぶ（言語の名前は、その言語の書き方で）。
+             選ぶと js/layout/header.js が保存して読み込み直す -->
+        <label class="lang-select">
+            <i class="fa-solid fa-globe" aria-hidden="true"></i>
+            <span class="visually-hidden"><?= h(t('lang.label')) ?></span>
+            <select id="langSelect">
+<?php foreach (available_langs() as $code => $meta): ?>
+                <option value="<?= h($code) ?>" lang="<?= h($code) ?>"<?= $code === $lang ? ' selected' : '' ?>><?= h($meta['name'] ?? $code) ?></option>
+<?php endforeach; ?>
+            </select>
+        </label>
     </div>
 
     <div class="header-right">

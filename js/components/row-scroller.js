@@ -9,7 +9,7 @@
 //   ・端まで行ったら、その向きのボタンは消す
 //   ・マウスがある画面（hover できる画面）だけで出す。タッチ画面では出さない（css/home.css）
 
-import { pickLang } from "../core/lang.js";
+import { section } from "../core/lang.js";
 
 const STEP_RATIO = 0.8;
 
@@ -43,7 +43,7 @@ function attach(row) {
         wrapper.appendChild(button);
         return button;
     };
-    const t = pickLang({ ja: { prev: "前の作品へ", next: "次の作品へ" }, en: { prev: "Previous movies", next: "Next movies" } });
+    const t = section("rowScroller");
     const prev = makeButton("prev", t.prev, "fa-chevron-left");
     const next = makeButton("next", t.next, "fa-chevron-right");
 

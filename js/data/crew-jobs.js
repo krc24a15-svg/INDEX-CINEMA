@@ -75,7 +75,7 @@ export function isSearchablePerson(person) {
     return SEARCHABLE_DEPARTMENTS.includes(person?.known_for_department);
 }
 
-export function departmentName(department, english = document.documentElement.lang === "en") {
+export function departmentName(department, english = document.documentElement.lang !== "ja") {
     return english ? department : (DEPARTMENTS[department] || department);
 }
 
@@ -88,7 +88,7 @@ const EXTRA_JOBS = {
     Music: "音楽",
 };
 
-export function jobName(job, english = document.documentElement.lang === "en") {
+export function jobName(job, english = document.documentElement.lang !== "ja") {
     if (english) return job;
     return EXTRA_JOBS[job] || CREW_JOBS.find(([en]) => en === job)?.[1] || job;
 }

@@ -3,7 +3,7 @@
 // =============================================================
 
 import { escapeHtml } from "../../core/utils.js";
-import { getLang, isEnglish } from "../../core/lang.js";
+import { getLang, isJapanese, locale, text } from "../../core/lang.js";
 import { imageUrl } from "../../core/tmdb.js";
 import { genreDisplayName } from "../../data/genres.js";
 import { CREW_JOBS } from "../../data/crew-jobs.js";
@@ -94,16 +94,15 @@ export function japanReleaseDate(detail) {
 export function formatDate(dateText) {
     const [y, m, d] = (dateText || "").split("-").map(Number);
     if (!y || !m || !d) return null;
-    return new Intl.DateTimeFormat(isEnglish() ? "en-US" : "ja-JP", { year: "numeric", month: "long", day: "numeric" })
+    return new Intl.DateTimeFormat(locale(), { year: "numeric", month: "long", day: "numeric" })
         .format(new Date(y, m - 1, d));
 }
 
 function specs(detail, t) {
     const lang = getLang();
     const runtime = detail.runtime
-        ? (isEnglish()
-            ? `${Math.floor(detail.runtime / 60)}h ${detail.runtime % 60}m`
-            : `${Math.floor(detail.runtime / 60)}時間${String(detail.runtime % 60).padStart(2, "0")}分`)
+        // {0} 時間・{1} 分（「2時間5分」「2h 5m」）
+        ? text("detail.runtimeFormat", Math.floor(detail.runtime / 60), detail.runtime % 60)
         : t.unknown;
     // 日本の公開日があればそれを、なければ世界で最初の公開日を出す
     const jpDate = japanReleaseDate(detail);
@@ -112,7 +111,7 @@ function specs(detail, t) {
     const regionNames = new Intl.DisplayNames([lang], { type: "region" });
     const countries = (detail.production_countries || []).slice(0, 3)
         .map(c => { try { return regionNames.of(c.iso_3166_1); } catch { return c.name; } })
-        .join(isEnglish() ? ", " : "・") || t.unknown;
+        .join(text("common.listSeparator")) || t.unknown;
     // $185M・$1B のように短く
     const money = amount => amount
         ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(amount)
@@ -150,8 +149,9 @@ function staffGroupsHtml(crew, t) {
         .sort(([a, x], [b, y]) => rank(a) - rank(b) || y.length - x.length)
         .slice(0, MAX_STAFF_GROUPS)
         .map(([job, names]) => {
-            const label = isEnglish() ? job : (JOB_NAMES_JA.get(job) ?? job);
-            const shown = names.slice(0, MAX_NAMES_PER_JOB).join(isEnglish() ? ", " : "、");
+            // 役職の名前は TMDB が英語でしか持っていないので、日本語だけ訳の表（JOB_NAMES_JA）を使う
+            const label = isJapanese() ? (JOB_NAMES_JA.get(job) ?? job) : job;
+            const shown = names.slice(0, MAX_NAMES_PER_JOB).join(text("common.nameSeparator"));
             const rest = names.length - MAX_NAMES_PER_JOB;
             return `
             <div class="staff-group">
@@ -216,7 +216,7 @@ export function detailHtml({ detail, credits, trailer, englishOverview = "" }, t
                 <div class="detail-meta-row">
                     ${genreTags}
                     <span class="rating-star-text">★${Number(detail.vote_average || 0).toFixed(1)}</span>
-                    <span class="rating-vote-count">${t.voteCount(Number(detail.vote_count) || 0)}</span>
+                    <span class="rating-vote-count">${t.voteCount((Number(detail.vote_count) || 0).toLocaleString(locale()))}</span>
                 </div>
             </div>
 
@@ -236,7 +236,7 @@ export function detailHtml({ detail, credits, trailer, englishOverview = "" }, t
                     </div>
                     <table class="spec-info-table">${specRows}</table>
                     <!-- 件数は感想を読み込んだあと reviews.js が入れる -->
-                    <button type="button" id="reviewBtn" class="review-text-link">${t.reviewsLink(null)}</button>
+                    <button type="button" id="reviewBtn" class="review-text-link">${t.reviewsLink}</button>
                 </div>
             </div>
 

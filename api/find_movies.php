@@ -22,11 +22,11 @@
  */
 require_once __DIR__ . '/../includes/tmdb.php';
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/lang.php';
 
 const MAX_TITLES = 80;        // 上映中ページで全作品を一度に調べられる数
 const MAX_TITLE_LENGTH = 100;
 const SEARCH_CACHE_TTL = 86400; // タイトル → 映画 の対応はめったに変わらないので1日
-const LANGUAGES = ['ja-JP', 'en-US'];
 
 header('Content-Type: application/json; charset=utf-8');
 send_security_headers();
@@ -48,7 +48,8 @@ if (!is_same_origin_request()) {
 
 /* ---------- 2. 入力の確認 ---------- */
 $language = $_GET['language'] ?? 'ja-JP';
-if (!in_array($language, LANGUAGES, true)) {
+// 受け付ける言語は lang/ の辞書ファイルの言語だけ（でたらめな値で保存データを増やされないように）
+if (!in_array($language, tmdb_languages(), true)) {
     fail(400, 'Unsupported language');
 }
 $titles = $_GET['titles'] ?? null;

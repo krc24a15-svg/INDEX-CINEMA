@@ -18,7 +18,7 @@ function validate_review_input(array $input): array
         json_error(t('review.errComment'));
     }
     if (mb_strlen($content) > REVIEW_MAX_LENGTH) {
-        json_error(sprintf(t('review.errCommentLength'), REVIEW_MAX_LENGTH));
+        json_error(t('review.errCommentLength', REVIEW_MAX_LENGTH));
     }
     return [$rating, $content];
 }

@@ -7,7 +7,7 @@
 // 経歴は日本語がないことが多いので、そのときは英語の経歴を出す。
 
 import { escapeHtml, formatSlashDate } from "../core/utils.js";
-import { apiLang, pickLang } from "../core/lang.js";
+import { apiLang, section } from "../core/lang.js";
 import { tmdb, imageUrl } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { createMovieCard, metaLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
@@ -19,32 +19,7 @@ const profile = document.getElementById("personProfile");
 const worksSection = document.getElementById("personWorks");
 const grid = document.getElementById("workGrid");
 
-const t = pickLang({
-    ja: {
-        notFound: "人物が見つかりませんでした。",
-        error: "読み込みに失敗しました。",
-        born: "生年月日", died: "没年月日", place: "出身地",
-        age: n => `（${n}歳）`,
-        bio: "経歴", noBio: "経歴はまだ登録されていません。", bioEnglish: "※ 日本語の経歴がないため、英語で表示しています",
-        more: "続きを読む", less: "閉じる",
-        cast: "出演作", crew: "スタッフとして", popular: "人気順", newest: "新しい順",
-        as: role => `${role} 役`,
-        noWorks: "作品が見つかりませんでした。",
-        tbd: "公開日未定",
-    },
-    en: {
-        notFound: "Person not found.",
-        error: "Failed to load.",
-        born: "Born", died: "Died", place: "Birthplace",
-        age: n => ` (age ${n})`,
-        bio: "Biography", noBio: "No biography yet.", bioEnglish: "",
-        more: "Read more", less: "Show less",
-        cast: "Acting", crew: "Crew", popular: "Popular", newest: "Newest",
-        as: role => `as ${role}`,
-        noWorks: "No movies found.",
-        tbd: "TBA",
-    },
-});
+const t = section("person");
 
 let works = { cast: [], crew: [] };
 let currentWork = "cast";

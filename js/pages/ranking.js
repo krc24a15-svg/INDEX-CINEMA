@@ -5,7 +5,7 @@
 // 1ページ目だけ、上位3作品を大きく表示する。
 
 import { setText } from "../core/utils.js";
-import { apiLang, isEnglish, pickLang } from "../core/lang.js";
+import { apiLang, isJapanese, locale, section, text } from "../core/lang.js";
 import { tmdb, searchMoviesByTitles, getMovieDetails, withoutAdult } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { createMovieCard, scoreLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
@@ -29,19 +29,25 @@ const TMDB_PAGE_SIZE = 20;
 const TOP3 = 3;
 
 /** 読み込みのお知らせ（ページの見出しなどの文言は updatePageText） */
-const messages = pickLang({
-    ja: { noData: "データが見つかりませんでした。", error: "エラーが発生しました。" },
-    en: { noData: "No data found.", error: "Something went wrong." },
-});
+const messages = section("rankingMessages");
 
 /**
  * 興行収入の金額（data/box-office.js は「407.5億円」の形）
- * 英語表示では「¥40.75B」（B = 10億）にする
+ * 日本語以外では、その言語の短い書き方にする（英語なら「¥40.75B」。B = 10億）
  */
 function formatYen(revenue) {
-    if (!isEnglish()) return revenue;
+    if (isJapanese()) return revenue;
     const oku = parseFloat(revenue); // 「億」の単位の数
-    return Number.isFinite(oku) ? `¥${(oku / 10).toFixed(2)}B` : revenue;
+    return Number.isFinite(oku) ? compactMoney(oku * 1e8, "JPY") : revenue;
+}
+
+/** 世界の興行収入（ドル）。日本語は「29.23億ドル」、ほかの言語はその言語の短い書き方（英語なら「$2.92B」） */
+function formatUsd(revenue) {
+    return isJapanese() ? `${(revenue / 1e8).toFixed(2)}億ドル` : compactMoney(revenue, "USD");
+}
+
+function compactMoney(amount, currency) {
+    return new Intl.NumberFormat(locale(), { style: "currency", currency, notation: "compact", maximumFractionDigits: 2 }).format(amount);
 }
 const FIRST_PAGE_SIZE = TOP3 + PER_PAGE;
 
@@ -124,12 +130,12 @@ function initTabs() {
 async function loadBoxOffice(list) {
     const { start, end } = pageRange(currentPage);
     const pageItems = list.slice(start, end);
-    // 一覧は日本語の題名なので、探すのは日本語で。英語表示のときは、見つかった作品の英語の題名などを取り直す
+    // 一覧は日本語の題名なので、探すのは日本語で。ほかの言語のときは、見つかった作品のその言語の題名などを取り直す
     const found = await searchMoviesByTitles(pageItems.map(item => item.title));
     const english = new Map();
-    if (isEnglish()) {
+    if (!isJapanese()) {
         const ids = found.filter(Boolean).map(movie => movie.id);
-        const details = await getMovieDetails(ids, "en-US").catch(() => []);
+        const details = await getMovieDetails(ids, apiLang()).catch(() => []);
         details.filter(Boolean).forEach(movie => english.set(movie.id, movie));
     }
     const movies = pageItems.map((item, i) => ({
@@ -165,10 +171,7 @@ async function loadWorldBoxOffice() {
     const details = await getMovieDetails(withoutAdult(pageItems).map(movie => movie.id));
     const movies = details.filter(movie => movie?.revenue > 0).map(movie => ({
         ...movie,
-        custom_revenue: pickLang({
-            ja: `${(movie.revenue / 1e8).toFixed(2)}億ドル`,
-            en: `${Math.round(movie.revenue / 1e6).toLocaleString("en-US")}M`,
-        }),
+        custom_revenue: formatUsd(movie.revenue),
     }));
     const total = Math.min(pages[0].total_results, limit);
     return { movies, totalPages: pageCount(total) };
@@ -251,10 +254,7 @@ function scoreHtml(movie) {
 /** 名作タブは評価の数も順位に使うので、点数の横に件数も出す */
 function voteCountText(movie) {
     if (!MASTERPIECE_QUERIES[currentType] || !movie.vote_count) return "";
-    return pickLang({
-        ja: `（${movie.vote_count.toLocaleString("ja-JP")}件）`,
-        en: ` (${movie.vote_count.toLocaleString("en-US")})`,
-    });
+    return text("ranking.votes", movie.vote_count.toLocaleString(locale()));
 }
 
 /** 公開中・公開予定は自動判定（以前は興行収入リストに手で「公開中」と書いていた） */
@@ -288,16 +288,7 @@ function showGrid(movies, startRank, lists) {
 }
 
 function updatePageText() {
-    const t = pickLang({
-        ja: {
-            pageTitle: "映画ランキング", tabJpMasterpiece: "邦画の名作", tabWorldMasterpiece: "洋画の名作", tabJpBox: "歴代日本興収",
-            tabWorldBox: "歴代世界興収", loading: "読み込み中...",
-        },
-        en: {
-            pageTitle: "Movie Ranking", tabJpMasterpiece: "Japanese Masterpieces", tabWorldMasterpiece: "International Masterpieces", tabJpBox: "JP Box Office",
-            tabWorldBox: "World Box Office", loading: "Loading...",
-        },
-    });
+    const t = section("ranking");
     setText("text-pageTitle", t.pageTitle);
     setText("tab-jp-masterpiece", t.tabJpMasterpiece);
     setText("tab-world-masterpiece", t.tabWorldMasterpiece);

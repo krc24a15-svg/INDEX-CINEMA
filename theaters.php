@@ -38,7 +38,8 @@ require __DIR__ . '/partials/header.php';
             ['中国・四国', 'Chugoku & Shikoku', ['広島県' => ['広島', 'Hiroshima'], '岡山県' => ['岡山', 'Okayama'], '鳥取県' => ['鳥取', 'Tottori'], '島根県' => ['島根', 'Shimane'], '山口県' => ['山口', 'Yamaguchi'], '香川県' => ['香川', 'Kagawa'], '徳島県' => ['徳島', 'Tokushima'], '愛媛県' => ['愛媛', 'Ehime'], '高知県' => ['高知', 'Kochi']]],
             ['九州・沖縄', 'Kyushu & Okinawa', ['福岡県' => ['福岡', 'Fukuoka'], '佐賀県' => ['佐賀', 'Saga'], '長崎県' => ['長崎', 'Nagasaki'], '熊本県' => ['熊本', 'Kumamoto'], '大分県' => ['大分', 'Oita'], '宮崎県' => ['宮崎', 'Miyazaki'], '鹿児島県' => ['鹿児島', 'Kagoshima'], '沖縄県' => ['沖縄', 'Okinawa']]],
         ];
-        $isEn = $lang === 'en';
+        // 地名・設備名の訳は英語だけ持っているので、日本語以外は英語で出す
+        $isEn = $lang !== 'ja';
         foreach ($regions as [$regionJa, $regionEn, $prefs]):
         ?>
         <div class="region-group">

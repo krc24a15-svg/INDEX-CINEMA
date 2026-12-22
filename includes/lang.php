@@ -1,323 +1,136 @@
 <?php
 /**
- * ヘッダー・フッターなど共通部分の翻訳テキスト
- * 使い方: t('menu.home')
+ * 表示言語と翻訳テキスト
+ *
+ * 言葉は言語ごとに 1 ファイル（lang/ja.json, lang/en.json …）にまとめてある。
+ *   - "_meta"        : その言語の名前・TMDB に渡す言語コード・日付や数字の書き方（locale）
+ *   - "menu.home" など : PHP で使う言葉（t('menu.home')）
+ *   - "js.〇〇.〇〇"    : JavaScript で使う言葉（head.php がページに埋め込み、js/core/lang.js が読む）
+ *   - {0} {1} …       : 数や名前を差し込む場所（t('search.title', $query)）
+ *   - 〇〇.one / 〇〇.other : 数で形が変わる言葉（英語の 1 movie / 2 movies など。JS の Intl.PluralRules で選ぶ）。
+ *                         数を数える言葉は、どの言語でも 〇〇.other を書く（形が変わらない日本語は .other だけ）
+ *
+ * 新しい言語を足すときは、lang/ にファイルを 1 つ置くだけでよい（ヘッダーの言語メニューにも自動で並ぶ）。
+ * 訳がない言葉は、英語 → 日本語の順で代わりを探して出す（空欄にならないように）。
  */
 
-const TEXTS = [
-    'ja' => [
-        'search.placeholder' => '作品名・俳優・監督で検索…',
-        'search.submit'      => '検索する',
-        'search.category'    => 'ジャンルから探す',
-        'search.toolsToggle' => '検索・ジャンル・言語切り替えを開く',
-        'search.person'      => '人物を探す',
-        'nav.label'          => 'よく使うページ',
-        'nav.home'           => 'ホーム',
-        'nav.search'         => '探す',
-        'nav.genres'         => 'ジャンル',
-        'nav.myList'         => 'お気に入り',
-        'nav.menu'           => 'メニュー',
-        'login'              => 'ログイン',
-        'menu.home'          => 'ホーム',
-        'menu.nowPlaying'    => '上映中映画',
-        'menu.ranking'       => '映画ランキング',
-        'menu.upcoming'      => '公開予定映画',
-        'menu.year'          => '公開年別映画',
-        'menu.foreign'       => '海外映画',
-        'menu.theaters'      => '映画館一覧',
-        'menu.favorites'     => 'お気に入り',
-        'menu.watchLater'    => '後で見る',
-        'menu.share'         => 'このサイトをシェア',
-        'user.profile'       => 'アカウント情報',
-        'user.edit'          => 'アカウント編集',
-        'user.delete'        => 'アカウント削除',
-        'user.logout'        => 'ログアウト',
-        'footer.terms'       => '利用規約',
-        'footer.privacy'     => 'プライバシーポリシー',
-        'footer.legal'       => '特定商取引法に基づく表記',
-        'footer.contact'     => 'お問い合わせ',
-        'footer.tmdb'        => '映画の情報と画像は TMDB から提供されています。',
-        'footer.tagline'     => '隠れた名作に出会う映画サイト',
-        'footer.explore'     => '探す',
-        'footer.about'       => 'サイトについて',
-        'title.nowPlaying'   => '上映中の映画',
-        'title.upcoming'     => '公開予定の映画',
-        'title.year'         => '公開年別映画',
-        'title.foreign'      => '世界の映画を探す',
-        'title.theaters'     => '映画館を探す',
-        'title.genres'       => 'ジャンルから探す',
-        'title.genreMovies'  => 'ジャンル別の映画',
-        'loading'            => '読み込み中...',
-        'account.back'               => '戻る',
-        'account.bio'                => '自己紹介',
-        'account.bioDefault'         => 'ヨロシクネ！',
-        'account.joined'             => '登録日',
-        'account.edit'               => 'プロフィールを編集',
-        'account.delete'             => 'アカウントを削除',
-        'account.welcome'            => 'ようこそ、%s さん！',
-        'account.firstSetup'         => 'まずはプロフィールを設定してください。',
-        'account.avatar'             => 'アイコン画像',
-        'account.chooseImage'        => '画像を選択（またはドラッグ＆ドロップ）',
-        'account.noFile'             => 'ファイルが選択されていません',
-        'account.nickname'           => 'ニックネーム（表示名）',
-        'account.nicknamePlaceholder'=> '表示名を入力してください',
-        'account.bioPlaceholder'     => '空欄のときは「ヨロシクネ！」と表示されます',
-        'account.save'               => '保存する',
-        'account.deleteQuestion'     => '本当にアカウントを削除しますか？',
-        'account.deleteWarning'      => 'この操作は取り消せません。ユーザー情報、お気に入り、レビュー履歴など全てのデータが削除されます。',
-        'account.deleteYes'          => '削除する',
-        'account.cancel'             => 'キャンセル',
-        'account.logoutQuestion'     => '本当にログアウトしますか？',
-        'account.logoutYes'          => 'はい、ログアウトします',
-        'home.introLine1'             => '映画の世界へようこそ。',
-        'home.introLine2'             => '最新の上映作品から、不朽の名作まで。',
-        'home.heroLabel'              => '上映中の注目作',
-        'home.heroPrev'               => '前の作品',
-        'home.heroNext'               => '次の作品',
-        'search.title'                => '「%s」の検索結果',
-        'search.titleEmpty'           => '検索',
-        'search.placeholderMovie'     => '映画のタイトル・俳優・監督で探す',
-        'search.placeholderPerson'    => '俳優・監督の名前で探す',
-        'search.keyword'              => '検索キーワード',
-        'search.types'                => '検索の種類',
-        'search.tabMovie'             => '作品',
-        'search.tabPerson'            => '人物',
-        'search.ranking'              => 'よく検索されているキーワード',
-        'search.period'               => '（%d日間）',
-        'search.people'               => '人物',
-        'person.title'                => '人物',
-        'person.cast'                 => '出演作',
-        'person.crew'                 => 'スタッフとして',
-        'person.sort'                 => '並べ替え',
-        'person.popular'              => '人気順',
-        'person.newest'               => '新しい順',
-        'detail.title'                => '映画詳細',
-        'api.movieIdRequired'         => '映画IDが必要です',
-        'api.movieNotFound'           => '映画が見つかりません',
-        'api.alreadyAdded'            => '既に登録済みです',
-        'api.saveFailed'              => '登録に失敗しました',
-        'api.loadFailed'              => '取得に失敗しました',
-        'api.reviewIdRequired'        => 'レビューIDが必要です',
-        'api.deleteFailed'            => '削除に失敗しました',
-        'api.newsFailed'              => 'ニュースを取得できませんでした',
-        'api.reviewsFailed'           => 'レビューの取得に失敗しました',
-        'api.recordFailed'            => '記録に失敗しました',
-        'api.alreadyReviewed'         => 'この映画には既にレビューを投稿しています',
-        'api.postFailed'              => '投稿に失敗しました',
-        'api.badPrefecture'           => '都道府県が正しくありません',
-        'api.theatersFailed'          => '映画館を読み込めませんでした',
-        'api.badVote'                 => '投票の種類が正しくありません',
-        'api.voteFailed'              => '投票に失敗しました',
-        'api.updateFailed'            => '更新に失敗しました',
-        'api.loginRequired'           => 'ログインが必要です',
-        'api.badRequest'              => '不正なリクエストです。ページを再読み込みしてください。',
-        'review.errRating'            => '評価は1〜10で選んでください',
-        'review.errComment'           => 'コメントを入力してください',
-        'review.notFound'             => 'レビューが見つかりません',
-        'review.forbidden'            => 'このレビューは操作できません',
-        'review.errCommentLength'     => 'コメントは%d文字以内で入力してください',
-        'contact.name'                => 'お名前 / NAME',
-        'contact.email'               => 'メールアドレス / EMAIL',
-        'contact.subject'             => '件名 / SUBJECT',
-        'contact.message'             => '本文 / MESSAGE',
-        'contact.namePlaceholder'     => '山田 太郎',
-        'contact.subjectPlaceholder'  => 'お問い合わせ内容の概要',
-        'contact.messagePlaceholder'  => 'お問い合わせ内容をご記入ください',
-        'profile.errNickname'         => 'ニックネームを入力してください。',
-        'profile.errNicknameLength'   => 'ニックネームは%d文字以内で入力してください。',
-        'profile.errBioLength'        => '自己紹介は%d文字以内で入力してください。',
-        'profile.errSave'             => 'プロフィールの更新に失敗しました。',
-        'account.errDelete'           => 'アカウントの削除に失敗しました。',
-        'avatar.errUpload'            => '画像のアップロードに失敗しました。',
-        'avatar.errSize'              => '画像は2MB以下にしてください。',
-        'avatar.errType'              => 'jpg, png, gif, webp の画像のみアップロードできます。',
-        'avatar.errPixels'            => '画像の縦横が大きすぎます。',
-        'avatar.errUnavailable'       => '現在、画像のアップロードは利用できません。',
-        'avatar.errRead'              => '画像を読み込めませんでした。',
-        'avatar.errSave'              => '画像の保存に失敗しました。',
-        'form.expired'                => '画面の有効期限が切れました。もう一度お試しください。',
-        'login.title'                 => 'ログイン / 新規登録',
-        'login.tabLogin'              => 'ログイン',
-        'login.tabRegister'           => '新規登録',
-        'login.username'              => 'ユーザー名',
-        'login.password'              => 'パスワード',
-        'login.password2'             => 'パスワード（確認）',
-        'login.passwordHint'          => '%d文字以上で入力',
-        'login.showPassword'          => 'パスワードを表示',
-        'login.submit'                => 'ログイン',
-        'login.registerSubmit'        => '登録',
-        'login.errUsername'           => 'ユーザー名を入力してください。',
-        'login.errPassword'           => 'パスワードを入力してください。',
-        'login.errLocked'             => 'ログインの失敗が続いたため、しばらく時間をおいてからお試しください。',
-        'login.errWrong'              => 'ユーザー名またはパスワードが違います。',
-        'login.errUsernameFormat'     => 'ユーザー名は半角英数字と _ で3〜32文字にしてください。',
-        'login.errPasswordLength'     => 'パスワードは%d〜%d文字で入力してください。',
-        'login.errPassword2'          => '確認パスワードを入力してください。',
-        'login.errMismatch'           => 'パスワードが一致しません。',
-        'login.errTaken'              => 'このユーザー名は既に使われています。',
-    ],
-    'en' => [
-        'search.placeholder' => 'Search movies, actors, directors...',
-        'search.submit'      => 'Search',
-        'search.category'    => 'Genres',
-        'search.toolsToggle' => 'Open search, genres and language',
-        'search.person'      => 'Find people',
-        'nav.label'          => 'Shortcuts',
-        'nav.home'           => 'Home',
-        'nav.search'         => 'Search',
-        'nav.genres'         => 'Genres',
-        'nav.myList'         => 'Favorites',
-        'nav.menu'           => 'Menu',
-        'login'              => 'Login',
-        'menu.home'          => 'Home',
-        'menu.nowPlaying'    => 'Now Playing',
-        'menu.ranking'       => 'Ranking',
-        'menu.upcoming'      => 'Upcoming',
-        'menu.year'          => 'By Year',
-        'menu.foreign'       => 'International',
-        'menu.theaters'      => 'Theaters',
-        'menu.favorites'     => 'Favorites',
-        'menu.watchLater'    => 'Watch Later',
-        'menu.share'         => 'Share this site',
-        'user.profile'       => 'Profile',
-        'user.edit'          => 'Edit Profile',
-        'user.delete'        => 'Delete Account',
-        'user.logout'        => 'Logout',
-        'footer.terms'       => 'Terms of Service',
-        'footer.privacy'     => 'Privacy Policy',
-        'footer.legal'       => 'Legal Notice',
-        'footer.contact'     => 'Contact Us',
-        'footer.tmdb'        => 'Movie data and images are provided by TMDB.',
-        'footer.tagline'     => 'Find the hidden gems of cinema.',
-        'footer.explore'     => 'Explore',
-        'footer.about'       => 'About',
-        'title.nowPlaying'   => 'Now Playing',
-        'title.upcoming'     => 'Upcoming Movies',
-        'title.year'         => 'Movies by Year',
-        'title.foreign'      => 'Explore World Cinema',
-        'title.theaters'     => 'Find Theaters',
-        'title.genres'       => 'Browse by Genre',
-        'title.genreMovies'  => 'Movies by Genre',
-        'loading'            => 'Loading...',
-        'account.back'               => 'Back',
-        'account.bio'                => 'Bio',
-        'account.bioDefault'         => 'Nice to meet you!',
-        'account.joined'             => 'Joined',
-        'account.edit'               => 'Edit Profile',
-        'account.delete'             => 'Delete Account',
-        'account.welcome'            => 'Welcome, %s!',
-        'account.firstSetup'         => 'Please set up your profile first.',
-        'account.avatar'             => 'Avatar',
-        'account.chooseImage'        => 'Choose an image (or drag & drop)',
-        'account.noFile'             => 'No file selected',
-        'account.nickname'           => 'Nickname',
-        'account.nicknamePlaceholder'=> 'Enter your display name',
-        'account.bioPlaceholder'     => 'If left empty, "Nice to meet you!" is shown',
-        'account.save'               => 'Save',
-        'account.deleteQuestion'     => 'Do you really want to delete your account?',
-        'account.deleteWarning'      => 'This cannot be undone. Your profile, favorites, reviews and all other data will be deleted.',
-        'account.deleteYes'          => 'Delete',
-        'account.cancel'             => 'Cancel',
-        'account.logoutQuestion'     => 'Do you really want to log out?',
-        'account.logoutYes'          => 'Yes, log out',
-        'home.introLine1'             => 'Welcome to the world of cinema.',
-        'home.introLine2'             => 'From today\'s new releases to timeless classics.',
-        'home.heroLabel'              => 'Featured now in theaters',
-        'home.heroPrev'               => 'Previous movie',
-        'home.heroNext'               => 'Next movie',
-        'search.title'                => 'Results for "%s"',
-        'search.titleEmpty'           => 'Search',
-        'search.placeholderMovie'     => 'Search by title, actor or director',
-        'search.placeholderPerson'    => 'Search by actor or director name',
-        'search.keyword'              => 'Search keyword',
-        'search.types'                => 'Search type',
-        'search.tabMovie'             => 'Movies',
-        'search.tabPerson'            => 'People',
-        'search.ranking'              => 'Popular searches',
-        'search.period'               => ' (%d days)',
-        'search.people'               => 'People',
-        'person.title'                => 'Person',
-        'person.cast'                 => 'Acting',
-        'person.crew'                 => 'Crew',
-        'person.sort'                 => 'Sort',
-        'person.popular'              => 'Popular',
-        'person.newest'               => 'Newest',
-        'detail.title'                => 'Movie details',
-        'api.movieIdRequired'         => 'A movie ID is required.',
-        'api.movieNotFound'           => 'Movie not found.',
-        'api.alreadyAdded'            => 'Already added.',
-        'api.saveFailed'              => 'Could not save.',
-        'api.loadFailed'              => 'Could not load the data.',
-        'api.reviewIdRequired'        => 'A review ID is required.',
-        'api.deleteFailed'            => 'Could not delete.',
-        'api.newsFailed'              => 'Could not load the news.',
-        'api.reviewsFailed'           => 'Could not load the reviews.',
-        'api.recordFailed'            => 'Could not record this.',
-        'api.alreadyReviewed'         => 'You have already reviewed this movie.',
-        'api.postFailed'              => 'Could not post.',
-        'api.badPrefecture'           => 'Invalid prefecture.',
-        'api.theatersFailed'          => 'Could not load the theaters.',
-        'api.badVote'                 => 'Invalid vote type.',
-        'api.voteFailed'              => 'Could not record your vote.',
-        'api.updateFailed'            => 'Could not update.',
-        'api.loginRequired'           => 'Please log in.',
-        'api.badRequest'              => 'Invalid request. Please reload the page.',
-        'review.errRating'            => 'Please choose a rating from 1 to 10.',
-        'review.errComment'           => 'Please write a comment.',
-        'review.notFound'             => 'Review not found.',
-        'review.forbidden'            => 'You cannot change this review.',
-        'review.errCommentLength'     => 'Comments can be up to %d characters.',
-        'contact.name'                => 'Name',
-        'contact.email'               => 'Email',
-        'contact.subject'             => 'Subject',
-        'contact.message'             => 'Message',
-        'contact.namePlaceholder'     => 'Jane Smith',
-        'contact.subjectPlaceholder'  => 'A short summary of your message',
-        'contact.messagePlaceholder'  => 'Write your message here',
-        'profile.errNickname'         => 'Please enter a nickname.',
-        'profile.errNicknameLength'   => 'Nicknames can be up to %d characters.',
-        'profile.errBioLength'        => 'Your bio can be up to %d characters.',
-        'profile.errSave'             => 'Could not update your profile.',
-        'account.errDelete'           => 'Could not delete your account.',
-        'avatar.errUpload'            => 'The image could not be uploaded.',
-        'avatar.errSize'              => 'Images must be 2 MB or smaller.',
-        'avatar.errType'              => 'Only jpg, png, gif and webp images can be uploaded.',
-        'avatar.errPixels'            => 'The image is too large.',
-        'avatar.errUnavailable'       => 'Image uploads are not available right now.',
-        'avatar.errRead'              => 'The image could not be read.',
-        'avatar.errSave'              => 'The image could not be saved.',
-        'form.expired'                => 'This page has expired. Please try again.',
-        'login.title'                 => 'Login / Sign up',
-        'login.tabLogin'              => 'Login',
-        'login.tabRegister'           => 'Sign up',
-        'login.username'              => 'Username',
-        'login.password'              => 'Password',
-        'login.password2'             => 'Confirm password',
-        'login.passwordHint'          => 'At least %d characters',
-        'login.showPassword'          => 'Show password',
-        'login.submit'                => 'Log in',
-        'login.registerSubmit'        => 'Sign up',
-        'login.errUsername'           => 'Please enter your username.',
-        'login.errPassword'           => 'Please enter your password.',
-        'login.errLocked'             => 'Too many failed attempts. Please wait a while and try again.',
-        'login.errWrong'              => 'Incorrect username or password.',
-        'login.errUsernameFormat'     => 'Usernames must be 3 to 32 characters, using letters, numbers and _.',
-        'login.errPasswordLength'     => 'Passwords must be %d to %d characters.',
-        'login.errPassword2'          => 'Please confirm your password.',
-        'login.errMismatch'           => 'The passwords do not match.',
-        'login.errTaken'              => 'This username is already taken.',
-    ],
-];
+const DEFAULT_LANG = 'ja';
+/** 訳がないときに代わりに使う言語（この順に探す） */
+const FALLBACK_LANGS = ['en', 'ja'];
 
-/** 表示する言語（JS の言語切り替えがクッキー appLang に保存する。ja / en） */
-function current_lang(): string
+/** lang/ にある言語の一覧 [コード => _meta]（日本語・英語を先頭に、あとはファイル名の順） */
+function available_langs(): array
 {
-    return (($_COOKIE['appLang'] ?? 'ja') === 'en') ? 'en' : 'ja';
+    static $langs = null;
+    if ($langs === null) {
+        $langs = [];
+        $files = glob(__DIR__ . '/../lang/*.json') ?: [];
+        usort($files, function ($a, $b) {
+            $order = fn($f) => array_search(basename($f, '.json'), ['ja', 'en'], true);
+            $oa = $order($a);
+            $ob = $order($b);
+            if ($oa !== false || $ob !== false) {
+                return ($oa === false ? 99 : $oa) <=> ($ob === false ? 99 : $ob);
+            }
+            return strcmp($a, $b);
+        });
+        foreach ($files as $file) {
+            $code = basename($file, '.json');
+            // ファイル名は「ja」「en」「zh-TW」のような形だけ（クッキーの値でほかのファイルを読ませないため）
+            if (!preg_match('/^[a-z]{2}(-[A-Z]{2})?$/', $code)) {
+                continue;
+            }
+            $langs[$code] = lang_file($code)['_meta'] ?? ['name' => $code];
+        }
+    }
+    return $langs;
 }
 
-/** 現在の言語のテキストを返す（エスケープはしないので h() と組み合わせる） */
-function t(string $key): string
+/** 1 つの言語の辞書（読めなければ空） */
+function lang_file(string $code): array
+{
+    static $cache = [];
+    if (!isset($cache[$code])) {
+        $json = @file_get_contents(__DIR__ . "/../lang/{$code}.json");
+        $cache[$code] = is_string($json) ? (json_decode($json, true) ?: []) : [];
+    }
+    return $cache[$code];
+}
+
+/** 今の言語の辞書。訳のない言葉は FALLBACK_LANGS の言語で埋めてある */
+function lang_texts(string $code): array
+{
+    static $merged = [];
+    if (!isset($merged[$code])) {
+        $texts = lang_file($code);
+        foreach (FALLBACK_LANGS as $fallback) {
+            foreach (lang_file($fallback) as $key => $value) {
+                if (isset($texts[$key])) {
+                    continue;
+                }
+                // 数で形が変わる言葉（〇〇.one / 〇〇.other）は、この言語に 〇〇.other があれば、
+                // ほかの言語の 〇〇.one などを混ぜない（日本語の画面に英語の「1 movie」が出ないように）
+                if (preg_match('/^(.+)\.(zero|one|two|few|many)$/', $key, $m) && isset($texts[$m[1] . '.other'])) {
+                    continue;
+                }
+                $texts[$key] = $value;
+            }
+        }
+        $merged[$code] = $texts;
+    }
+    return $merged[$code];
+}
+
+/** TMDB に渡してよい言語コードの一覧（ja-JP, en-US …）。API が受け付ける言語をこれに限る */
+function tmdb_languages(): array
+{
+    return array_values(array_filter(array_column(available_langs(), 'tmdb')));
+}
+
+/** 表示する言語（JS の言語メニューがクッキー appLang に保存する。lang/ にない言語なら日本語） */
+function current_lang(): string
+{
+    $code = $_COOKIE['appLang'] ?? DEFAULT_LANG;
+    return is_string($code) && isset(available_langs()[$code]) ? $code : DEFAULT_LANG;
+}
+
+/**
+ * 今の言語のテキスト（エスケープはしないので h() と組み合わせる）
+ *   t('search.title', $query) … {0} に $query が入る
+ */
+function t(string $key, string|int|float ...$args): string
 {
     global $lang;
-    return TEXTS[$lang][$key] ?? TEXTS['ja'][$key] ?? $key;
+    $text = lang_texts($lang ?? current_lang())[$key] ?? $key;
+    if (!is_string($text)) {
+        return $key;
+    }
+    foreach ($args as $i => $arg) {
+        $text = str_replace('{' . $i . '}', (string) $arg, $text);
+    }
+    return $text;
+}
+
+/**
+ * JavaScript に渡すもの（head.php が <script type="application/json" id="i18n"> に入れる）
+ * PHP だけで使う言葉は送らず、"js." で始まる言葉と、言語の情報だけにする
+ */
+function i18n_for_js(string $code): array
+{
+    $texts = [];
+    foreach (lang_texts($code) as $key => $value) {
+        if (str_starts_with($key, 'js.')) {
+            $texts[substr($key, 3)] = $value;
+        }
+    }
+    $languages = [];
+    foreach (available_langs() as $c => $meta) {
+        $languages[] = ['code' => $c, 'name' => $meta['name'] ?? $c];
+    }
+    return [
+        'lang'      => $code,
+        'meta'      => lang_texts($code)['_meta'] ?? [],
+        'languages' => $languages,
+        'texts'     => $texts,
+    ];
 }
