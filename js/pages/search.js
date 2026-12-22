@@ -2,8 +2,9 @@
 // 検索結果（search.php?q=キーワード&type=movie|person）
 // =============================================================
 // 探すものをタブで選べる。
-//   作品（type=movie） : 映画名だけでなく、人物名（監督・俳優）でも探せるように search/multi を使い、
-//                         人物が見つかったら、上にその人のカード（人物のページへ）、下にその人の映画を並べる
+//   作品（type=movie） : 作品名で探す（search/movie。ページ分けもこれに合わせる）。
+//                         1ページ目だけ人物も探し（search/person）、名前が合った人がいれば、
+//                         上にその人のカード（人物のページへ）、下の作品にその人の代表作を混ぜる
 //   人物（type=person）: 俳優・監督など人物そのものを探す。押すと人物のページ（person.php）へ
 // 見つからないときは「記号を取る」「ひらがな→カタカナ」「英語で探す」の順に試す。
 // ページの上には「よく検索されているキーワード」（api/get_search_ranking.php）を出す。
@@ -22,6 +23,8 @@ const SYMBOLS = /[・\s　：:！!？?=\-\.\,]/g;
 // 人物から映画を集めるときは、出演作と監督作だけ（検索で出す人物を俳優と監督に絞ったのに合わせる）
 const PERSON_CREDIT_JOBS = ["Director"];
 const PEOPLE_LIMIT = 3;
+// 上に出した人物1人につき、作品の結果に混ぜる代表作の数（全部の作品は人物のページで見られる）
+const WORKS_PER_PERSON = 20;
 
 const container = document.getElementById("searchResults");
 const query = container?.dataset.query || "";
@@ -137,70 +140,80 @@ function queryVariants() {
     return variants;
 }
 
-/** 作品は search/multi（人物から映画を探すため）、人物は search/person */
-function searchApi(q, page, lang = language) {
-    const path = type === "person" ? "/search/person" : "/search/multi";
+/** TMDB の検索（path は /search/movie か /search/person） */
+function searchApi(path, q, page, lang = language) {
     return tmdb(path, { language: lang, query: q, page, include_adult: "false" });
 }
 
+// 1ページ目で当たった検索語と言語。2ページ目以降も同じものを使う（カタカナに直して当たったなら、続きもカタカナで）
+const found = {};
+
 /** 1ページ目は、ヒットする検索語が見つかるまで順に試す */
-async function firstPage() {
-    for (const q of queryVariants()) {
-        const data = await searchApi(q, 1);
-        if (data.results?.length) return { data, usedQuery: q };
+async function firstPage(path) {
+    const tries = queryVariants().map(q => ({ q, lang: language }));
+    if (language === "ja-JP") tries.push({ q: query, lang: "en-US" });
+    for (const attempt of tries) {
+        const data = await searchApi(path, attempt.q, 1, attempt.lang);
+        if (data.results?.length) {
+            found[path] = attempt;
+            return { data, usedQuery: attempt.q };
+        }
     }
-    if (language === "ja-JP") {
-        const data = await searchApi(query, 1, "en-US");
-        if (data.results?.length) return { data, usedQuery: query };
-    }
+    found[path] = { q: query, lang: language };
     return { data: { results: [], total_pages: 0 }, usedQuery: query };
 }
 
-/** 人物の出演作・監督作など（人気順に30件まで） */
+/** 2ページ目以降 */
+function nextPage(path, page) {
+    const { q, lang } = found[path] || { q: query, lang: language };
+    return searchApi(path, q, page, lang);
+}
+
+/** 人物の出演作・監督作（人気順に WORKS_PER_PERSON 件まで） */
 async function moviesByPerson(personId) {
     try {
         const data = await tmdb(`/person/${personId}/movie_credits`, { language });
         const credits = [...(data.cast || []), ...(data.crew || []).filter(c => PERSON_CREDIT_JOBS.includes(c.job))];
         const unique = [...new Map(credits.map(m => [m.id, m])).values()];
-        return unique.sort((a, b) => b.popularity - a.popularity).slice(0, 30);
+        return unique.sort((a, b) => b.popularity - a.popularity).slice(0, WORKS_PER_PERSON);
     } catch (e) {
         console.warn("Person credits error", e);
         return [];
     }
 }
 
+/** 名前の比べやすい形（記号・空白を取り、小文字に） */
+function cleanName(text) {
+    return (text || "").replace(SYMBOLS, "").toLowerCase();
+}
+
 /**
- * 検索結果の「映画」と「人物の関わった映画」をまとめる。あわせて、名前が合った人物も返す。
- * 人物は、俳優か監督で、名前が検索語とちゃんと一致するときだけ使う
+ * 名前が検索語と合う人物を選ぶ（作品タブの上の欄に出す人。PEOPLE_LIMIT 人まで）。
+ * 俳優か監督で、名前が検索語とちゃんと一致するときだけ
  * （「新海誠」で娘の「新津ちせ」がヒットして無関係な作品が出るのを防ぐ）。
  */
-async function collectMovies(results, usedQuery) {
-    const movies = new Map();
-    const people = [];
-    const cleanQuery = usedQuery.replace(SYMBOLS, "").toLowerCase();
-
-    await Promise.all(results.map(async item => {
-        if (item.media_type === "movie" && !item.adult) {
-            movies.set(item.id, item);
-        } else if (item.media_type === "person" && !item.adult && isSearchablePerson(item)) {
-            const name = (item.name || "").replace(SYMBOLS, "").toLowerCase();
-            if (cleanQuery && name && (name.includes(cleanQuery) || cleanQuery.includes(name))) {
-                people.push(item);
-                for (const movie of await moviesByPerson(item.id)) {
-                    if (!movies.has(movie.id) && !movie.adult) movies.set(movie.id, movie);
-                }
-            }
-        }
-        // テレビ番組は詳細ページがないので出さない
-    }));
-
-    return {
-        movies: [...movies.values()].sort((a, b) => b.popularity - a.popularity),
+function matchedPeople(results, usedQuery) {
+    const cleanQuery = cleanName(usedQuery);
+    return results
+        .filter(person => !person.adult && isSearchablePerson(person))
+        // 日本語表示で「Tom Cruise」と打った人のために、元の言語の名前（original_name）とも比べる
+        .filter(person => [person.name, person.original_name].some(raw => {
+            const name = cleanName(raw);
+            return cleanQuery && name && (name.includes(cleanQuery) || cleanQuery.includes(name));
+        }))
         // 写真のある人を先に、その中では注目度の高い順に
-        people: people
-            .sort((a, b) => Boolean(b.profile_path) - Boolean(a.profile_path) || b.popularity - a.popularity)
-            .slice(0, PEOPLE_LIMIT),
-    };
+        .sort((a, b) => Boolean(b.profile_path) - Boolean(a.profile_path) || b.popularity - a.popularity)
+        .slice(0, PEOPLE_LIMIT);
+}
+
+/** 作品名で見つかった映画に、人物の代表作を混ぜて、注目度の高い順に並べる */
+async function mergeWorks(movies, people) {
+    const merged = new Map(movies.filter(m => !m.adult).map(m => [m.id, m]));
+    const works = await Promise.all(people.map(person => moviesByPerson(person.id)));
+    for (const movie of works.flat()) {
+        if (!merged.has(movie.id) && !movie.adult) merged.set(movie.id, movie);
+    }
+    return [...merged.values()].sort((a, b) => b.popularity - a.popularity);
 }
 
 /** 作品の検索結果の上に、名前が合った人物を出す（いなければ欄ごと隠す） */
@@ -252,12 +265,10 @@ async function search(page) {
     if (page > 1) window.scrollTo(0, 0);
 
     try {
-        // 2ページ目以降は元の検索語のまま
-        const { data, usedQuery } = page === 1
-            ? await firstPage()
-            : { data: await searchApi(query, page), usedQuery: query };
-
+        let totalPages;
         if (type === "person") {
+            const data = page === 1 ? (await firstPage("/search/person")).data : await nextPage("/search/person", page);
+            totalPages = data.total_pages;
             // 写真のある人を先に（写真のない人は同名の別人であることが多い）
             const people = (data.results || [])
                 .filter(person => !person.adult && isSearchablePerson(person))
@@ -265,10 +276,23 @@ async function search(page) {
             if (people.length === 0) showNoResults();
             else showCards(container, people.map(personCard));
         } else {
-            const collected = await collectMovies(data.results || [], usedQuery);
-            const movies = withPoster(collected.movies);
-            // 人物は1ページ目だけ（2ページ目以降は作品の続きを見たい人なので）
-            if (page === 1) showPeople(collected.people);
+            // 作品は作品名の検索でページを分ける（どのページにも作品が並ぶように）。
+            // 人物とその代表作は1ページ目だけ（2ページ目以降は作品の続きを見たい人なので）
+            let movieData, people = [];
+            if (page === 1) {
+                const [movieResult, personResult] = await Promise.all([firstPage("/search/movie"), firstPage("/search/person")]);
+                movieData = movieResult.data;
+                people = matchedPeople(personResult.data.results || [], personResult.usedQuery);
+            } else {
+                movieData = await nextPage("/search/movie", page);
+            }
+            totalPages = movieData.total_pages;
+            // 作品を混ぜるのは、名前をフルで打った人だけ（「新海誠」なら混ぜる。「木村」「ハリー」のような
+            // 名前の一部では、関係の薄い人の作品が何十件も混ざって、探している作品が埋もれるので人物カードだけ）
+            const typed = cleanName(found["/search/person"]?.q);
+            const fullMatches = people.filter(person => [person.name, person.original_name].some(name => cleanName(name) === typed));
+            const movies = withPoster(await mergeWorks(movieData.results || [], fullMatches));
+            showPeople(people);
             if (movies.length === 0) {
                 showNoResults();
             } else {
@@ -279,7 +303,7 @@ async function search(page) {
 
         renderPagination(document.getElementById("pagination"), {
             current: page,
-            total: data.total_pages,
+            total: totalPages,
             onSelect: search,
         });
     } catch (error) {
