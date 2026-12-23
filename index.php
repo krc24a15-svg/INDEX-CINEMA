@@ -153,13 +153,6 @@ require __DIR__ . '/partials/header.php';
         <div id="topRated" class="row-movies"></div>
     </section>
 
-    <!-- ニュース -->
-    <section class="hero-news">
-        <h2 id="heading-news">✨ 最新映画ニュース</h2>
-        <p id="heading-news-desc">今週末公開の話題作や、映画祭で賞を受賞した作品など、映画界の最新トレンドをお届けします。お見逃しなく！</p>
-        <div id="news-list" class="news-list-container news-list"></div>
-    </section>
-
 <?php require __DIR__ . '/partials/footer.php'; ?>
 </body>
 </html>

@@ -3,14 +3,15 @@
 // =============================================================
 // 一番上に上映中の話題作の大きなスライド（js/components/hero-carousel.js）。
 // その下に「あなたへのおすすめ」「あなたのお気に入り・後で見る（ログイン時）」「上映中」「話題」
-// 「定番の人気作」「INDEX CINEMA で今週人気」「公開予定」「高評価」「ニュース」を横スクロールで並べる。
+// 「定番の人気作」「INDEX CINEMA で今週人気」「公開予定」「高評価」を横スクロールで並べる。
+// （映画ニュースは別のページに移した。news.php / js/pages/news.js）
 // 上映中・話題・定番・公開予定・高評価は「邦画｜洋画」のタブで切り替えられる。
 //
 // 欄どうしで同じ作品が並ばないようにしている（以前は上映中と今話題、定番と高評価がほぼ同じだった）
 //   話題   ：上映中の作品を除く
 //   高評価 ：定番の人気作に出ている作品を除く
 
-import { escapeHtml, safeUrl, setText, shuffle, toIsoDate, yearOf } from "../core/utils.js";
+import { setText, shuffle, toIsoDate, yearOf } from "../core/utils.js";
 import { apiLang, isJapanese, locale, section, text } from "../core/lang.js";
 import { tmdb, findMoviesByTitles, getMovieDetails, searchMoviesByTitles } from "../core/tmdb.js";
 import { getJson } from "../core/api.js";
@@ -50,7 +51,6 @@ loadClassics();
 loadSitePopular();
 loadUpcoming();
 loadTopRated();
-loadNews();
 
 // ----------------------------------------------------------------
 // 横一列の表示
@@ -495,48 +495,6 @@ async function loadMyList(sectionId, containerId, url, emptyText) {
 }
 
 // ----------------------------------------------------------------
-// ニュース
-// ----------------------------------------------------------------
-// カードは本物のリンク（<a>）にする。以前は「クリックされたら開く」作りで、
-// Tab キーで選べず、右クリックの「新しいタブで開く」も使えなかった。
-
-async function loadNews() {
-    const newsList = document.querySelector(".news-list");
-    if (!newsList) return;
-    const t = homeTexts();
-    const message = text => { newsList.innerHTML = `<p style='color: #cbd5e1; text-align: center;'>${escapeHtml(text)}</p>`; };
-
-    try {
-        const data = await getJson("api/get_news.php");
-        if (!data.articles?.length) return message(t.newsEmpty);
-
-        newsList.innerHTML = data.articles.map(article => {
-            const url = safeUrl(article.url);
-            const img = safeUrl(article.urlToImage, "images/no-image.svg");
-            const date = new Date(article.publishedAt).toLocaleDateString(locale());
-            // タグを取り除き、長い説明は切る（レイアウト崩れ防止）
-            let desc = (article.description || "").replace(/<[^>]*>?/gm, "");
-            if (desc.length > 80) desc = desc.substring(0, 80) + "...";
-
-            const body = `
-                    <img src="${escapeHtml(img)}" alt="" loading="lazy" data-fallback="images/no-image.svg">
-                    <div class="news-text">
-                        <h3>${escapeHtml(article.title)}</h3>
-                        <p>${escapeHtml(desc)}</p>
-                        <div class="news-date">${escapeHtml(date)}</div>
-                    </div>`;
-            // URL が正しくない記事はリンクにしない（javascript: などを開かないように）
-            return url
-                ? `<a class="news-card" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${body}</a>`
-                : `<article class="news-card">${body}</article>`;
-        }).join("");
-    } catch (e) {
-        console.error("News Load Error:", e);
-        message(t.newsError);
-    }
-}
-
-// ----------------------------------------------------------------
 
 /** 邦画・洋画で変わる説明文（辞書の 〇〇Jp / 〇〇Foreign）。数を差し込むものは args を渡す */
 function originText(key, origin, ...args) {
@@ -561,8 +519,6 @@ function updatePageText() {
     setText("heading-topRated", t.topRated);
     setText("heading-favorites", t.favorites);
     setText("heading-watchLater", t.watchLater);
-    setText("heading-news", t.news);
-    setText("heading-news-desc", t.newsDesc);
     document.querySelectorAll('.row-tabs button[data-origin="jp"]').forEach(b => { b.textContent = t.tabJp; });
     document.querySelectorAll('.row-tabs button[data-origin="foreign"]').forEach(b => { b.textContent = t.tabForeign; });
     document.querySelectorAll(".row-more .text-more").forEach(span => { span.textContent = t.more; });

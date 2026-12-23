@@ -1,6 +1,6 @@
 <?php
 /**
- * トップページの映画ニュース（NewsAPI を中継する）
+ * 映画ニュースのページ（news.php）の記事（NewsAPI を中継する）
  *
  * - APIキーはブラウザに出さない（このサーバーから NewsAPI に問い合わせる）
  * - キーは URL ではなくヘッダーで送る（URL はサーバーのログなどに残りやすいため）
@@ -16,7 +16,7 @@ const NEWS_CACHE_SECONDS = 60 * 60;
 // 日本語は日本の映画ニュース、ほかの言語は英語の映画ニュース（NewsAPI が日本語・英語以外の映画サイトをほとんど持たないため）
 $newsLang = $lang === 'ja' ? 'ja' : 'en'; // $lang は includes/api.php が決める
 $newsCacheFile = __DIR__ . '/../storage/cache/news_' . $newsLang . '.json';
-const NEWS_COUNT         = 10; // 画面に出す件数
+const NEWS_COUNT         = 20; // 画面に出す件数（専用のページになったので、トップにあったころの10件から増やした）
 
 // 保存してある結果がまだ新しければ、それを返す
 if (is_file($newsCacheFile) && filemtime($newsCacheFile) > time() - NEWS_CACHE_SECONDS) {

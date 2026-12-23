@@ -1,0 +1,104 @@
+@charset "UTF-8";
+
+/* 映画ニュース（news.php）。以前はトップページの一番下にあった
+   注意：このサイトの body は中身の幅に合わせて縮む並べ方なので、
+   グリッドには width: 100% を付けて「画面の幅に収まって」と伝える（css/theaters.css と同じ） */
+
+.page-desc {
+  text-align: center;
+  color: #a0aec0;
+  max-width: 800px;
+  margin: 0 auto 20px;
+  padding: 0 20px;
+}
+
+.page-title-icon {
+  margin-right: 15px;
+  vertical-align: middle;
+}
+
+.news-list {
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 20px 40px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 25px;
+  margin-top: 30px;
+  min-height: 300px;
+}
+
+.news-card {
+  display: flex !important;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--neon-blue);
+  height: 400px;
+  /* Height fixed to prevent layout shift */
+  overflow: hidden;
+}
+
+.news-card:hover {
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+  transform: translateY(-5px);
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.news-card img {
+  width: 100%;
+  height: 200px;
+  /* Increased image height */
+  object-fit: cover;
+  border-bottom: 1px solid rgba(0, 243, 255, 0.1);
+}
+
+.news-text {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.news-text h2 {
+  font-size: 1rem;
+  margin: 0 0 10px;
+  line-height: 1.5;
+  color: #e2e8f0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-text p {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin-bottom: auto;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-date {
+  font-size: 0.8rem;
+  color: var(--neon-blue);
+  margin-top: 15px;
+  text-align: right;
+  font-family: var(--font-display);
+}
+
+/* ニュースのカードを本物のリンク（<a>）にしたので、文字の色と下線を元のカードと同じにする */
+a.news-card {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+a.news-card:focus-visible {
+    outline: 2px dashed var(--neon-pink);
+    outline-offset: 3px;
+}

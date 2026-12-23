@@ -398,15 +398,3 @@
 .row-more:hover i {
     transform: translateX(3px);
 }
-
-/* ニュースのカードを本物のリンク（<a>）にしたので、文字の色と下線を元のカードと同じにする */
-a.news-card {
-    color: inherit;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-a.news-card:focus-visible {
-    outline: 2px dashed var(--neon-pink);
-    outline-offset: 3px;
-}

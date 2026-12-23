@@ -73,6 +73,7 @@
         <li><a href="year.php"><?= h(t('menu.year')) ?></a></li>
         <li><a href="foreign.php"><?= h(t('menu.foreign')) ?></a></li>
         <li><a href="theaters.php"><?= h(t('menu.theaters')) ?></a></li>
+        <li><a href="news.php"><?= h(t('menu.news')) ?></a></li>
         <li><a href="favorites.php"><?= h(t('menu.favorites')) ?></a></li>
         <li><a href="watch_later.php"><?= h(t('menu.watchLater')) ?></a></li>
     </ul>

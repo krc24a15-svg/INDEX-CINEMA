@@ -50,7 +50,7 @@
 ### メニューのページ
 
 <details>
-<summary><b>ホーム</b>：あなたへのおすすめ、お気に入りと後で見る、上映中、話題作、定番の人気作、サイト内の人気作、公開予定、高評価、映画ニュース</summary>
+<summary><b>ホーム</b>：あなたへのおすすめ、お気に入りと後で見る、上映中、話題作、定番の人気作、サイト内の人気作、公開予定、高評価</summary>
 
 ![ホーム](docs/screenshots/02-home.jpg)
 </details>
@@ -89,6 +89,12 @@
 <summary><b>映画館を探す</b>：都道府県ごとの映画館、主要チェーンへのリンク、シアター設備</summary>
 
 ![映画館を探す](docs/screenshots/08-theaters.jpg)
+</details>
+
+<details>
+<summary><b>映画ニュース</b>：映画ニュースサイトの最新記事（以前はホームの一番下にあったものを、専用のページに分けた）</summary>
+
+![映画ニュース](docs/screenshots/15-news.jpg)
 </details>
 
 <details>
