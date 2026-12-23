@@ -398,3 +398,56 @@
 .row-more:hover i {
     transform: translateX(3px);
 }
+
+/* ---------------- 映画を探す入口（スライドのすぐ下） ----------------
+   検索欄の形は検索ページの .search-page-form（css/search.css）をそのまま使う */
+.home-search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 36px 20px 12px;
+    text-align: center;
+}
+
+.home-search-title {
+    margin: 0 0 22px;
+    font-size: 1.5rem;
+    color: #fff;
+    text-shadow: 0 0 8px var(--neon-blue);
+}
+
+.home-search-title i {
+    color: var(--neon-blue);
+    margin-right: 6px;
+}
+
+/* 検索ページでは見出しに寄せるため上を詰めているが、ここでは詰めない */
+.home-search-form {
+    margin: 0 auto 18px;
+}
+
+.home-search-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.home-search-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 0.95rem;
+    color: var(--neon-blue);
+    text-decoration: none;
+    border: 1px solid rgba(0, 243, 255, 0.5);
+    background: rgba(2, 4, 10, 0.6);
+    transition: background 0.2s, color 0.2s;
+}
+
+.home-search-links a:hover,
+.home-search-links a:focus-visible {
+    color: #000;
+    background: var(--neon-blue);
+}

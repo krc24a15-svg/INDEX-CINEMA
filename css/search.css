@@ -280,3 +280,12 @@ body {
     min-width: 0;
     padding: 0;
 }
+
+/* 見つかった数（「作品名で12件見つかりました」） */
+.search-count {
+    width: 100%;
+    margin: 0 auto 12px;
+    text-align: center;
+    font-size: 0.95rem;
+    color: #a0aec0;
+}

@@ -10,7 +10,7 @@
 // ページの上には「よく検索されているキーワード」（api/get_search_ranking.php）を出す。
 
 import { escapeHtml, hiraToKata, yearOf } from "../core/utils.js";
-import { apiLang, section } from "../core/lang.js";
+import { apiLang, locale, section } from "../core/lang.js";
 import { tmdb, imageUrl } from "../core/tmdb.js";
 import { getJson } from "../core/api.js";
 import { getUserLists } from "../core/user-lists.js";
@@ -210,6 +210,15 @@ function personCard(person) {
     return card;
 }
 
+/** 見つかった数を出す（0 件のときは「見つかりませんでした」が出るので隠す） */
+function showCount(total) {
+    const el = document.getElementById("searchCount");
+    if (!el) return;
+    const count = type === "person" ? t.countPerson : t.countMovie;
+    el.textContent = total > 0 ? count(total, total.toLocaleString(locale())) : "";
+    el.hidden = !(total > 0);
+}
+
 function showNoResults() {
     const hint = type === "person" ? t.tryMovie : t.tryPerson;
     container.innerHTML = `
@@ -225,6 +234,7 @@ async function search(page) {
     container.classList.toggle("person-grid", type === "person");
     document.getElementById("pagination").innerHTML = "";
     showPeople([]);
+    showCount(0);
     if (page > 1) window.scrollTo(0, 0);
 
     try {
@@ -232,6 +242,7 @@ async function search(page) {
         if (type === "person") {
             const data = page === 1 ? (await firstPage("/search/person")).data : await nextPage("/search/person", page);
             totalPages = data.total_pages;
+            showCount(data.total_results || 0);
             // 写真のある人を先に（写真のない人は同名の別人であることが多い）
             const people = (data.results || [])
                 .filter(person => !person.adult && isSearchablePerson(person))
@@ -250,6 +261,7 @@ async function search(page) {
                 movieData = await nextPage("/search/movie", page);
             }
             totalPages = movieData.total_pages;
+            showCount(movieData.total_results || 0);
             // 作品を混ぜるのは、名前をフルで打った人だけ（「新海誠」なら混ぜる。「木村」「ハリー」のような
             // 名前の一部では、関係の薄い人の作品が何十件も混ざって、探している作品が埋もれるので人物カードだけ）
             const typed = cleanName(found["/search/person"]?.q);

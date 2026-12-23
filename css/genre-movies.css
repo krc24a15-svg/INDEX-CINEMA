@@ -1,0 +1,46 @@
+@charset "UTF-8";
+
+/* ジャンル別の映画（genre-movies.php）専用：絞り込み（邦画・洋画と年代） */
+
+/* タブと年代の選択を横に並べる（スマホでは折り返して縦に並ぶ） */
+.genre-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px 20px;
+}
+
+/* 並べ方のタブより一段小さくして、「絞り込み」だと分かるようにする */
+.page-controls .genre-filters .row-tabs button {
+    padding: 8px 20px;
+    font-size: 0.95rem;
+}
+
+.genre-decade-select {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 40px;
+    padding: 0 40px 0 14px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: #fff;
+    cursor: pointer;
+    border: 1px solid var(--neon-blue);
+    background-color: rgba(0, 10, 20, 0.8);
+    /* 下向きの矢印（css/year.css の年の選択と同じ） */
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300f3ff'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 20px;
+}
+
+.genre-decade-select:focus-visible {
+    outline: 2px dashed var(--neon-pink);
+    outline-offset: 3px;
+}
+
+.genre-decade-select option {
+    background-color: #050a14;
+    color: #fff;
+}

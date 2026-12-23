@@ -53,6 +53,23 @@ require __DIR__ . '/partials/header.php';
         <div class="hero-dots" id="heroDots"></div>
     </section>
 
+    <!-- 映画を探す入口。このサイトの一番の目的なので、スライドのすぐ下に大きく置く
+         （以前はヘッダーの小さな欄だけで、スマホでは 🔍 を押さないと検索欄が見えなかった） -->
+    <section class="home-search" aria-labelledby="homeSearchTitle">
+        <h2 id="homeSearchTitle" class="home-search-title"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> <?= h(t('home.searchTitle')) ?></h2>
+        <form class="search-page-form home-search-form" action="search.php" method="get" role="search">
+            <input type="search" name="q" class="search-page-input" placeholder="<?= h(t('search.placeholderMovie')) ?>" aria-label="<?= h(t('search.keyword')) ?>" autocomplete="off" required>
+            <button type="submit" class="search-page-submit" aria-label="<?= h(t('search.submit')) ?>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+        </form>
+        <!-- 作品名が分からないときの探し方 -->
+        <nav class="home-search-links" aria-label="<?= h(t('home.searchLinks')) ?>">
+            <a href="genres.php"><i class="fa-solid fa-masks-theater" aria-hidden="true"></i> <?= h(t('search.category')) ?></a>
+            <a href="search.php?type=person"><i class="fa-solid fa-user" aria-hidden="true"></i> <?= h(t('search.person')) ?></a>
+            <a href="year.php"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> <?= h(t('menu.year')) ?></a>
+            <a href="foreign.php"><i class="fa-solid fa-earth-asia" aria-hidden="true"></i> <?= h(t('title.foreign')) ?></a>
+        </nav>
+    </section>
+
     <section class="row">
         <h2 id="heading-recommend">🍀 あなたへのおすすめ</h2>
         <!-- 何をもとにおすすめしているか（js/pages/index.js が書き込む） -->

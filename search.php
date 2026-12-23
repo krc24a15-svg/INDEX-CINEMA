@@ -51,6 +51,9 @@ require __DIR__ . '/partials/header.php';
         <div class="search-people-list" id="searchPeopleList"></div>
     </section>
 
+    <!-- 見つかった数（作品は作品名で見つかった数。人物の代表作を混ぜた分は数えない） -->
+    <p id="searchCount" class="search-count" hidden></p>
+
     <!-- 検索結果一覧 -->
     <div id="searchResults" class="movie-grid" data-query="<?= h($query) ?>" data-type="<?= h($type) ?>"></div>
 
