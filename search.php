@@ -3,7 +3,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/search_log.php';
 
 // 検索語と、探すもの（作品 / 人物）
-$query = normalize_search_keyword((string) ($_GET['q'] ?? ''));
+$query = clean_search_query((string) ($_GET['q'] ?? ''));
 $type  = ($_GET['type'] ?? '') === 'person' ? 'person' : 'movie';
 
 // 「よく検索されているキーワード」のために記録する（1ページ目を開いたときだけ）
