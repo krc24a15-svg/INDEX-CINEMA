@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS `view_history` (
 --    映画館のページ・詳細ページの「映画を見る」で、都道府県ごとに映画館の公式ページを案内する。
 --    主なチェーンの映画館は、公式サイトの劇場一覧から集める（tools/collect-theaters.js）。
 --    データベースへは tools/import-theaters.php で入れる。
---    source: collected = チェーンの一覧から集めたもの / manual = 管理者画面で手で足したもの（ミニシアターなど）
+--    source: collected = チェーンの一覧から集めたもの / manual = tools/theaters-manual.json に手で書いたもの（自動で集められないチェーン、ミニシアターなど）
 --    is_active: 0 = 閉館などで表示しない（消さずに残しておく）
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `theaters` (
