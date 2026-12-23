@@ -353,3 +353,108 @@
   opacity: 1;
   border-color: #fff;
 }
+/* ---------------- 条件で探す：ジャンル・テーマ・配信サービスの欄 ---------------- */
+.condition-section {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 40px;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+/* 「テーマ　最大3つ」のような欄の見出し */
+.condition-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  font-size: 1.3rem;
+  color: #fff;
+  border-bottom: 1px solid rgba(0, 243, 255, 0.3);
+}
+
+.condition-title small {
+  font-size: 0.85rem;
+  font-weight: normal;
+  color: var(--neon-pink);
+}
+
+/* 欄の中では、ジャンルのボタンの並びに左右の余白はいらない（欄のほうで取っている） */
+.condition-section .genre-list {
+  padding: 0;
+  margin-bottom: 0;
+}
+
+.theme-groups {
+  display: grid;
+  gap: 18px;
+}
+
+.theme-group-title {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: #a0aec0;
+}
+
+/* テーマと配信サービスの小さなボタン（数が多いので、ジャンルの大きなボタンより小さくする） */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--neon-blue);
+  background: rgba(10, 16, 30, 0.7);
+  border: 1px solid rgba(0, 243, 255, 0.4);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.chip:hover {
+  color: #fff;
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+}
+
+.chip:focus-visible {
+  outline: 2px dashed var(--neon-pink);
+  outline-offset: 2px;
+}
+
+.chip.active {
+  color: #000;
+  background: var(--neon-blue);
+  border-color: #fff;
+  box-shadow: 0 0 12px var(--neon-blue);
+}
+
+/* 「配信の情報は JustWatch による…」 */
+.condition-note {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: #a0aec0;
+}
+
+/* 一番上の説明は長くなったので、飾りの線を付けずに折り返せるようにする */
+.genre-note {
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.genre-note::before,
+.genre-note::after {
+  display: none;
+}

@@ -1,8 +1,8 @@
 @charset "UTF-8";
 
-/* ジャンル別の映画（genre-movies.php）専用：絞り込み（邦画・洋画と年代） */
+/* 条件に合う映画（genre-movies.php）専用：絞り込み（邦画・洋画・年代・上映時間・評価） */
 
-/* タブと年代の選択を横に並べる（スマホでは折り返して縦に並ぶ） */
+/* タブと選ぶ欄を横に並べる（スマホでは折り返す） */
 .genre-filters {
     display: flex;
     flex-wrap: wrap;
@@ -17,7 +17,7 @@
     font-size: 0.95rem;
 }
 
-.genre-decade-select {
+.filter-select {
     appearance: none;
     -webkit-appearance: none;
     min-height: 40px;
@@ -35,12 +35,28 @@
     background-size: 20px;
 }
 
-.genre-decade-select:focus-visible {
+.filter-select:focus-visible {
     outline: 2px dashed var(--neon-pink);
     outline-offset: 3px;
 }
 
-.genre-decade-select option {
+.filter-select option {
     background-color: #050a14;
     color: #fff;
+}
+
+/* 選んだ配信サービス（見出しの下） */
+.provider-line {
+    margin: -6px auto 18px;
+    text-align: center;
+    color: var(--neon-pink);
+    font-weight: bold;
+}
+
+/* 絞り込んでいる欄（「すべて」以外を選んでいる） */
+.filter-select.is-set {
+    color: #000;
+    font-weight: bold;
+    background-color: var(--neon-blue);
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
 }

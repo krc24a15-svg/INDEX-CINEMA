@@ -8,7 +8,7 @@ import { imageUrl } from "../../core/tmdb.js";
 import { genreDisplayName } from "../../data/genres.js";
 import { CREW_JOBS, jobName } from "../../data/crew-jobs.js";
 import { SHARE_SERVICES, shareText } from "../../core/share.js";
-import { genreMoviesUrl } from "../genre-url.js";
+import { resultsUrl } from "../genre-url.js";
 
 /**
  * シェアのボタン（X・Facebook・LINE は押すとすぐ投稿画面が開く。文章はテンプレートから作る）
@@ -167,7 +167,7 @@ function staffGroupsHtml(crew, t) {
 export function detailHtml({ detail, credits, trailer, englishOverview = "" }, t) {
     const genreTags = (detail.genres || []).map(g => {
         const name = genreDisplayName(g.name);
-        return `<a href="${genreMoviesUrl([g.id])}" class="genre-tag-simple">${escapeHtml(name)}</a>`;
+        return `<a href="${resultsUrl({ genreIds: [g.id] })}" class="genre-tag-simple">${escapeHtml(name)}</a>`;
     }).join("");
 
     // キャストを押すと、その人の人物ページ（出演作の一覧など）へ
