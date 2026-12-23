@@ -26,28 +26,28 @@ require __DIR__ . '/partials/header.php';
     <!-- 都道府県から探す（ボタンを押すと、その都道府県の映画館の一覧が開く。js/pages/theaters.js） -->
     <div class="region-container">
         <?php
-        // 地方 => [日本語の名前, 英語の名前, [データの目印（api/theaters.php に送る正式な名前） => [日本語の表示, 英語の表示]]]
-        // 目印は英語表示でも日本語のまま（データベースの映画館は日本語の都道府県名で入っている）
+        // 地方 => [地方の名前（辞書の region.〇〇）, [データの目印（api/theaters.php に送る正式な名前） => 都道府県の名前（辞書の pref.〇〇）]]
+        // 目印はどの言語でも日本語のまま（データベースの映画館は日本語の都道府県名で入っている）
         $regions = [
-            ['北海道', 'Hokkaido', ['北海道' => ['北海道', 'Hokkaido']]],
-            ['東北', 'Tohoku', ['青森県' => ['青森', 'Aomori'], '岩手県' => ['岩手', 'Iwate'], '宮城県' => ['宮城', 'Miyagi'], '秋田県' => ['秋田', 'Akita'], '山形県' => ['山形', 'Yamagata'], '福島県' => ['福島', 'Fukushima']]],
-            ['関東', 'Kanto', ['東京都' => ['東京', 'Tokyo'], '神奈川県' => ['神奈川', 'Kanagawa'], '埼玉県' => ['埼玉', 'Saitama'], '千葉県' => ['千葉', 'Chiba'], '茨城県' => ['茨城', 'Ibaraki'], '栃木県' => ['栃木', 'Tochigi'], '群馬県' => ['群馬', 'Gunma']]],
-            ['甲信越・北陸', 'Koshinetsu & Hokuriku', ['新潟県' => ['新潟', 'Niigata'], '長野県' => ['長野', 'Nagano'], '山梨県' => ['山梨', 'Yamanashi'], '富山県' => ['富山', 'Toyama'], '石川県' => ['石川', 'Ishikawa'], '福井県' => ['福井', 'Fukui']]],
-            ['東海', 'Tokai', ['愛知県' => ['愛知', 'Aichi'], '岐阜県' => ['岐阜', 'Gifu'], '三重県' => ['三重', 'Mie'], '静岡県' => ['静岡', 'Shizuoka']]],
-            ['近畿', 'Kinki', ['大阪府' => ['大阪', 'Osaka'], '兵庫県' => ['兵庫', 'Hyogo'], '京都府' => ['京都', 'Kyoto'], '滋賀県' => ['滋賀', 'Shiga'], '奈良県' => ['奈良', 'Nara'], '和歌山県' => ['和歌山', 'Wakayama']]],
-            ['中国・四国', 'Chugoku & Shikoku', ['広島県' => ['広島', 'Hiroshima'], '岡山県' => ['岡山', 'Okayama'], '鳥取県' => ['鳥取', 'Tottori'], '島根県' => ['島根', 'Shimane'], '山口県' => ['山口', 'Yamaguchi'], '香川県' => ['香川', 'Kagawa'], '徳島県' => ['徳島', 'Tokushima'], '愛媛県' => ['愛媛', 'Ehime'], '高知県' => ['高知', 'Kochi']]],
-            ['九州・沖縄', 'Kyushu & Okinawa', ['福岡県' => ['福岡', 'Fukuoka'], '佐賀県' => ['佐賀', 'Saga'], '長崎県' => ['長崎', 'Nagasaki'], '熊本県' => ['熊本', 'Kumamoto'], '大分県' => ['大分', 'Oita'], '宮崎県' => ['宮崎', 'Miyazaki'], '鹿児島県' => ['鹿児島', 'Kagoshima'], '沖縄県' => ['沖縄', 'Okinawa']]],
+            ['Hokkaido', ['北海道' => 'Hokkaido']],
+            ['Tohoku', ['青森県' => 'Aomori', '岩手県' => 'Iwate', '宮城県' => 'Miyagi', '秋田県' => 'Akita', '山形県' => 'Yamagata', '福島県' => 'Fukushima']],
+            ['Kanto', ['東京都' => 'Tokyo', '神奈川県' => 'Kanagawa', '埼玉県' => 'Saitama', '千葉県' => 'Chiba', '茨城県' => 'Ibaraki', '栃木県' => 'Tochigi', '群馬県' => 'Gunma']],
+            ['Koshinetsu & Hokuriku', ['新潟県' => 'Niigata', '長野県' => 'Nagano', '山梨県' => 'Yamanashi', '富山県' => 'Toyama', '石川県' => 'Ishikawa', '福井県' => 'Fukui']],
+            ['Tokai', ['愛知県' => 'Aichi', '岐阜県' => 'Gifu', '三重県' => 'Mie', '静岡県' => 'Shizuoka']],
+            ['Kinki', ['大阪府' => 'Osaka', '兵庫県' => 'Hyogo', '京都府' => 'Kyoto', '滋賀県' => 'Shiga', '奈良県' => 'Nara', '和歌山県' => 'Wakayama']],
+            ['Chugoku & Shikoku', ['広島県' => 'Hiroshima', '岡山県' => 'Okayama', '鳥取県' => 'Tottori', '島根県' => 'Shimane', '山口県' => 'Yamaguchi', '香川県' => 'Kagawa', '徳島県' => 'Tokushima', '愛媛県' => 'Ehime', '高知県' => 'Kochi']],
+            ['Kyushu & Okinawa', ['福岡県' => 'Fukuoka', '佐賀県' => 'Saga', '長崎県' => 'Nagasaki', '熊本県' => 'Kumamoto', '大分県' => 'Oita', '宮崎県' => 'Miyazaki', '鹿児島県' => 'Kagoshima', '沖縄県' => 'Okinawa']],
         ];
-        // 地名・設備名の訳は英語だけ持っているので、日本語以外は英語で出す
+        // 設備の名前：日本語はカタカナ、ほかの言語は英語の正式名
         $isEn = $lang !== 'ja';
-        foreach ($regions as [$regionJa, $regionEn, $prefs]):
+        foreach ($regions as [$regionId, $prefs]):
         ?>
         <div class="region-group">
-            <h2 class="region-title"><?= h($isEn ? $regionEn : $regionJa) ?></h2>
+            <h2 class="region-title"><?= h(t("region.$regionId")) ?></h2>
             <div class="pref-list">
-                <?php foreach ($prefs as $pref => [$labelJa, $labelEn]): ?>
-                    <!-- data-label：一覧の見出しなどに出す名前（日本語は「東京都」のような正式な名前） -->
-                    <button type="button" class="pref-btn" data-pref="<?= h($pref) ?>" data-label="<?= h($isEn ? $labelEn : $pref) ?>"><?= h($isEn ? $labelEn : $labelJa) ?></button>
+                <?php foreach ($prefs as $pref => $prefId): ?>
+                    <!-- data-label：一覧の見出しなどに出す名前（日本語は「東京都」のような正式な名前、ほかの言語は辞書の名前） -->
+                    <button type="button" class="pref-btn" data-pref="<?= h($pref) ?>" data-label="<?= h($lang === 'ja' ? $pref : t("pref.$prefId")) ?>"><?= h(t("pref.$prefId")) ?></button>
                 <?php endforeach; ?>
             </div>
         </div>
@@ -78,7 +78,7 @@ require __DIR__ . '/partials/header.php';
     <!-- 都道府県を押すと開く、映画館の一覧の画面（Esc か外側のクリックで閉じる） -->
     <div id="areaModal" class="area-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
         <div class="area-modal-header">
-            <h2 id="modalTitle" class="area-modal-title"><span id="text-modalTitle">詳細エリア選択</span></h2>
+            <h2 id="modalTitle" class="area-modal-title"><span id="text-modalTitle"><?= h(t('theaters.areaSelect')) ?></span></h2>
             <button type="button" id="closeModalBtn" class="close-modal-btn"><span id="text-close">閉じる</span></button>
         </div>
         <div id="modalBody"></div>

@@ -3,10 +3,10 @@
 // =============================================================
 
 import { escapeHtml } from "../../core/utils.js";
-import { getLang, isJapanese, locale, text } from "../../core/lang.js";
+import { getLang, locale, text } from "../../core/lang.js";
 import { imageUrl } from "../../core/tmdb.js";
 import { genreDisplayName } from "../../data/genres.js";
-import { CREW_JOBS } from "../../data/crew-jobs.js";
+import { CREW_JOBS, jobName } from "../../data/crew-jobs.js";
 import { SHARE_SERVICES, shareText } from "../../core/share.js";
 import { genreMoviesUrl } from "../genre-url.js";
 
@@ -127,8 +127,7 @@ function specs(detail, t) {
 }
 
 /** 役職（英語）→ 表示する名前・並び順 */
-const JOB_ORDER = new Map(CREW_JOBS.map(([job], i) => [job, i]));
-const JOB_NAMES_JA = new Map(CREW_JOBS);
+const JOB_ORDER = new Map(CREW_JOBS.map((job, i) => [job, i]));
 const MAX_STAFF_GROUPS = 12;
 const MAX_NAMES_PER_JOB = 4;
 
@@ -149,8 +148,7 @@ function staffGroupsHtml(crew, t) {
         .sort(([a, x], [b, y]) => rank(a) - rank(b) || y.length - x.length)
         .slice(0, MAX_STAFF_GROUPS)
         .map(([job, names]) => {
-            // 役職の名前は TMDB が英語でしか持っていないので、日本語だけ訳の表（JOB_NAMES_JA）を使う
-            const label = isJapanese() ? (JOB_NAMES_JA.get(job) ?? job) : job;
+            const label = jobName(job);
             const shown = names.slice(0, MAX_NAMES_PER_JOB).join(text("common.nameSeparator"));
             const rest = names.length - MAX_NAMES_PER_JOB;
             return `

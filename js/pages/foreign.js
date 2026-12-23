@@ -44,7 +44,8 @@ const SHORT_NAMES = {
 };
 const regionNames = new Intl.DisplayNames([getLang()], { type: "region" });
 function countryName(code) {
-    return SHORT_NAMES[getLang()][code] ?? regionNames.of(code);
+    // 表にない言語（韓国語・中国語など）は、ブラウザが持っている国名をそのまま使う
+    return SHORT_NAMES[getLang()]?.[code] ?? regionNames.of(code);
 }
 
 initCountryTabs();
