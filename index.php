@@ -10,7 +10,7 @@ require __DIR__ . '/partials/header.php';
          （JS の本体は後から読み込まれるので、そこで決めると2回目以降もオープニングが一瞬映ってしまう）
          intro-open : オープニングを表示中。ページのスクロールを止める（css/intro.css）
          intro-seen : この訪問ではもう見た。オープニングを最初から出さない -->
-    <script>
+    <script nonce="<?= h(csp_nonce()) ?>">
         document.documentElement.classList.add(sessionStorage.getItem("visited") ? "intro-seen" : "intro-open");
     </script>
 

@@ -45,6 +45,6 @@ $useHeader  = $useHeader  ?? true;
     <link rel="stylesheet" href="<?= h(asset('css/footer.css')) ?>">
 <?php endif; ?>
     <!-- JS どうしの import を、更新日時付きの URL で読むための対応表（includes/bootstrap.php） -->
-    <script type="importmap"><?= js_import_map() ?></script>
+    <script type="importmap" nonce="<?= h(csp_nonce()) ?>"><?= js_import_map() ?></script>
 </head>
 <body<?= $bodyClass ? ' class="' . h($bodyClass) . '"' : '' ?><?php foreach ($bodyData as $name => $value): ?> data-<?= h($name) ?>="<?= h($value) ?>"<?php endforeach; ?>>

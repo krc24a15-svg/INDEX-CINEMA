@@ -5,6 +5,15 @@
  */
 require_once __DIR__ . '/includes/config.php';
 
+// エラーの扱い:
+//  本番（config.local.php の 'debug' を false またはキー無し）では、
+//  エラーの中身を画面に出さず、サーバーのログにだけ残す。
+//  （エラー文にファイル名や処理の中身が出ると、攻撃の手がかりになるため）
+//  開発中は config.local.php に 'debug' => true と書くと、画面にエラーが出る。
+error_reporting(E_ALL);
+ini_set('log_errors', '1');
+ini_set('display_errors', config('debug') ? '1' : '0');
+
 $db = config('db');
 $dsn = "mysql:host={$db['host']};dbname={$db['name']};charset=utf8mb4";
 

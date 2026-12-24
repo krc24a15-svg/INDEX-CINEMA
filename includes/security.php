@@ -72,6 +72,20 @@ function safe_redirect_target(?string $url, string $default = 'index.php'): stri
 /* ============================================================
  * セキュリティ用HTTPヘッダー
  * ============================================================ */
+/**
+ * このリクエスト用の CSP nonce（1回限りの合言葉）
+ * インラインの <script>（importmap やオープニング用）に付ける。
+ * これが付いていないスクリプトは、ブラウザが実行しない。
+ */
+function csp_nonce(): string
+{
+    static $nonce = null;
+    if ($nonce === null) {
+        $nonce = base64_encode(random_bytes(16));
+    }
+    return $nonce;
+}
+
 function send_security_headers(): void
 {
     if (headers_sent()) {
@@ -83,6 +97,28 @@ function send_security_headers(): void
     header('X-Content-Type-Options: nosniff');
     // 外部サイトへ移動するときにURLの詳細を渡さない
     header('Referrer-Policy: strict-origin-when-cross-origin');
+
+    // Content-Security-Policy:
+    //  読み込める場所を限定し、XSS（スクリプト埋め込み）への多層防御にする。
+    //  インラインの <script> は、下の nonce を付けたものだけ実行を許可する。
+    $nonce = csp_nonce();
+    $csp = [
+        "default-src 'self'",
+        "script-src 'self' 'nonce-$nonce'",
+        // インラインスタイルと、Google Fonts / Font Awesome の CSS を許可
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
+        "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+        // ポスターは TMDB、ニュースの画像は各ニュースサイトから来る
+        "img-src 'self' data: https:",
+        "connect-src 'self'",
+        // 予告編（YouTube）の埋め込み
+        "frame-src https://www.youtube.com",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ];
+    header('Content-Security-Policy: ' . implode('; ', $csp));
 }
 
 /**
