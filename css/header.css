@@ -138,6 +138,9 @@
   z-index: 999;
   padding: 20px 0;
   display: block;
+  /* 項目が多くて窓の高さに入りきらないときは、メニューの中だけスクロールする */
+  overflow-y: auto;
+  overscroll-behavior: contain; /* 端まで行っても、うしろのページは動かさない */
   box-shadow: 10px 0 50px rgba(0, 243, 255, 0.1);
 }
 
@@ -664,7 +667,6 @@ a.suggest-item {
     /* ハンバーガーメニューもナビの上で終わるようにする */
     .hamburger-menu {
         height: calc(100% - 64px - 58px - env(safe-area-inset-bottom));
-        overflow-y: auto;
     }
 }
 
@@ -695,4 +697,11 @@ a.suggest-item {
     padding-left: 15px;
     color: var(--neon-blue);
     text-shadow: 0 0 5px var(--neon-blue);
+}
+
+/* 高さが低い画面では、メニューの項目を詰めて、なるべく1画面に収める */
+@media (max-height: 760px) {
+    .hamburger-menu { padding: 8px 0; }
+    .hamburger-menu li a { padding: 11px 30px; font-size: 1rem; }
+    .menu-share { margin-top: 16px; }
 }
