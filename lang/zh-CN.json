@@ -646,5 +646,13 @@
     "js.department.Costume & Make-Up": "服装·化妆",
     "js.department.Visual Effects": "视觉特效",
     "js.department.Crew": "工作人员",
-    "js.department.Lighting": "灯光"
+    "js.department.Lighting": "灯光",
+    "nav.skipToContent": "跳到正文",
+    "error.notFound.title": "找不到页面",
+    "error.notFound.desc": "您要找的页面可能已被移动或删除。请检查网址，或从首页开始浏览。",
+    "error.forbidden.title": "无法访问",
+    "error.forbidden.desc": "您没有查看此页面的权限。",
+    "error.server.title": "发生错误",
+    "error.server.desc": "服务器发生了问题。请稍后再试。",
+    "error.home": "返回首页"
 }

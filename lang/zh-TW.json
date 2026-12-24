@@ -646,5 +646,13 @@
     "js.department.Costume & Make-Up": "服裝·化妝",
     "js.department.Visual Effects": "視覺特效",
     "js.department.Crew": "工作人員",
-    "js.department.Lighting": "燈光"
+    "js.department.Lighting": "燈光",
+    "nav.skipToContent": "跳到內文",
+    "error.notFound.title": "找不到頁面",
+    "error.notFound.desc": "您要找的頁面可能已被移動或刪除。請檢查網址，或從首頁開始瀏覽。",
+    "error.forbidden.title": "無法存取",
+    "error.forbidden.desc": "您沒有檢視此頁面的權限。",
+    "error.server.title": "發生錯誤",
+    "error.server.desc": "伺服器發生了問題。請稍後再試。",
+    "error.home": "返回首頁"
 }

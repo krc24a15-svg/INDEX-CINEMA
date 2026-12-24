@@ -1,0 +1,29 @@
+/* エラーページ（error.php）の見た目 */
+.error-page {
+  max-width: 640px;
+  margin: 12vh auto;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.error-code {
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(4.5rem, 20vw, 10rem);
+  line-height: 1;
+  margin: 0;
+  color: var(--neon-cyan, #00f3ff);
+  text-shadow: 0 0 25px rgba(0, 243, 255, 0.5);
+}
+
+.error-title {
+  font-family: var(--font-display, sans-serif);
+  font-size: 1.6rem;
+  margin: 12px 0 10px;
+  color: #fff;
+}
+
+.error-desc {
+  color: #cbd5e1;
+  margin: 0 0 30px;
+  line-height: 1.8;
+}

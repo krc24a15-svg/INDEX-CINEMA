@@ -4,6 +4,8 @@
  * partials/head.php の後に require すること（$lang / $currentUser を使う）
  */
 ?>
+<!-- キーボードやスクリーンリーダーの人が、メニューを飛ばして本文へ行けるリンク（ふだんは見えず、Tabで選ぶと出る） -->
+<a class="skip-link" href="#main-content"><?= h(t('nav.skipToContent')) ?></a>
 <header class="header">
     <div class="header-left">
         <button id="menuButton" class="menu-button">☰</button>
@@ -99,3 +101,5 @@ $navCurrent = fn(array $pages) => in_array($navPage, $pages, true) ? ' aria-curr
     <a href="favorites.php"<?= $navCurrent(['favorites.php', 'watch_later.php']) ?>><i class="fa-solid fa-heart" aria-hidden="true"></i><span><?= h(t('nav.myList')) ?></span></a>
     <button type="button" id="bottomNavMenu"><i class="fa-solid fa-bars" aria-hidden="true"></i><span><?= h(t('nav.menu')) ?></span></button>
 </nav>
+<!-- スキップリンクの飛び先。ここから下が各ページの本文 -->
+<span id="main-content" tabindex="-1"></span>

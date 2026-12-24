@@ -650,5 +650,13 @@
     "js.department.Costume & Make-Up": "Costume & Make-Up",
     "js.department.Visual Effects": "Visual Effects",
     "js.department.Crew": "Crew",
-    "js.department.Lighting": "Lighting"
+    "js.department.Lighting": "Lighting",
+    "nav.skipToContent": "Skip to content",
+    "error.notFound.title": "Page not found",
+    "error.notFound.desc": "The page you are looking for may have moved or been removed. Check the URL, or start from the home page.",
+    "error.forbidden.title": "Access denied",
+    "error.forbidden.desc": "You do not have permission to view this page.",
+    "error.server.title": "Something went wrong",
+    "error.server.desc": "A problem occurred on the server. Please try again in a little while.",
+    "error.home": "Back to home"
 }

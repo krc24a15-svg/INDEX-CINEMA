@@ -123,6 +123,26 @@
   color: #fff;
 }
 
+/* 本文へスキップ（ふだんは画面の外に隠し、Tabで選ばれたときだけ出す） */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2000;
+  padding: 10px 18px;
+  background: var(--neon-cyan, #00f3ff);
+  color: #05080f;
+  font-weight: bold;
+  border-radius: 6px;
+  text-decoration: none;
+  transform: translateY(-150%);
+  transition: transform 0.2s;
+}
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid #fff;
+}
+
 /* Hamburger Menu */
 .hamburger-menu {
   position: fixed;

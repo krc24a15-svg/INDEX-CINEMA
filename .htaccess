@@ -1,0 +1,6 @@
+# エラー時に、サイトの見た目に合わせた error.php を表示する。
+# 開発環境では /INDEX-CINEMA/ の下にあるので、このパスにしている。
+# ドメイン直下に公開するときは /error.php に書き換える。
+ErrorDocument 404 /INDEX-CINEMA/error.php
+ErrorDocument 403 /INDEX-CINEMA/error.php
+ErrorDocument 500 /INDEX-CINEMA/error.php

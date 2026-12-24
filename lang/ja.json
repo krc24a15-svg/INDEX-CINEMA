@@ -646,5 +646,13 @@
     "js.department.Costume & Make-Up": "衣装・メイク",
     "js.department.Visual Effects": "視覚効果",
     "js.department.Crew": "スタッフ",
-    "js.department.Lighting": "照明"
+    "js.department.Lighting": "照明",
+    "nav.skipToContent": "本文へスキップ",
+    "error.notFound.title": "ページが見つかりません",
+    "error.notFound.desc": "お探しのページは、移動または削除された可能性があります。URL を確認するか、ホームから探してみてください。",
+    "error.forbidden.title": "アクセスできません",
+    "error.forbidden.desc": "このページを見る権限がありません。",
+    "error.server.title": "エラーが発生しました",
+    "error.server.desc": "サーバー側で問題が起きました。しばらくしてから、もう一度お試しください。",
+    "error.home": "ホームへ戻る"
 }
