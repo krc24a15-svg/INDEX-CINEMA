@@ -76,8 +76,7 @@
         <li><a href="foreign.php"><?= h(t('menu.foreign')) ?></a></li>
         <li><a href="theaters.php"><?= h(t('menu.theaters')) ?></a></li>
         <li><a href="news.php"><?= h(t('menu.news')) ?></a></li>
-        <li><a href="favorites.php"><?= h(t('menu.favorites')) ?></a></li>
-        <li><a href="watch_later.php"><?= h(t('menu.watchLater')) ?></a></li>
+        <li><a href="my-list.php"><?= h(t('menu.myList')) ?></a></li>
     </ul>
     <!-- 押すとシェア画面が開く（js/layout/header.js → js/components/share-dialog.js） -->
     <div class="menu-share">
@@ -98,7 +97,7 @@ $navCurrent = fn(array $pages) => in_array($navPage, $pages, true) ? ' aria-curr
     <a href="index.php"<?= $navCurrent(['index.php']) ?>><i class="fa-solid fa-house" aria-hidden="true"></i><span><?= h(t('nav.home')) ?></span></a>
     <button type="button" id="bottomNavSearch"<?= $navCurrent(['search.php', 'person.php']) ?>><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span><?= h(t('nav.search')) ?></span></button>
     <a href="genres.php"<?= $navCurrent(['genres.php', 'genre-movies.php']) ?>><i class="fa-solid fa-masks-theater" aria-hidden="true"></i><span><?= h(t('nav.genres')) ?></span></a>
-    <a href="favorites.php"<?= $navCurrent(['favorites.php', 'watch_later.php']) ?>><i class="fa-solid fa-heart" aria-hidden="true"></i><span><?= h(t('nav.myList')) ?></span></a>
+    <a href="my-list.php"<?= $navCurrent(['my-list.php', 'favorites.php', 'watch_later.php']) ?>><i class="fa-solid fa-heart" aria-hidden="true"></i><span><?= h(t('nav.myList')) ?></span></a>
     <button type="button" id="bottomNavMenu"><i class="fa-solid fa-bars" aria-hidden="true"></i><span><?= h(t('nav.menu')) ?></span></button>
 </nav>
 <!-- スキップリンクの飛び先。ここから下が各ページの本文 -->

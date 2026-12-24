@@ -82,7 +82,7 @@ require __DIR__ . '/partials/header.php';
     <section class="row" id="myFavoritesSection" hidden>
         <div class="row-head">
             <h2 id="heading-favorites">💖 あなたのお気に入り</h2>
-            <a class="row-more" href="favorites.php"><span class="text-more">もっと見る</span> <i class="fa-solid fa-angle-right"></i></a>
+            <a class="row-more" href="my-list.php?tab=favorites"><span class="text-more">もっと見る</span> <i class="fa-solid fa-angle-right"></i></a>
         </div>
         <div id="myFavorites" class="row-movies"></div>
     </section>
@@ -90,7 +90,7 @@ require __DIR__ . '/partials/header.php';
     <section class="row" id="myWatchLaterSection" hidden>
         <div class="row-head">
             <h2 id="heading-watchLater">⏳ あなたの後で見る</h2>
-            <a class="row-more" href="watch_later.php"><span class="text-more">もっと見る</span> <i class="fa-solid fa-angle-right"></i></a>
+            <a class="row-more" href="my-list.php?tab=watch_later"><span class="text-more">もっと見る</span> <i class="fa-solid fa-angle-right"></i></a>
         </div>
         <div id="myWatchLater" class="row-movies"></div>
     </section>
