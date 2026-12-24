@@ -377,7 +377,7 @@
     "js.genres.providerHeading": "配信サービス（見放題）",
     "js.genres.upTo": "最大{0}つ",
     "js.genres.anyNumber": "いくつでも（どれかで見られる作品）",
-    "js.genres.providerNote": "日本で見放題の作品です。配信の情報は JustWatch によるもので、実際と違うことがあります。",
+    "js.genres.providerNote": "見放題（定額制）で見られる作品にしぼります。配信の情報は JustWatch によるもので、実際と違うことがあります。",
     "js.genres.onProviders": "{0} で見放題",
     "js.recommend.forYou": "🍀 あなたへのおすすめ",
     "js.recommend.forYouDesc": "お気に入り・後で見る・最近チェックした映画に多いジャンル {0} から",

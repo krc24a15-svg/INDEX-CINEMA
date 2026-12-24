@@ -377,7 +377,7 @@
     "js.genres.providerHeading": "流媒体服务（会员可看）",
     "js.genres.upTo": "最多 {0} 个",
     "js.genres.anyNumber": "可多选（在任一服务可看的作品）",
-    "js.genres.providerNote": "在日本订阅会员即可观看的作品。流媒体信息来自 JustWatch，可能与实际情况不同。",
+    "js.genres.providerNote": "只显示包含在订阅中的作品。流媒体信息来自 JustWatch，可能与实际不符。",
     "js.genres.onProviders": "{0} 会员可看",
     "js.recommend.forYou": "🍀 为你推荐",
     "js.recommend.forYouDesc": "来自你的收藏、稍后观看和最近浏览中最多的类型 {0}",

@@ -11,12 +11,12 @@
 // URL の形は js/pages/genre-url.js。
 
 import { setText, toIsoDate, yearOf } from "../core/utils.js";
-import { apiLang, locale, section } from "../core/lang.js";
+import { apiLang, locale, section, getLang } from "../core/lang.js";
 import { tmdb } from "../core/tmdb.js";
 import { getUserLists } from "../core/user-lists.js";
 import { fetchMovieGenres } from "../data/genres.js";
 import { THEME_KEYS } from "../data/themes.js";
-import { PROVIDER_NAMES, providerSearchIds } from "../data/providers.js";
+import { PROVIDER_NAMES, providerSearchIds, providersForRegion, watchRegion } from "../data/providers.js";
 import { createMovieCard, metaLine, scoreLine, showCards, showMessage, withPoster } from "../components/movie-card.js";
 import { renderPagination } from "../components/pagination.js";
 import { conditionQuery, conditionsFromUrl } from "./genre-url.js";
@@ -120,9 +120,14 @@ function discoverParams() {
     // 「,」はすべて含む、「|」はどれか1つ
     if (conditions.genreIds.length) query.with_genres = conditions.genreIds.join(",");
     if (conditions.themeIds.length) query.with_keywords = conditions.themeIds.join(",");
-    if (conditions.providerIds.length) {
-        query.watch_region = "JP";
-        query.with_watch_providers = providerSearchIds(conditions.providerIds).join("|");
+    // 配信サービスは国ごとに違うので、表示言語に合わせた地域で見放題を調べる。
+    // その地域にないサービス（例：海外表示での U-NEXT）が URL に残っていても無視する。
+    const region = watchRegion(getLang());
+    const regionProviderIds = providersForRegion(region).map(p => p.id);
+    const providerIds = conditions.providerIds.filter(id => regionProviderIds.includes(id));
+    if (providerIds.length) {
+        query.watch_region = region;
+        query.with_watch_providers = providerSearchIds(providerIds).join("|");
         query.with_watch_monetization_types = "flatrate"; // 見放題（レンタル・購入は入れない）
     }
     if (rating) {
@@ -208,7 +213,9 @@ function showFilters() {
 
 /** 見出しを「#アクション #タイムループ」に、その下に配信サービスを出す（ジャンルの名前は番号から TMDB の今の言語の名前を引く） */
 async function showTitle() {
-    const providers = conditions.providerIds.map(id => PROVIDER_NAMES.get(id));
+    // 実際に絞り込みに使う（その地域にある）サービスだけ名前を出す
+    const regionIds = providersForRegion(watchRegion(getLang())).map(p => p.id);
+    const providers = conditions.providerIds.filter(id => regionIds.includes(id)).map(id => PROVIDER_NAMES.get(id));
     const providerLine = document.getElementById("providerLine");
     providerLine.textContent = providers.length ? t.onProviders(providers.join(" / ")) : "";
     providerLine.hidden = providers.length === 0;

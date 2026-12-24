@@ -377,7 +377,7 @@
     "js.genres.providerHeading": "串流服務（會員可看）",
     "js.genres.upTo": "最多 {0} 個",
     "js.genres.anyNumber": "可多選（在任一服務可看的作品）",
-    "js.genres.providerNote": "在日本訂閱會員即可觀看的作品。串流資訊來自 JustWatch，可能與實際情況不同。",
+    "js.genres.providerNote": "只顯示包含在訂閱中的作品。串流資訊來自 JustWatch，可能與實際不符。",
     "js.genres.onProviders": "{0} 會員可看",
     "js.recommend.forYou": "🍀 為你推薦",
     "js.recommend.forYouDesc": "來自你的收藏、稍後觀看和最近瀏覽中最多的類型 {0}",

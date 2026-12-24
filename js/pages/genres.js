@@ -7,10 +7,10 @@
 // genres.php?genreId=28&theme=10854 のように開くと、その条件を選んだ状態で始まる（結果のページの「条件を変える」から戻ったとき）。
 
 import { setText } from "../core/utils.js";
-import { section } from "../core/lang.js";
+import { section, getLang } from "../core/lang.js";
 import { fetchMovieGenres } from "../data/genres.js";
 import { THEME_GROUPS, THEME_KEYS } from "../data/themes.js";
-import { PROVIDERS, PROVIDER_NAMES } from "../data/providers.js";
+import { PROVIDER_NAMES, providersForRegion, watchRegion } from "../data/providers.js";
 import { MAX_GENRES, MAX_THEMES, conditionsFromUrl, resultsUrl } from "./genre-url.js";
 
 const t = section("genres");
@@ -102,7 +102,9 @@ function renderThemes() {
 
 function renderProviders() {
     const list = document.getElementById("providerList");
-    list.replaceChildren(...PROVIDERS.map(p => toggleButton("chip provider-chip", p.name, { id: p.id })));
+    // 表示言語の地域で使えるサービスだけ出す（日本なら U-NEXT なども、海外ならその地域のものだけ）
+    const providers = providersForRegion(watchRegion(getLang()));
+    list.replaceChildren(...providers.map(p => toggleButton("chip provider-chip", p.name, { id: p.id })));
     list.addEventListener("click", e => {
         const btn = e.target.closest(".provider-chip");
         if (btn) toggle("providerIds", Number(btn.dataset.id), Infinity);

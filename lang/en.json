@@ -378,7 +378,7 @@
     "js.genres.providerHeading": "Streaming (included with subscription)",
     "js.genres.upTo": "Up to {0}",
     "js.genres.anyNumber": "Any number (available on any of them)",
-    "js.genres.providerNote": "Titles included with a subscription in Japan. Streaming data is from JustWatch and may not be up to date.",
+    "js.genres.providerNote": "Filters to titles included with a subscription. Streaming data is from JustWatch and may not be up to date.",
     "js.genres.onProviders": "on {0}",
     "js.recommend.forYou": "🍀 Recommended for You",
     "js.recommend.forYouDesc": "From {0}, the genres most common in your favorites, watch later and recently checked films",

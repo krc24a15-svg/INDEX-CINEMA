@@ -377,7 +377,7 @@
     "js.genres.providerHeading": "스트리밍 서비스(정액제)",
     "js.genres.upTo": "최대 {0}개",
     "js.genres.anyNumber": "여러 개 선택 가능(어느 하나에서 볼 수 있는 작품)",
-    "js.genres.providerNote": "일본에서 정액제로 볼 수 있는 작품입니다. 스트리밍 정보는 JustWatch 제공이며 실제와 다를 수 있습니다.",
+    "js.genres.providerNote": "정액제로 볼 수 있는 작품으로 좁힙니다. 스트리밍 정보는 JustWatch 기준이며 실제와 다를 수 있습니다.",
     "js.genres.onProviders": "{0}에서 정액제",
     "js.recommend.forYou": "🍀 추천 영화",
     "js.recommend.forYouDesc": "즐겨찾기, 나중에 볼 영화, 최근 본 영화에 많은 장르 {0}에서",
